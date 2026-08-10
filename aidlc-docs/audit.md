@@ -503,3 +503,19 @@
 **Context**: CONSTRUCTION PHASE - Unit: cli - Code Generation Part 2 (Steps 10-14)
 
 ---
+
+## cli - Code Generation Approved; cli unit complete
+**Timestamp**: 2026-08-10T22:28:43Z
+**User Input**: "Continue to Next Stage"
+**AI Response**: Code Generation for cli approved. This completes the per-unit loop for Unit 2 (cli). Per the approved development order (core -> cli -> web), proceeding to Unit 3 (web), starting with Functional Design.
+**Context**: CONSTRUCTION PHASE - Unit: cli complete; transition to Unit: web - Functional Design
+
+---
+
+## web - Functional Design - Plan Created
+**Timestamp**: 2026-08-10T22:28:43Z
+**User Input**: N/A (continuation of "Continue to Next Stage")
+**AI Response**: Created `aidlc-docs/construction/plans/web-functional-design-plan.md`. Identified the same class of design gap found in cli's Functional Design: as a long-running server, web cannot take dictionary paths per-invocation like cli's --dictionary; needs a startup-time configuration mechanism. Created 11 questions covering: dictionary file sourcing for a resident server (application.yml paths vs bundled default resource), PhysicalNameConverter singleton lifecycle, reload() exposure, WEB UI form fields, result display/download mechanism, delimiter default for the form, output line format, JSON API case-parameter token convention (reuse cli's), JSON API error response shape, input size/length limits (more important for web given untrusted multi-user input vs cli), and blank-line handling. Presented the plan to the user and is awaiting answers (gate).
+**Context**: CONSTRUCTION PHASE - Unit: web - Functional Design (Steps 2-4)
+
+---
