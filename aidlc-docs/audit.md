@@ -583,3 +583,19 @@
 **Context**: CONSTRUCTION PHASE - Unit: web - NFR Design (Steps 6-7)
 
 ---
+
+## web - NFR Design - Approved
+**Timestamp**: 2026-08-10T23:02:27Z
+**User Input**: "Continue to Next Stage"
+**AI Response**: NFR Design for web approved. Proceeding to Code Generation for web (final unit; this also includes the DRY refactor of core/cli decided in NFR Design).
+**Context**: CONSTRUCTION PHASE - Unit: web - NFR Design complete; transition to Code Generation
+
+---
+
+## web - Code Generation - Plan Created (Part 1: Planning)
+**Timestamp**: 2026-08-10T23:02:27Z
+**User Input**: N/A (continuation of "Continue to Next Stage")
+**AI Response**: Created `aidlc-docs/construction/plans/web-code-generation-plan.md` with 6 numbered steps plus a Step 0 for the retroactive core/cli DRY refactor decided in NFR Design (DictionarySources/CaseStyleTokens utilities in core, cli refactored to use them, regression-checked). Steps 1-6 cover project structure, business logic generation (WebDictionaryConfig, controllers, admin/actuator reload endpoints, exception handler, security config, Thymeleaf template, application.yml), unit testing, summary, README, and bootJar verification. Repository/DB-migration steps marked N/A. Also fixed a duplicate/stale line in aidlc-state.md's web progress section left over from an earlier edit. Presented the plan to the user and is awaiting approval (gate).
+**Context**: CONSTRUCTION PHASE - Unit: web - Code Generation Part 1 (Steps 1-6)
+
+---
