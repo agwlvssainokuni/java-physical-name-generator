@@ -60,6 +60,7 @@
 - **Units**: core (library), cli (Spring Boot executable jar), web (Spring Boot executable jar); cli/web depend only on core via Gradle project dependency; core has no dependencies (Units Generation).
 - **Gradle DSL**: Kotlin DSL (`build.gradle.kts`) (Units Generation).
 - **Sub-package layout within each module**: Deferred to Code Generation stage (user decision).
+- **Dependency version management (project-wide)**: Use the `io.spring.dependency-management` Gradle plugin; version numbers are centralized in the root project's `dependencyManagement` block. Applies to core and will apply to cli/web as well (revises core's initial NFR Requirements Q5 answer of plain Gradle dependency locking).
 
 ## Stage Progress
 

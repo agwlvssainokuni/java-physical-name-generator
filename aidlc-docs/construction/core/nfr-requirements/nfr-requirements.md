@@ -15,7 +15,9 @@ Kuromojiのトークナイザ初期化(辞書読み込み)には数百ミリ秒�
 ## セキュリティ要件(security-baseline拡張)
 
 ### NFR-core-2: ソフトウェアサプライチェーン(SECURITY-10)
-`build.gradle.kts`で依存ライブラリ(Kuromoji等)のバージョンを固定し、Gradleの依存関係ロック機能(dependency locking)を利用する。専用の脆弱性スキャンツールの導入は今後の課題とし、本ステージでは対応しない。
+依存ライブラリ(Kuromoji等)のバージョン管理には`io.spring.dependency-management`プラグインを使用し、バージョン番号はルートプロジェクトの`dependencyManagement`ブロックで一元管理する(coreだけでなく、cli/webを含むプロジェクト全体の方針とする)。専用の脆弱性スキャンツールの導入は今後の課題とし、本ステージでは対応しない。
+
+**改訂**: 当初はGradleの依存関係ロック機能(dependency locking)を採用する予定だったが、ユーザーの追加指示により`io.spring.dependency-management`プラグイン方式に変更した。
 
 ### NFR-core-3: 例外処理とフェイルセーフ(SECURITY-15)
 Kuromojiの初期化失敗や想定外の例外が発生した場合は、非チェック例外(RuntimeException、またはそのサブクラス)をスローする。coreの中でエラーを握りつぶして処理を継続することはしない(fail closed)。呼び出し側(cli/web)が例外を捕捉し、ユーザー向けの適切なハンドリングを行う。

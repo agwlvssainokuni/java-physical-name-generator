@@ -287,3 +287,11 @@
 **Context**: CONSTRUCTION PHASE - Unit: core - NFR Requirements (Steps 5-7)
 
 ---
+
+## core - NFR Requirements - Change Requested: Dependency Management Plugin
+**Timestamp**: 2026-08-10T11:51:35Z
+**User Input**: "coreも依存ライブラリ管理にdependency-managementプラグインを使う。バージョン番号はdependencyManagementに設定する。"
+**AI Response**: Revised the dependency management approach from plain Gradle dependency locking (originally Q5=A) to the `io.spring.dependency-management` Gradle plugin, with versions centralized in the root project's `dependencyManagement` block. Updated `tech-stack-decisions.md` and `nfr-requirements.md` (NFR-core-2) for core, and recorded this as a project-wide convention in `aidlc-state.md` so it carries forward to cli/web's future NFR Requirements stages without needing to re-ask.
+**Context**: CONSTRUCTION PHASE - Unit: core - NFR Requirements, change request (still awaiting overall approval)
+
+---

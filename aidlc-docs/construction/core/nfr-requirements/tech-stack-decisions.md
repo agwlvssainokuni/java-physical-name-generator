@@ -13,7 +13,7 @@
 | 単体テスト | JUnit 5 | 標準的なJavaテストフレームワーク |
 | プロパティベーステスト | jqwik(JUnit 5統合) | 要件定義書 NFR5.2 候補を正式採用(NFR Requirements Q4、PBT-09) |
 | テストカバレッジ計測 | 導入しない | NFR Requirements Q8 |
-| 依存関係管理 | Gradle dependency locking でバージョン固定。脆弱性スキャンツールは今後の課題 | NFR Requirements Q5(SECURITY-10) |
+| 依存関係管理 | `io.spring.dependency-management`プラグインを使用し、バージョン番号はルートプロジェクトの`dependencyManagement`ブロックで一元管理する(プロジェクト全体の方針、cli/webにも適用)。脆弱性スキャンツールは今後の課題 | NFR Requirements Q5(SECURITY-10)を、ユーザーの追加指示により改訂 |
 | 辞書ファイル形式 | プロパティファイル / CSV(UTF-8) | 要件定義書 FR2、Application Design |
 
 ## 依存関係サマリー(coreモジュール)
