@@ -7,11 +7,11 @@
 
 ## タスク
 
-- [ ] `unit-of-work.md` を生成する(ユニット定義と責務、Greenfieldのコード編成方針を含む)
-- [ ] `unit-of-work-dependency.md` を生成する(依存関係マトリクス)
-- [ ] `unit-of-work-story-map.md` を生成する(機能要件とユニットの対応表)
-- [ ] ユニット境界・依存関係を検証する
-- [ ] すべての機能要件がいずれかのユニットに割り当てられていることを確認する
+- [x] `unit-of-work.md` を生成する(ユニット定義と責務、Greenfieldのコード編成方針を含む)
+- [x] `unit-of-work-dependency.md` を生成する(依存関係マトリクス)
+- [x] `unit-of-work-story-map.md` を生成する(機能要件とユニットの対応表)
+- [x] ユニット境界・依存関係を検証する
+- [x] すべての機能要件がいずれかのユニットに割り当てられていることを確認する
 
 ## 確認質問
 
@@ -28,7 +28,7 @@ B) さらに分割・統合したい(Otherで詳細を記述)
 
 X) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: A
 
 ### 依存関係
 
@@ -41,7 +41,7 @@ B) いいえ、別の連携方式を希望する
 
 X) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: A
 
 ### チーム編成
 
@@ -54,7 +54,7 @@ B) 複数人・複数セッションが並行してユニットを担当する�
 
 X) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: A
 
 ### 技術的考慮事項
 
@@ -70,7 +70,7 @@ B) いいえ、異なる配布形態を希望する
 
 X) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: A
 
 ## Question 5: Gradleビルドスクリプトの記述言語
 Gradleのビルドスクリプト(`build.gradle` / `build.gradle.kts`)は、Groovy DSLとKotlin DSLのどちらで記述しますか？
@@ -81,7 +81,7 @@ B) Kotlin DSL(`build.gradle.kts`)
 
 X) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: B
 
 ### コード編成(Greenfieldのディレクトリ構成)
 
@@ -114,4 +114,4 @@ B) いいえ、異なる構成を希望する
 
 X) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: A

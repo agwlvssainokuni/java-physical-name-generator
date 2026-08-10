@@ -3,7 +3,7 @@
 ## Project Information
 - **Project Type**: Greenfield
 - **Start Date**: 2026-08-10T08:06:10Z
-- **Current Stage**: INCEPTION - Units Generation Part 1 Planning (awaiting user answers)
+- **Current Stage**: INCEPTION - Units Generation Complete (awaiting user approval to proceed)
 
 ## Execution Plan Summary
 - **Total Stages**: Workspace Detection, Requirements Analysis, Workflow Planning (done/in progress) + Application Design, Units Generation + per-unit Functional Design, NFR Requirements, NFR Design, Code Generation (x3 units: core/cli/web) + Build and Test
@@ -56,6 +56,10 @@
 - **Alphanumeric handling**: Dictionary entries may include alphanumeric words; matched via the same longest-match segmentation; unmatched alphanumeric substrings are passed through unchanged.
 - **Auth for Web UI/API**: Not required.
 - **Scale**: Small (dictionary in the hundreds-to-thousands of words; batches of hundreds of lines).
+- **Base package**: `cherry.pnamegen` (Application Design).
+- **Units**: core (library), cli (Spring Boot executable jar), web (Spring Boot executable jar); cli/web depend only on core via Gradle project dependency; core has no dependencies (Units Generation).
+- **Gradle DSL**: Kotlin DSL (`build.gradle.kts`) (Units Generation).
+- **Sub-package layout within each module**: Deferred to Code Generation stage (user decision).
 
 ## Stage Progress
 
@@ -64,9 +68,9 @@
 - [ ] Reverse Engineering — Skipped (Greenfield project)
 - [x] Requirements Analysis — Completed 2026-08-10T09:31:36Z
 - [ ] User Stories — Skipped (single technical persona, requirements already clear)
-- [x] Workflow Planning — In progress (execution-plan.md created 2026-08-10T10:25:51Z, awaiting approval)
-- [x] Application Design — Completed 2026-08-10T11:03:36Z
-- [ ] Units Generation — EXECUTE (planned)
+- [x] Workflow Planning — Completed 2026-08-10T10:51:37Z
+- [x] Application Design — Completed 2026-08-10T11:13:54Z
+- [x] Units Generation — Completed 2026-08-10T11:20:29Z (units: core/cli/web; Gradle Kotlin DSL; base package `cherry.pnamegen`)
 
 ### CONSTRUCTION PHASE (planned, per unit: core / cli / web)
 - [ ] Functional Design — EXECUTE (planned)
