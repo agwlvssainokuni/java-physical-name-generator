@@ -19,7 +19,7 @@ import java.util.function.Supplier;
  * 行の記載順を辞書エントリの優先順位として保持するため{@link java.util.Properties}は使用せず、
  * 行単位で直接パースする。文字コードはUTF-8を前提とする。
  */
-public final class PropertiesDictionarySource implements DictionarySource {
+public class PropertiesDictionarySource implements DictionarySource {
 
     private final Supplier<InputStream> inputSupplier;
 

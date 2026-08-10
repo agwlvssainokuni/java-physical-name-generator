@@ -11,7 +11,7 @@ import java.util.Optional;
  * 辞書エントリの集合。指定位置から始まる最長一致検索を提供する。
  * イミュータブルであり、構築後に内容が変わることはない(リロードは{@link DictionaryHolder}が担う)。
  */
-public final class Dictionary {
+public class Dictionary {
 
     private static final Logger log = LoggerFactory.getLogger(Dictionary.class);
 

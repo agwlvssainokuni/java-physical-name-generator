@@ -16,7 +16,7 @@ import java.util.List;
  * スレッドセーフであり、シングルトンとして初期化し再利用されることを想定している
  * (Kuromojiトークナイザの初期化コストが大きいため)。
  */
-public final class PhysicalNameConverter {
+public class PhysicalNameConverter {
 
     private final DictionaryHolder dictionaryHolder;
     private final WordSegmenter wordSegmenter;

@@ -4,4 +4,5 @@ module cherry.pnamegen.core {
     requires static org.jspecify;
 
     exports cherry.pnamegen.core;
+    exports cherry.pnamegen.core.dictionary;
 }

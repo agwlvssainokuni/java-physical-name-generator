@@ -9,7 +9,7 @@ import java.util.Optional;
  * 正規化した見出し語をキーとするTrie(トライ木)による、最長一致検索の内部実装。
  * 大文字小文字・全角半角を区別しない正規化比較を行う({@code Dictionary}の内部実装であり非公開)。
  */
-final class DictionaryIndex {
+class DictionaryIndex {
 
     private final Node root = new Node();
 
@@ -66,7 +66,7 @@ final class DictionaryIndex {
         return Character.toLowerCase(halfWidth);
     }
 
-    private static final class Node {
+    private static class Node {
         private final Map<Character, Node> children = new HashMap<>();
         private DictionaryEntry entry;
     }

@@ -13,7 +13,7 @@ import java.util.Optional;
  * 辞書にヒットしない文字が連続する場合、同じ文字種(日本語 or それ以外)が続く間はまとめて1つの
  * {@link Segment}にする。
  */
-public final class WordSegmenter {
+public class WordSegmenter {
 
     private final DictionaryHolder dictionaryHolder;
 

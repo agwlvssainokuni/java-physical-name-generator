@@ -8,7 +8,7 @@ import java.util.Map;
 /**
  * カタカナ文字列をヘボン式ローマ字に変換するための対応表とアルゴリズム。
  */
-final class KanaRomajiTable {
+class KanaRomajiTable {
 
     private KanaRomajiTable() {
     }

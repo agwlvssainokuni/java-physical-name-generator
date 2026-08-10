@@ -10,7 +10,7 @@ import java.util.concurrent.atomic.AtomicReference;
  * {@link Dictionary}の現在有効なスナップショットを保持し、リロード(再構築+アトミックな参照差し替え)を提供する。
  * リロードは呼び出し元が明示的に{@link #reload()}を呼び出すことでのみ実行される(自動検知は行わない)。
  */
-public final class DictionaryHolder {
+public class DictionaryHolder {
 
     private static final Logger log = LoggerFactory.getLogger(DictionaryHolder.class);
 

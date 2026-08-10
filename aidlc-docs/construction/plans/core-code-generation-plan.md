@@ -21,12 +21,12 @@
 | パッケージ | 内容 | JPMS公開 |
 |---|---|---|
 | `cherry.pnamegen.core` | `PhysicalNameConverter`(公開ファサード)、`CaseStyle`、`PhysicalNameConversionException` | ○ 公開(exports) |
-| `cherry.pnamegen.core.dictionary` | `DictionaryEntry`, `DictionarySource`, `PropertiesDictionarySource`, `CsvDictionarySource`, `DictionaryIndex`, `Dictionary`, `DictionaryHolder` | × 非公開(内部実装) |
+| `cherry.pnamegen.core.dictionary` | `DictionaryEntry`, `DictionarySource`, `PropertiesDictionarySource`, `CsvDictionarySource`, `DictionaryIndex`(package-private), `Dictionary`, `DictionaryHolder` | ○ 公開(exports) |
 | `cherry.pnamegen.core.segment` | `Segment`, `WordSegmenter` | × 非公開 |
 | `cherry.pnamegen.core.translate` | `RomajiConverter`, `TranslationResolver` | × 非公開 |
 | `cherry.pnamegen.core.format` | `CaseFormatter` | × 非公開 |
 
-JPMS(`module-info.java`)により、`cherry.pnamegen.core`パッケージのみを`exports`し、内部実装パッケージはモジュール外から利用不可とする(NFR Design Q3、NFR-core-6)。
+**改訂**: 当初は`cherry.pnamegen.core`のみをexportsする計画だったが、`PhysicalNameConverter`の公開コンストラクタが`List<DictionarySource>`を引数に取るため、`DictionarySource`(および実装クラス、`DictionaryEntry`)を利用者が参照できる必要があると判明した。レビューで指摘を受け、`cherry.pnamegen.core.dictionary`パッケージ全体をexportsに変更した(`DictionaryIndex`はpackage-privateのため、export後も外部からは不可視のまま)。
 
 ## ステップ一覧
 

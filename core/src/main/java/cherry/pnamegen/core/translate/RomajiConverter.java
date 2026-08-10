@@ -10,7 +10,7 @@ import java.util.List;
  * 日本語文字列をヘボン式ローマ字に変換する。
  * ひらがな・カタカナは決定的に変換し、漢字は形態素解析(Kuromoji)による読み推定を経て変換する。
  */
-public final class RomajiConverter {
+public class RomajiConverter {
 
     private final Tokenizer tokenizer;
 

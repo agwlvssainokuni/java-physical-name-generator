@@ -9,7 +9,7 @@ import java.util.stream.Collectors;
 /**
  * 英単語列を指定ケーススタイルの物理名文字列に整形する。
  */
-public final class CaseFormatter {
+public class CaseFormatter {
 
     public String format(List<String> words, CaseStyle style) {
         if (words.isEmpty()) {

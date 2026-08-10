@@ -19,7 +19,7 @@ import java.util.function.Supplier;
  * 行の記載順を辞書エントリの優先順位として保持する。文字コードはUTF-8を前提とする。
  * 引用符やエスケープを含む複雑なCSVは対象としない、単純な形式のみをサポートする。
  */
-public final class CsvDictionarySource implements DictionarySource {
+public class CsvDictionarySource implements DictionarySource {
 
     private final Supplier<InputStream> inputSupplier;
 

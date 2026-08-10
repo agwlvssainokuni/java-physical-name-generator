@@ -359,3 +359,19 @@
 **Context**: CONSTRUCTION PHASE - Unit: core - Code Generation Part 2 (Steps 10-14)
 
 ---
+
+## core - Code Review Finding: Non-Exported Type in Public API
+**Timestamp**: 2026-08-10T15:08:36Z
+**User Input**: "クラスのfinalは必要？あとPhysicalNameConverterのコンストラクタ引数でDictionarySourceがモジュールcherry.pnamegen.coreからエクスポートされていないという警告が出てる。"
+**AI Response**: Explained the `final` usage as a deliberate Effective Java Item 19 practice (classes not designed for extension), offered to change if the user prefers otherwise. Confirmed the export warning as a real defect: `PhysicalNameConverter`'s public constructor takes `List<DictionarySource>`, but `DictionarySource` lives in the non-exported `cherry.pnamegen.core.dictionary` package, making it unreachable for module consumers. Fixed by adding `exports cherry.pnamegen.core.dictionary;` to `module-info.java` (DictionaryIndex stays hidden since it is package-private, unaffected by the export). Rebuilt and re-ran `./gradlew :core:build` - all 44 tests still pass; verified via `jar --describe-module` that both packages are now exported. Updated `core-code-generation-plan.md` and `business-logic-summary.md` to reflect this revision.
+**Context**: CONSTRUCTION PHASE - Unit: core - Code Generation, review finding fixed (still awaiting overall stage approval)
+
+---
+
+## core - Code Review: Removed `final` from Classes/Methods (Spring AOP)
+**Timestamp**: 2026-08-10T15:13:53Z
+**User Input**: "クラスおよびメソッドのfinalは外してください。説明は納得できるものでしたが、SpringでAOPを使う可能性を考慮するとfinalはない方が良いです。"
+**AI Response**: Removed `final` from all 12 class declarations across core (PhysicalNameConverter, RomajiConverter, KanaRomajiTable, WordSegmenter, TranslationResolver, DictionaryHolder, Dictionary, DictionaryIndex, DictionaryIndex.Node, PropertiesDictionarySource, CsvDictionarySource, CaseFormatter). No method-level `final` existed in the codebase to remove. Left field-level `final` untouched (unrelated to AOP proxying, still desirable for immutability). Rebuilt and re-ran `./gradlew :core:build` - all 44 tests still pass. Saved this as a durable project convention (no final on classes/methods, applies to cli/web too) to memory, since cli/web will also use Spring Boot and this decision should carry forward without re-asking.
+**Context**: CONSTRUCTION PHASE - Unit: core - Code Generation, review finding addressed (still awaiting overall stage approval)
+
+---

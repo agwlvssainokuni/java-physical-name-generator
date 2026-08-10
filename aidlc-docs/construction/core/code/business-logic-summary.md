@@ -12,11 +12,14 @@
 - `PhysicalNameConversionException`(専用の非チェック例外)
 - `PhysicalNameConverter`(公開ファサード。`convert(String, CaseStyle)`, `reload()`)
 
-### cherry.pnamegen.core.dictionary(非公開)
+### cherry.pnamegen.core.dictionary(公開パッケージ、JPMSでexports)
+`PhysicalNameConverter`の公開コンストラクタが`List<DictionarySource>`を引数に取るため、利用者が
+`DictionarySource`実装を参照できるよう、このパッケージ全体をexportsしている(レビュー指摘により
+当初計画から改訂)。`DictionaryIndex`のみpackage-privateのため、export後も外部から不可視のまま。
 - `DictionaryEntry`(record)
 - `DictionarySource`(インターフェース)
 - `PropertiesDictionarySource` / `CsvDictionarySource`(行順を優先順位として保持する独自パーサ、UTF-8)
-- `DictionaryIndex`(Trie木による最長一致検索、大文字小文字・全角半角を無視した正規化比較)
+- `DictionaryIndex`(package-private。Trie木による最長一致検索、大文字小文字・全角半角を無視した正規化比較)
 - `Dictionary`(イミュータブル、SLF4Jで構築時にエントリ数をログ出力)
 - `DictionaryHolder`(`AtomicReference`によるアトミックなリロード)
 

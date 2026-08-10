@@ -11,7 +11,7 @@ import java.util.List;
  * Segmentは{@link RomajiConverter}によるローマ字を、辞書にない英数字のSegmentは半角に正規化した
  * うえでそのままを、それぞれ単語として採用する。
  */
-public final class TranslationResolver {
+public class TranslationResolver {
 
     private final RomajiConverter romajiConverter;
 
