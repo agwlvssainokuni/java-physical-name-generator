@@ -559,3 +559,19 @@
 **Context**: CONSTRUCTION PHASE - Unit: web - NFR Requirements (Steps 6-7)
 
 ---
+
+## web - NFR Requirements - Approved
+**Timestamp**: 2026-08-10T22:54:14Z
+**User Input**: "Continue to Next Stage"
+**AI Response**: NFR Requirements for web approved. Proceeding to NFR Design for web.
+**Context**: CONSTRUCTION PHASE - Unit: web - NFR Requirements complete; transition to NFR Design
+
+---
+
+## web - NFR Design - Plan Created
+**Timestamp**: 2026-08-10T22:54:14Z
+**User Input**: N/A (continuation of "Continue to Next Stage")
+**AI Response**: Created `aidlc-docs/construction/plans/web-nfr-design-plan.md` with 4 questions: no-retry confirmation, no-caching confirmation (matching core), and importantly the DRY consolidation decision flagged in both cli's and web's Functional Design (whether to add shared DictionarySources/CaseStyleTokens utilities to core now, refactoring cli to use them too), plus the Spring Security permitAll+headers-only configuration pattern. Presented the plan to the user and is awaiting answers (gate).
+**Context**: CONSTRUCTION PHASE - Unit: web - NFR Design (Steps 2-4)
+
+---
