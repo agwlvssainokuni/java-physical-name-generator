@@ -343,3 +343,19 @@
 **Context**: CONSTRUCTION PHASE - Unit: core - Code Generation Part 1 (Steps 1-6)
 
 ---
+
+## core - Code Generation Plan Approved
+**Timestamp**: 2026-08-10T12:17:12Z
+**User Input**: "OK"
+**AI Response**: Code generation plan approved. Proceeding to Part 2: Generation, executing the plan steps in order.
+**Context**: CONSTRUCTION PHASE - Unit: core - Code Generation Part 1 complete; transition to Part 2 (Generation)
+
+---
+
+## core - Code Generation Part 2 - Generation Complete
+**Timestamp**: 2026-08-10T12:57:21Z
+**User Input**: N/A (continuation of "OK")
+**AI Response**: Executed all 5 steps of the code generation plan. Created repo-wide Gradle setup (settings.gradle.kts, root build.gradle.kts with io.spring.dependency-management, core/build.gradle.kts, Gradle wrapper 9.6.1). Generated all core module classes across 5 packages (cherry.pnamegen.core public facade + dictionary/segment/translate/format internal packages) plus module-info.java (JPMS, exports only cherry.pnamegen.core). Discovered and fixed a Gradle+JPMS issue: Gradle's automatic module-path inference excludes jars without a module descriptor or Automatic-Module-Name (kuromoji-ipadic/kuromoji-core), placing them on classpath instead of module-path; fixed by explicitly overriding compileJava's module-path to the full compile classpath. Empirically verified RomajiConverter/WordSegmenter/PhysicalNameConverter behavior via a throwaway scratch program before writing test assertions (confirmed e.g. "顧客名"->"customerName", "注文日時"->"orderDateTime" via multi-word targetTerm split, "検索"->"kensaku" via Kuromoji+Hepburn fallback). Wrote 33 JUnit5 example-based tests and 11 jqwik property-based tests (covering all properties identified in business-logic-model.md except the null/empty invariant, which is left to the existing example tests per PBT-10). Fixed one jqwik configuration bug (Arbitrary<Segment> vs Arbitrary<List<Segment>> mismatch) found during test execution. Ran `./gradlew :core:test` and `:core:build`: all 44 tests pass, jar builds successfully as a valid JPMS module (verified via `jar --describe-module`). Created business-logic-summary.md and core/README.md. Added Gradle build artifacts (.gradle/, build/) to .gitignore with an exception for the wrapper jar.
+**Context**: CONSTRUCTION PHASE - Unit: core - Code Generation Part 2 (Steps 10-14)
+
+---
