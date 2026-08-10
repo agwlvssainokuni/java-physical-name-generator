@@ -1,0 +1,9 @@
+pnamegen:
+  web:
+    dictionary-files: []
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: reload

@@ -615,3 +615,11 @@
 **Context**: CONSTRUCTION PHASE - Unit: web - Code Generation Part 2, Step 0 complete; proceeding to Step 1
 
 ---
+
+## web - Code Generation Part 2 - Generation Complete
+**Timestamp**: 2026-08-10T23:32:17Z
+**User Input**: N/A (continuation)
+**AI Response**: Completed Steps 1-6. Created web/build.gradle.kts (Spring Boot Web/Thymeleaf/Validation/Security/Actuator) and appended web to settings.gradle.kts. Generated all web application classes (WebProperties, WebDictionaryConfig, ConvertFormModel, ConvertRequest/Response/ErrorResponse, ConvertFormController, ConvertApiController, AdminReloadController, ReloadActuatorEndpoint, GlobalApiExceptionHandler, SecurityConfig, PnamegenWebApplication, module-info.java, convert.html, application.yml). Manually smoke-tested the built bootJar end-to-end (form submission with CSRF, security headers, download, JSON API success/validation/invalid-case, both reload endpoints actually causing a dictionary reload to take effect, fail-fast on missing dictionary file) - all correct. Fixed a real security bug found during smoke testing: Spring Security's default CSRF protection was blocking /api/convert, /admin/reload, and /actuator/reload (403), since permitAll alone doesn't disable CSRF; fixed via ignoringRequestMatchers for those paths while keeping CSRF protection on the form. During test-writing, discovered Spring Boot 4.1 moved @AutoConfigureMockMvc to a new spring-boot-webmvc-test module under a new package (org.springframework.boot.webmvc.test.autoconfigure), requiring an explicit dependency addition. Also found and fixed a real UTF-8 encoding bug in the download endpoint (Content-Type lacked charset=UTF-8, causing mojibake), caught by a failing test. Wrote 12 tests (11 example-based via @SpringBootTest+MockMvc, 1 jqwik property test for the output-line-format invariant, testing ConvertFormController directly without Spring context). Ran `./gradlew build` at the root: all 74 tests pass (53 core + 9 cli + 12 web). Created business-logic-summary.md and web/README.md. Marked all steps complete in the plan.
+**Context**: CONSTRUCTION PHASE - Unit: web - Code Generation Part 2 (Steps 10-14)
+
+---

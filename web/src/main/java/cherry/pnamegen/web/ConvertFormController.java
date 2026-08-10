@@ -1,0 +1,79 @@
+package cherry.pnamegen.web;
+
+import cherry.pnamegen.core.CaseStyle;
+import cherry.pnamegen.core.CaseStyleTokens;
+import cherry.pnamegen.core.PhysicalNameConverter;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.PostMapping;
+
+import java.nio.charset.StandardCharsets;
+import java.util.Optional;
+
+/**
+ * WEB UIフォーム画面({@code /convert})を提供する。GET/POSTと、ステートレスな
+ * ダウンロード専用エンドポイント({@code POST /convert/download})を担う(BR-web-5〜BR-web-7)。
+ */
+@Controller
+public class ConvertFormController {
+
+    private final PhysicalNameConverter converter;
+
+    public ConvertFormController(PhysicalNameConverter converter) {
+        this.converter = converter;
+    }
+
+    @GetMapping("/convert")
+    public String showForm(Model model) {
+        model.addAttribute("form", new ConvertFormModel());
+        return "convert";
+    }
+
+    @PostMapping("/convert")
+    public String handleSubmit(@ModelAttribute("form") ConvertFormModel form, Model model) {
+        Optional<CaseStyle> style = CaseStyleTokens.resolve(form.getCaseToken());
+        if (style.isEmpty()) {
+            form.setErrorMessage("不正なケーススタイルです: " + form.getCaseToken());
+        } else {
+            form.setErrorMessage(null);
+            form.setResultText(convertAll(form.getInputText(), resolveDelimiter(form.getDelimiter()), style.get()));
+        }
+        model.addAttribute("form", form);
+        return "convert";
+    }
+
+    @PostMapping("/convert/download")
+    public ResponseEntity<byte[]> download(@ModelAttribute("form") ConvertFormModel form) {
+        CaseStyle style = CaseStyleTokens.resolve(form.getCaseToken())
+                .orElseThrow(() -> new IllegalArgumentException("不正なケーススタイルです: " + form.getCaseToken()));
+        String result = convertAll(form.getInputText(), resolveDelimiter(form.getDelimiter()), style);
+        byte[] body = result.getBytes(StandardCharsets.UTF_8);
+        return ResponseEntity.ok()
+                .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"result.txt\"")
+                .contentType(new MediaType("text", "plain", StandardCharsets.UTF_8))
+                .body(body);
+    }
+
+    String resolveDelimiter(String delimiter) {
+        return (delimiter == null || delimiter.isEmpty()) ? "\t" : delimiter;
+    }
+
+    String convertAll(String inputText, String delimiter, CaseStyle style) {
+        String[] lines = inputText.split("\r\n|\r|\n", -1);
+        StringBuilder result = new StringBuilder();
+        for (int i = 0; i < lines.length; i++) {
+            if (i > 0) {
+                result.append(System.lineSeparator());
+            }
+            String line = lines[i];
+            String physicalName = converter.convert(line, style);
+            result.append(line).append(delimiter).append(physicalName);
+        }
+        return result.toString();
+    }
+}

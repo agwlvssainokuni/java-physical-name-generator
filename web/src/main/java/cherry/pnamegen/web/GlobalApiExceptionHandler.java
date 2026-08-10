@@ -1,0 +1,43 @@
+package cherry.pnamegen.web;
+
+import cherry.pnamegen.core.PhysicalNameConversionException;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.RestControllerAdvice;
+
+/**
+ * JSON API(RestController群)のエラーレスポンスを統一する(NFR-web-6, BR-web-9)。
+ * WEB UI(Thymeleaf、{@code @Controller}のみ)には適用されない({@code annotations}指定による範囲限定)。
+ */
+@RestControllerAdvice(annotations = RestController.class)
+public class GlobalApiExceptionHandler {
+
+    private static final Logger log = LoggerFactory.getLogger(GlobalApiExceptionHandler.class);
+
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+    public ResponseEntity<ErrorResponse> handleValidation(MethodArgumentNotValidException e) {
+        String message = e.getBindingResult().getFieldErrors().stream()
+                .findFirst()
+                .map(fieldError -> fieldError.getField() + ": " + fieldError.getDefaultMessage())
+                .orElse("不正なリクエストです");
+        log.error("入力検証エラー", e);
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new ErrorResponse(message));
+    }
+
+    @ExceptionHandler(IllegalArgumentException.class)
+    public ResponseEntity<ErrorResponse> handleIllegalArgument(IllegalArgumentException e) {
+        log.error("引数エラー", e);
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new ErrorResponse(e.getMessage()));
+    }
+
+    @ExceptionHandler(PhysicalNameConversionException.class)
+    public ResponseEntity<ErrorResponse> handleConversionError(PhysicalNameConversionException e) {
+        log.error("変換エラー", e);
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new ErrorResponse(e.getMessage()));
+    }
+}

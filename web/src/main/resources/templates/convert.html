@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <title>日本語論理名 → 物理名変換</title>
+</head>
+<body>
+<h1>日本語論理名 → 物理名変換</h1>
+
+<form th:action="@{/convert}" th:object="${form}" method="post">
+    <div>
+        <label for="inputText">論理名(複数行、1行1件)</label><br/>
+        <textarea id="inputText" th:field="*{inputText}" rows="10" cols="60"></textarea>
+    </div>
+    <div>
+        <label for="caseToken">ケーススタイル</label>
+        <select id="caseToken" th:field="*{caseToken}">
+            <option value="camelCase">camelCase</option>
+            <option value="CamelCase">CamelCase</option>
+            <option value="snake_case">snake_case</option>
+            <option value="SNAKE_CASE">SNAKE_CASE</option>
+            <option value="kebab-case">kebab-case</option>
+            <option value="KEBAB-CASE">KEBAB-CASE</option>
+        </select>
+    </div>
+    <div>
+        <label for="delimiter">区切り文字</label>
+        <input type="text" id="delimiter" th:field="*{delimiter}" placeholder="(空欄の場合はタブ文字)"/>
+    </div>
+    <div>
+        <button type="submit">変換する</button>
+        <button type="submit" formaction="/convert/download" th:formaction="@{/convert/download}">ダウンロード</button>
+    </div>
+</form>
+
+<p th:if="${form.errorMessage != null}" th:text="${form.errorMessage}" style="color:red;">エラー</p>
+
+<div th:if="${form.resultText != null}">
+    <h2>変換結果</h2>
+    <textarea readonly="readonly" rows="10" cols="60" th:text="${form.resultText}"></textarea>
+</div>
+
+</body>
+</html>

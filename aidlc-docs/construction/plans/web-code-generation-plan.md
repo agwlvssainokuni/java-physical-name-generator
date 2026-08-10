@@ -27,42 +27,42 @@
 - [x] core・cliの既存テストがすべて成功することを確認する(リグレッション確認、core 53件・cli 9件、`./gradlew build`成功)
 
 ### Step 1: プロジェクト構造セットアップ
-- [ ] `settings.gradle.kts`に`web`を追記する
-- [ ] `web/build.gradle.kts`を作成する(Spring Boot、Thymeleaf、Validation、Security、Actuator、JPMS対応、core依存)
-- [ ] ルート`build.gradle.kts`の`dependencyManagement`に必要なバージョンを追加する(picocli以外にweb固有の追加は基本的にSpring Boot BOM任せだが、Actuator等バージョン指定が必要なものがあれば追加)
+- [x] `settings.gradle.kts`に`web`を追記する
+- [x] `web/build.gradle.kts`を作成する(Spring Boot、Thymeleaf、Validation、Security、Actuator、JPMS対応、core依存)
+- [x] ルート`build.gradle.kts`の`dependencyManagement`に必要なバージョンを追加する(picocli以外にweb固有の追加は基本的にSpring Boot BOM任せだが、Actuator等バージョン指定が必要なものがあれば追加)
 
 ### Step 2: 業務ロジック生成(Business Logic Generation)
-- [ ] `module-info.java`(JPMS、形骸上)
-- [ ] `WebDictionaryConfig`(起動時の辞書読み込み、`PhysicalNameConverter`のBean化)
-- [ ] `ConvertFormModel`、`ConvertRequest`、`ConvertResponse`、`ErrorResponse`
-- [ ] `ConvertFormController`(`GET/POST /convert`、`POST /convert/download`)
-- [ ] `ConvertApiController`(`POST /api/convert`)
-- [ ] `AdminReloadController`(`POST /admin/reload`、本命)
-- [ ] `ReloadActuatorEndpoint`(参考実装)
-- [ ] `GlobalApiExceptionHandler`(`@RestControllerAdvice`)
-- [ ] `SecurityConfig`(`SecurityFilterChain`、permitAll+ヘッダ)
-- [ ] `PnamegenWebApplication`(Spring Bootエントリポイント)
-- [ ] `convert.html`(Thymeleafテンプレート)
-- [ ] `application.yml`(`pnamegen.web.dictionary-files`等)
+- [x] `module-info.java`(JPMS、形骸上)
+- [x] `WebDictionaryConfig`(起動時の辞書読み込み、`PhysicalNameConverter`のBean化)
+- [x] `ConvertFormModel`、`ConvertRequest`、`ConvertResponse`、`ErrorResponse`
+- [x] `ConvertFormController`(`GET/POST /convert`、`POST /convert/download`)
+- [x] `ConvertApiController`(`POST /api/convert`)
+- [x] `AdminReloadController`(`POST /admin/reload`、本命)
+- [x] `ReloadActuatorEndpoint`(参考実装)
+- [x] `GlobalApiExceptionHandler`(`@RestControllerAdvice`)
+- [x] `SecurityConfig`(`SecurityFilterChain`、permitAll+ヘッダ)
+- [x] `PnamegenWebApplication`(Spring Bootエントリポイント)
+- [x] `convert.html`(Thymeleafテンプレート)
+- [x] `application.yml`(`pnamegen.web.dictionary-files`等)
 - 実装は`business-rules.md`(BR-web-1〜BR-web-12)、`business-logic-model.md`、`nfr-design-patterns.md`、`logical-components.md`に厳密に従う
 
 ### Step 3: 業務ロジック単体テスト(Business Logic Unit Testing)
-- [ ] テスト用辞書フィクスチャ
-- [ ] JUnit5による例示ベーステスト: `ConvertFormControllerTest`、`ConvertApiControllerTest`(`@WebMvcTest`または`@SpringBootTest`)、`AdminReloadControllerTest`、`GlobalApiExceptionHandlerTest`
-- [ ] jqwikによるプロパティベーステスト(限定適用): 出力行フォーマットの不変条件等
+- [x] テスト用辞書フィクスチャ
+- [x] JUnit5による例示ベーステスト: `ConvertFormControllerTest`、`ConvertApiControllerTest`(`@SpringBootTest`+`MockMvc`)、`AdminReloadControllerTest`、`ConvertFormControllerLogicTest`(`GlobalApiExceptionHandler`の挙動は`ConvertApiControllerTest`のエラー系アサーションでカバー、別クラスは作成せず)
+- [x] jqwikによるプロパティベーステスト(限定適用): 出力行フォーマットの不変条件等
 
 ### Step 4: 業務ロジックサマリー(Business Logic Summary)
-- [ ] `aidlc-docs/construction/web/code/business-logic-summary.md`を作成する
+- [x] `aidlc-docs/construction/web/code/business-logic-summary.md`を作成する
 
 ## 対象外(N/A)のステップ
 - **リポジトリレイヤー生成/テスト/サマリー**: N/A — webは永続データストアを持たない
 - **データベースマイグレーションスクリプト**: N/A
 
 ### Step 5: ドキュメント生成(Documentation Generation)
-- [ ] `web/README.md`(起動方法、エンドポイント一覧、`application.yml`設定例)を作成する
+- [x] `web/README.md`(起動方法、エンドポイント一覧、`application.yml`設定例)を作成する
 
 ### Step 6: デプロイ成果物生成(Deployment Artifacts Generation)
-- [ ] `web/build.gradle.kts`にSpring Boot実行可能fat jarのビルド設定(`bootJar`)が含まれることを確認する
+- [x] `web/build.gradle.kts`にSpring Boot実行可能fat jarのビルド設定(`bootJar`)が含まれることを確認する
 
 ## ストーリートレーサビリティ
 User Storiesステージはスキップしているため、`unit-of-work-story-map.md`の機能要件対応表に基づく:
