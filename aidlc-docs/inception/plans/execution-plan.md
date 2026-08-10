@@ -1,50 +1,50 @@
-# Execution Plan
+# 実行計画(Execution Plan)
 
-## Detailed Analysis Summary
+## 詳細分析サマリー
 
-### Transformation Scope
-- **Type**: Greenfield — new project, not a transformation of existing code.
-- **Primary Changes**: Build a new Java system consisting of a core conversion library, a CLI, a Web UI, and a JSON API, all delivered from a single Gradle multi-module repository (core / cli / web).
+### 変更のスコープ
+- **種別**: Greenfield — 新規プロジェクトであり、既存コードの改変ではない。
+- **主な変更内容**: coreライブラリ、CLI、WEB UI、JSON APIから構成される新規Javaシステムを構築する。単一のGradleマルチモジュールリポジトリ(core / cli / web)として提供する。
 
-### Change Impact Assessment
-- **User-facing changes**: Yes — new CLI commands, a new Web UI form, and a new JSON API endpoint for developers/operators who need to convert Japanese logical names into physical names.
-- **Structural changes**: Yes — establishing the initial multi-module project structure (core/cli/web) from scratch.
-- **Data model changes**: Minor — a dictionary entry model (Japanese term, English term, optional priority) backed by external property/CSV files; no persistent database.
-- **API changes**: Yes — new `POST /api/convert` JSON endpoint.
-- **NFR impact**: Yes — security-baseline extension applies to the Web UI/API surface; property-based-testing extension applies to the core conversion logic.
+### 変更影響評価
+- **ユーザー向けの変更**: あり — 開発者・運用者向けの新規CLIコマンド、新規WEB UIフォーム、新規JSON APIエンドポイント。
+- **構造的な変更**: あり — core/cli/webのマルチモジュール構成をゼロから構築する。
+- **データモデルの変更**: 小規模 — 辞書エントリのモデル(日本語、英語、優先順位)。外部プロパティ/CSVファイルで保持し、永続DBは使用しない。
+- **APIの変更**: あり — 新規 `POST /api/convert` エンドポイント。
+- **非機能要件への影響**: あり — security-baseline拡張がWEB UI/API面に適用され、property-based-testing拡張がcoreの変換ロジックに適用される。
 
-### Risk Assessment
-- **Risk Level**: Low — greenfield project with no existing consumers, no production deployment yet, and a well-scoped, already-clarified requirement set.
-- **Rollback Complexity**: Easy — nothing in production; rollback is simply not merging/releasing.
-- **Testing Complexity**: Moderate — the core algorithm (longest-match segmentation, multi-candidate resolution, romaji fallback, case conversion) has enough logical complexity to warrant property-based testing, but the overall system has no external integrations or stateful components.
+### リスク評価
+- **リスクレベル**: Low — 既存利用者のいないGreenfieldプロジェクトであり、本番運用実績もなく、要件は既に十分に明確化されている。
+- **ロールバックの複雑さ**: 容易 — 本番稼働中のものがなく、マージ・リリースをしないだけでロールバック可能。
+- **テストの複雑さ**: 中程度 — コアアルゴリズム(最長一致法による単語分割、複数候補解決、ローマ字フォールバック、ケース変換)はプロパティベーステストを要する程度の論理的複雑さを持つが、外部連携やステートフルなコンポーネントは存在しない。
 
-## Workflow Visualization
+## ワークフロー可視化
 
 ```mermaid
 flowchart TD
-    Start(["User Request"])
+    Start(["ユーザー依頼"])
 
-    subgraph INCEPTION["INCEPTION PHASE"]
-        WD["Workspace Detection<br/><b>COMPLETED</b>"]
-        RE["Reverse Engineering<br/><b>SKIPPED</b>"]
-        RA["Requirements Analysis<br/><b>COMPLETED</b>"]
-        US["User Stories<br/><b>SKIPPED</b>"]
-        WP["Workflow Planning<br/><b>IN PROGRESS</b>"]
-        AD["Application Design<br/><b>EXECUTE</b>"]
-        UG["Units Generation<br/><b>EXECUTE</b>"]
+    subgraph INCEPTION["INCEPTIONフェーズ"]
+        WD["ワークスペース検出<br/><b>完了</b>"]
+        RE["リバースエンジニアリング<br/><b>スキップ</b>"]
+        RA["要件分析<br/><b>完了</b>"]
+        US["ユーザーストーリー<br/><b>スキップ</b>"]
+        WP["ワークフロープランニング<br/><b>進行中</b>"]
+        AD["アプリケーション設計<br/><b>実行</b>"]
+        UG["ユニット生成<br/><b>実行</b>"]
     end
 
-    subgraph CONSTRUCTION["CONSTRUCTION PHASE"]
-        FD["Functional Design<br/><b>EXECUTE</b>"]
-        NFRA["NFR Requirements<br/><b>EXECUTE</b>"]
-        NFRD["NFR Design<br/><b>EXECUTE</b>"]
-        ID["Infrastructure Design<br/><b>SKIP</b>"]
-        CG["Code Generation<br/><b>EXECUTE</b>"]
-        BT["Build and Test<br/><b>EXECUTE</b>"]
+    subgraph CONSTRUCTION["CONSTRUCTIONフェーズ"]
+        FD["機能設計<br/><b>実行</b>"]
+        NFRA["非機能要件<br/><b>実行</b>"]
+        NFRD["非機能設計<br/><b>実行</b>"]
+        ID["インフラ設計<br/><b>スキップ</b>"]
+        CG["コード生成<br/><b>実行</b>"]
+        BT["ビルド・テスト<br/><b>実行</b>"]
     end
 
-    subgraph OPERATIONS["OPERATIONS PHASE"]
-        OPS["Operations<br/><b>PLACEHOLDER</b>"]
+    subgraph OPERATIONS["OPERATIONSフェーズ"]
+        OPS["運用<br/><b>プレースホルダー</b>"]
     end
 
     Start --> WD
@@ -59,7 +59,7 @@ flowchart TD
     ID --> CG
     CG --> BT
     BT -.-> OPS
-    BT --> End(["Complete"])
+    BT --> End(["完了"])
 
     style WD fill:#4CAF50,stroke:#1B5E20,stroke-width:3px,color:#fff
     style RA fill:#4CAF50,stroke:#1B5E20,stroke-width:3px,color:#fff
@@ -84,75 +84,75 @@ flowchart TD
     linkStyle default stroke:#333,stroke-width:2px
 ```
 
-### Text Alternative
+### テキスト代替表現
 
 ```
-INCEPTION PHASE
-- Workspace Detection: COMPLETED
-- Reverse Engineering: SKIPPED (greenfield)
-- Requirements Analysis: COMPLETED
-- User Stories: SKIPPED (single technical persona, requirements already clear)
-- Workflow Planning: IN PROGRESS (this stage)
-- Application Design: EXECUTE
-- Units Generation: EXECUTE
+INCEPTIONフェーズ
+- ワークスペース検出: 完了
+- リバースエンジニアリング: スキップ(Greenfieldのため)
+- 要件分析: 完了
+- ユーザーストーリー: スキップ(単一の技術的ペルソナ、要件は既に明確)
+- ワークフロープランニング: 進行中(本ステージ)
+- アプリケーション設計: 実行
+- ユニット生成: 実行
 
-CONSTRUCTION PHASE (per unit)
-- Functional Design: EXECUTE
-- NFR Requirements: EXECUTE
-- NFR Design: EXECUTE
-- Infrastructure Design: SKIP
-- Code Generation: EXECUTE (always)
+CONSTRUCTIONフェーズ(ユニットごと)
+- 機能設計: 実行
+- 非機能要件: 実行
+- 非機能設計: 実行
+- インフラ設計: スキップ
+- コード生成: 実行(常時)
 
-Build and Test: EXECUTE (always, after all units complete)
+ビルド・テスト: 実行(常時、全ユニット完了後)
 
-OPERATIONS PHASE
-- Operations: PLACEHOLDER
+OPERATIONSフェーズ
+- 運用: プレースホルダー
 ```
 
-## Phases to Execute
+## 実行するフェーズ
 
-### INCEPTION PHASE
-- [x] Workspace Detection (COMPLETED)
-- [x] Reverse Engineering (SKIPPED — greenfield project)
-- [x] Requirements Analysis (COMPLETED)
-- [x] User Stories (SKIPPED)
-  - **Rationale**: Single technical user persona (developers/operators), no competing user workflows, and requirements were already clarified in detail through the Requirements Analysis Q&A. No acceptance-criteria ambiguity remains that stories would resolve.
-- [x] Workflow Planning (IN PROGRESS — this document)
-- [ ] Application Design — **EXECUTE**
-  - **Rationale**: This is a new system requiring definition of new components/services (conversion engine, dictionary access, segmentation, case formatting, romaji fallback, CLI command, web controller, API controller) and how they depend on each other across the core/cli/web modules.
-- [ ] Units Generation — **EXECUTE**
-  - **Rationale**: The system spans multiple Gradle modules (core, cli, web) with a new API endpoint and non-trivial conversion algorithm logic; decomposing into units of work with a clear dependency order (core before cli/web) is warranted.
+### INCEPTIONフェーズ
+- [x] ワークスペース検出(完了)
+- [x] リバースエンジニアリング(スキップ — Greenfieldプロジェクトのため)
+- [x] 要件分析(完了)
+- [x] ユーザーストーリー(スキップ)
+  - **理由**: 単一の技術的ユーザーペルソナ(開発者・運用者)であり、競合するユーザーワークフローもなく、要件分析のQ&Aで既に要件が詳細に明確化されているため。ストーリーで解消すべき受け入れ基準の曖昧さは残っていない。
+- [x] ワークフロープランニング(進行中 — 本ドキュメント)
+- [ ] アプリケーション設計 — **実行**
+  - **理由**: 新規システムであり、新規コンポーネント/サービス(変換エンジン、辞書アクセス、単語分割、ケース整形、ローマ字フォールバック、CLIコマンド、Webコントローラ、APIコントローラ)の定義と、core/cli/webモジュール間の依存関係の整理が必要。
+- [ ] ユニット生成 — **実行**
+  - **理由**: システムがcore/cli/webの複数Gradleモジュールにまたがり、新規APIエンドポイントと複雑な変換アルゴリズムのロジックを含むため、明確な依存順序(coreを先行)を持つユニット分割が必要。
 
-### CONSTRUCTION PHASE
-- [ ] Functional Design — **EXECUTE**
-  - **Rationale**: The core conversion logic (longest-match segmentation over a mixed Japanese/alphanumeric dictionary, multi-candidate resolution, romaji fallback, case-style formatting) is business logic that needs explicit design, including property identification for PBT-01.
-- [ ] NFR Requirements — **EXECUTE**
-  - **Rationale**: security-baseline extension is enabled (input validation, HTTP security headers, error handling for the Web/API surface) and property-based-testing extension requires formal framework selection (PBT-09) at this stage.
-- [ ] NFR Design — **EXECUTE**
-  - **Rationale**: Follows from NFR Requirements — incorporate the selected security and PBT patterns into the design (e.g., security headers filter, validation approach, PBT test structure).
-- [ ] Infrastructure Design — **SKIP**
-  - **Rationale**: No cloud resources, deployment topology, or infrastructure-as-code are in scope — this is a locally buildable/runnable Java application with no specified infrastructure target.
-- [ ] Code Generation — EXECUTE (ALWAYS)
-  - **Rationale**: Implementation planning and code generation needed for all three units (core, cli, web).
-- [ ] Build and Test — EXECUTE (ALWAYS)
-  - **Rationale**: Build, unit/property-based test, and verification needed across all modules.
+### CONSTRUCTIONフェーズ
+- [ ] 機能設計 — **実行**
+  - **理由**: コアの変換ロジック(日本語/英数字混在辞書に対する最長一致法での単語分割、複数候補の解決、ローマ字フォールバック、ケーススタイルの整形)は業務ロジックであり明示的な設計が必要。PBT-01に基づくプロパティの特定も含む。
+- [ ] 非機能要件 — **実行**
+  - **理由**: security-baseline拡張が有効であり(WEB/API面の入力検証、HTTPセキュリティヘッダ、エラーハンドリング)、property-based-testing拡張はこのステージでのフレームワークの正式選定(PBT-09)を要求するため。
+- [ ] 非機能設計 — **実行**
+  - **理由**: 非機能要件ステージに続き、選定したセキュリティ・PBTパターンを設計に組み込む(例: セキュリティヘッダフィルタ、入力検証方式、PBTテスト構造)。
+- [ ] インフラ設計 — **スキップ**
+  - **理由**: クラウドリソース、デプロイトポロジー、Infrastructure as Codeは対象範囲外。ローカルでビルド・実行可能なJavaアプリケーションであり、特定のインフラターゲットは指定されていない。
+- [ ] コード生成 — 実行(常時)
+  - **理由**: core/cli/webの3ユニットすべてに対する実装計画とコード生成が必要。
+- [ ] ビルド・テスト — 実行(常時)
+  - **理由**: 全モジュールに対するビルド・ユニットテスト/プロパティベーステスト・検証が必要。
 
-### OPERATIONS PHASE
-- [ ] Operations — PLACEHOLDER
-  - **Rationale**: Future deployment and monitoring workflows; not yet defined by AI-DLC.
+### OPERATIONSフェーズ
+- [ ] 運用 — プレースホルダー
+  - **理由**: 将来のデプロイ・監視ワークフロー用。AI-DLCではまだ定義されていない。
 
-## Unit Decomposition Preview (refined in Units Generation)
-- **Unit 1 — core**: Dictionary loading, longest-match segmentation, multi-candidate resolution, romaji fallback, case-style formatting. No dependencies on other units.
-- **Unit 2 — cli**: Spring Boot CLI wrapping `core`. Depends on Unit 1.
-- **Unit 3 — web**: Spring Boot Web UI (Thymeleaf) + JSON API wrapping `core`. Depends on Unit 1.
+## ユニット分割プレビュー(ユニット生成ステージで正式化)
+- **Unit 1 — core**: 辞書の読み込み、最長一致法による単語分割、複数候補の解決、ローマ字フォールバック、ケーススタイルの整形。他ユニットへの依存なし。
+- **Unit 2 — cli**: `core` をラップするSpring Boot製CLI。Unit 1に依存。
+- **Unit 3 — web**: `core` をラップするSpring Boot製WEB UI(Thymeleaf)+ JSON API。Unit 1に依存。
 
-Units 2 and 3 can be developed in parallel once Unit 1 is complete, since neither depends on the other.
+Unit 2とUnit 3は互いに依存しないため、Unit 1完了後は並行して開発可能。
 
-## Estimated Timeline
-- **Total Phases**: 2 remaining INCEPTION stages (Application Design, Units Generation) + 3 units through the CONSTRUCTION per-unit loop (Functional Design, NFR Requirements, NFR Design, Code Generation each) + Build and Test.
-- **Estimated Duration**: Not time-boxed — AI-DLC stages proceed as each is approved; no fixed calendar estimate is provided.
+## 見積り
+- **残りフェーズ数**: INCEPTIONフェーズ残り2ステージ(アプリケーション設計、ユニット生成)+ CONSTRUCTIONフェーズのユニットごとループ(機能設計、非機能要件、非機能設計、コード生成をそれぞれ3ユニット分)+ ビルド・テスト。
+- **所要期間の見積り**: 具体的なカレンダー見積りは設けない。AI-DLCの各ステージは承認が得られ次第、順次進行する。
 
-## Success Criteria
-- **Primary Goal**: A working Java 25 / Gradle multi-module system that converts Japanese logical names into physical names via library, CLI, Web UI, and JSON API, per `aidlc-docs/inception/requirements/requirements.md`.
-- **Key Deliverables**: `core` library jar, `cli` executable, `web` Spring Boot application (UI + API), external dictionary files, unit tests + property-based tests, build/test instructions.
-- **Quality Gates**: All functional requirements (FR1–FR5) implemented; applicable security-baseline rules compliant or documented N/A; property-based tests cover the identified core-logic properties; build and test instructions execute cleanly.
+## 成功基準
+- **主目的**: `aidlc-docs/inception/requirements/requirements.md` に基づき、Java 25 / Gradleマルチモジュール構成で、ライブラリ・CLI・WEB UI・JSON APIを通じて日本語論理名を物理名に変換できる、動作するシステムを構築する。
+- **主要成果物**: `core` ライブラリjar、`cli` 実行可能アプリケーション、`web` Spring Bootアプリケーション(UI + API)、外部辞書ファイル、ユニットテスト+プロパティベーステスト、ビルド・テスト手順書。
+- **品質ゲート**: 機能要件(FR1〜FR5)がすべて実装されていること、適用対象のsecurity-baselineルールが準拠済みまたはN/Aとして文書化されていること、コアロジックで特定したプロパティに対するプロパティベーステストが揃っていること、ビルド・テスト手順が問題なく実行できること。
