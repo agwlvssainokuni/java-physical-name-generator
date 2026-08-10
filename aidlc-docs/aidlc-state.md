@@ -3,7 +3,7 @@
 ## Project Information
 - **Project Type**: Greenfield
 - **Start Date**: 2026-08-10T08:06:10Z
-- **Current Stage**: CONSTRUCTION - Per-Unit Loop - Unit: cli - NFR Requirements (awaiting user approval to proceed)
+- **Current Stage**: CONSTRUCTION - Per-Unit Loop - Unit: cli - NFR Design (starting)
 
 ## Execution Plan Summary
 - **Total Stages**: Workspace Detection, Requirements Analysis, Workflow Planning (done/in progress) + Application Design, Units Generation + per-unit Functional Design, NFR Requirements, NFR Design, Code Generation (x3 units: core/cli/web) + Build and Test
@@ -85,7 +85,7 @@
 
 #### Unit: cli
 - [x] Functional Design — Completed 2026-08-10T15:41:09Z
-- [ ] NFR Requirements — Not started
+- [x] NFR Requirements — Completed 2026-08-10T16:11:29Z
 - [ ] NFR Design — Not started
 - [ ] Infrastructure Design — SKIP (no cloud/infrastructure in scope)
 - [ ] Code Generation — Not started

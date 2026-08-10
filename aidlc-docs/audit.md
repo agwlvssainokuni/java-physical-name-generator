@@ -431,3 +431,19 @@
 **Context**: CONSTRUCTION PHASE - Unit: cli - NFR Requirements (Steps 5-7)
 
 ---
+
+## cli - NFR Requirements - Approved
+**Timestamp**: 2026-08-10T16:11:29Z
+**User Input**: "Continue to Next Stage"
+**AI Response**: NFR Requirements for cli approved. Proceeding to NFR Design for cli.
+**Context**: CONSTRUCTION PHASE - Unit: cli - NFR Requirements complete; transition to NFR Design
+
+---
+
+## cli - NFR Design - Plan Created
+**Timestamp**: 2026-08-10T16:11:29Z
+**User Input**: N/A (continuation of "Continue to Next Stage")
+**AI Response**: Created `aidlc-docs/construction/plans/cli-nfr-design-plan.md` with 4 questions: no-retry confirmation, buffered I/O confirmation, and importantly a component-structure refinement proposal - merging the previously separate `CliArgumentParser`/`CliRunner` into a single picocli `@Command` class (`ConvertCommand implements Callable<Integer>`) now that picocli was selected, while keeping `CliArguments`/`LineConverter` technology-agnostic; plus an exception-handling pattern (SLF4J ERROR log with full stack trace + sanitized stderr message + non-zero return mapped to exit code). Presented the plan to the user and is awaiting answers (gate).
+**Context**: CONSTRUCTION PHASE - Unit: cli - NFR Design (Steps 2-4)
+
+---
