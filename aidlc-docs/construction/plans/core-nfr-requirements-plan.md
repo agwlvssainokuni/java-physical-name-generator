@@ -10,8 +10,8 @@ Unit: core の非機能要件を確認し、技術スタックを選定する。
 
 ## タスク
 
-- [ ] `nfr-requirements.md` を生成する(非機能要件の確認結果)
-- [ ] `tech-stack-decisions.md` を生成する(技術スタックの決定事項)
+- [x] `nfr-requirements.md` を生成する(非機能要件の確認結果)
+- [x] `tech-stack-decisions.md` を生成する(技術スタックの決定事項)
 
 ## 確認質問
 
@@ -28,7 +28,7 @@ B) 呼び出しごとに初期化してもよい(パフォーマンスは重視�
 
 X) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: A
 
 ### 技術スタック選定
 
@@ -41,7 +41,7 @@ B) 採用しない(Javadocでのnull契約の記述のみで済ませる)
 
 X) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: A
 
 ## Question 3: Javaモジュールシステム(JPMS)の採用
 Javaモジュールシステム(JPMS, `module-info.java`)による強いカプセル化を導入しますか?
@@ -52,7 +52,7 @@ B) 導入しない(Gradleのマルチモジュール構成のみで、JPMSは使
 
 X) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: A
 
 ## Question 4: プロパティベーステストフレームワーク
 要件定義書(NFR5.2)で候補としていたjqwik(JUnit 5統合)を、正式にPBTフレームワークとして採用しますか?
@@ -63,7 +63,7 @@ B) 他のフレームワークを希望する
 
 X) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: A
 
 ### セキュリティ要件(security-baseline: SECURITY-10 ソフトウェアサプライチェーン)
 
@@ -78,7 +78,7 @@ C) 特に対応しない
 
 X) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: A
 
 ### 信頼性要件(security-baseline: SECURITY-15 例外処理とフェイルセーフ)
 
@@ -91,7 +91,7 @@ B) coreの中でエラーを吸収し、可能な限り処理を継続する(例
 
 X) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: A
 
 ## Question 7: coreモジュールのログ出力
 coreモジュール自体がSLF4J等でログ出力を行いますか、それとも一切ログを出さずcli/web側にすべて委ねますか?
@@ -102,7 +102,7 @@ B) coreは一切ログを出さない(例外をスローするのみ)
 
 X) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: A
 
 ### 保守性要件
 
@@ -115,4 +115,4 @@ B) 導入しない
 
 X) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: B
