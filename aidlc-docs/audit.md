@@ -1,0 +1,105 @@
+# AI-DLC Audit Log
+
+## Pre-Workflow Discussion (retroactively logged at workflow start)
+**Timestamp**: 2026-08-10T08:06:10Z
+**Context**: The following user inputs were exchanged before the formal AI-DLC workflow was started. They are logged here verbatim, in order, for a complete audit trail.
+
+---
+
+**User Input**: "作業を始める前に。audit.md, aidlc-state.md 他、ドキュメントを作成する際、ファイルパスはプロジェクトディレクトリから記載してください。フルパスを書かないよう注意してください。"
+**AI Response**: Acknowledged; saved as a durable project rule (relative paths only in generated documentation).
+
+---
+
+**User Input**: "コミットルールです。こまめにコミットしてください。原則として audit.md, aidlc-state.md に追記・修正した場合はコミットしてください。Stepごと、また、Stepが長くなる時はItemごとにコミットしてください。AIが自発的にコミットしてください。また、コミットする前に私の許可を求めてください。"
+**AI Response**: Acknowledged; saved as a durable project rule (frequent commits per Step/Item, AI proposes proactively, explicit approval required before executing).
+
+---
+
+**User Input**: "OK" (approving initial commit plan for CLAUDE.md / .aidlc-rule-details / .idea)
+**AI Response**: Attempted commit with an English commit message; the tool use was rejected by the user.
+
+---
+
+**User Input**: "コミットルールを一つ追加。コミットコメントは日本語で記述してくdださい。"
+**AI Response**: Acknowledged; added rule that commit messages must be written in Japanese.
+
+---
+
+**User Input**: "OK" (approving Japanese-language commit message)
+**AI Response**: Committed CLAUDE.md, .aidlc-rule-details/, and .idea/ as commit d746db9.
+
+---
+
+**User Input**: "AI-DLCプロセスを開始する前に、開発する物についてディスカッションしたいと思っています。"
+**AI Response**: Entered pre-workflow discussion; asked clarifying questions about the intended tool.
+
+---
+
+**User Input**: "1: その理解で概ね合っています。日本語の論理名を入力として与えて、DB物理名やプログラムのクラス名・メソッド名・変数名を出力するツールを開発します。物理名は camelCase, CamelCase, snake_case, SNAKE_CASE, kebab-case, KEBAB-CASE の6種です。日本語と英語の対応を基本的な辞書として与えたいと思います。"
+**AI Response**: Confirmed scope; asked further clarifying questions (word segmentation, unknown-word handling).
+
+---
+
+**User Input** (AskUserQuestion): 単語分割方式="最長一致法で辞書から自動分割", 未知語の扱い="ローマ字変換でフォールバック"
+**AI Response**: Acknowledged; continued discussion on delivery form and dictionary format.
+
+---
+
+**User Input** (AskUserQuestion): 提供形態="ライブラリコア + CLI + WEB UI (ツールとしてはCLIとWEB UIの両方をサポートしたい)", 辞書形式="プロパティファイル/CSVなど外部ファイル"
+**AI Response**: Acknowledged; asked about build tool and web UI technology stack.
+
+---
+
+**User Input** (AskUserQuestion, first attempt): ビルドツール="Gradle"; WEB UI技術スタックは未回答のまま、質問のやり直しを要求された。
+**AI Response**: Asked the user directly what they would like to clarify about the WEB UI question.
+
+---
+
+**User Input**: "WEB UIもCLIもどちらもSpring Bootで良いと思っています。"
+**AI Response**: Acknowledged; summarized the design so far and asked whether to continue discussing or start the formal AI-DLC process.
+
+---
+
+**User Input**: "CLIもWEB UIも「1件1行で入力(論理名)を与えて、各行に物理名を追記する」形が良いと思っています。"
+**AI Response**: Asked clarifying questions about output case count per line and delimiter format.
+
+---
+
+**User Input** (AskUserQuestion): 出力ケース数="実行時に指定した1種類のみ追記", 区切り文字="オプションやパラメータで指定可能とします。"
+**AI Response**: Updated the summary table; asked whether to proceed to the formal AI-DLC process.
+
+---
+
+**User Input**: "WEB UIの実装技術として何か提案はありますか？"
+**AI Response**: Proposed Thymeleaf server-side rendering for the web UI, with rationale.
+
+---
+
+**User Input**: "OK" (approving the Thymeleaf proposal)
+**AI Response**: Updated the summary table; asked whether to proceed to the formal AI-DLC process.
+
+---
+
+**User Input**: "JSON APIも一緒に作って欲しい。"
+**AI Response**: Acknowledged; asked a clarifying question about the JSON API response shape.
+
+---
+
+**User Input** (AskUserQuestion): API応答仕様="指定ケースのみ返す(CLI/WEBと統一)"
+**AI Response**: Updated the summary table; asked whether to proceed to the formal AI-DLC process.
+
+---
+
+**User Input**: "プロセスを開始してください。"
+**AI Response**: Started the formal AI-DLC workflow. Loaded common rule files (process-overview.md, session-continuity.md, content-validation.md, question-format-guide.md) and extension opt-in prompts (security-baseline, resiliency-baseline, property-based-testing). Proceeding to Workspace Detection.
+
+---
+
+## Workspace Detection
+**Timestamp**: 2026-08-10T08:06:10Z
+**User Input**: "プロセスを開始してください。" (see above)
+**AI Response**: Scanned workspace for existing source code, build files, and project structure indicators. No `aidlc-docs/aidlc-state.md` found (new project). No source code files or build files found other than `CLAUDE.md`, `.aidlc-rule-details/`, and `.idea/` (IDE configuration, not application code). Determined this is a **Greenfield** project. Created `aidlc-docs/aidlc-state.md`. Proceeding automatically to Requirements Analysis (no approval required for this stage per workspace-detection.md).
+**Context**: INCEPTION PHASE - Workspace Detection (ALWAYS)
+
+---
