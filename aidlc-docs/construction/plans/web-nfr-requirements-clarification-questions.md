@@ -13,4 +13,4 @@ C) 両方とも導入する(Actuatorも導入しつつ、別途独自のエン�
 
 X) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: C(両方導入する。実際に使うのは専用REST API(`POST /admin/reload`)を想定。Actuatorのカスタムエンドポイントは、実装方法を確認するための参考実装として別途用意する)

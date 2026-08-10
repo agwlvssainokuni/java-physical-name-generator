@@ -9,8 +9,8 @@ Unit: web の非機能要件を確認し、技術スタックを選定する。w
 
 ## タスク
 
-- [ ] `nfr-requirements.md` を生成する(非機能要件の確認結果)
-- [ ] `tech-stack-decisions.md` を生成する(技術スタックの決定事項)
+- [x] `nfr-requirements.md` を生成する(非機能要件の確認結果)
+- [x] `tech-stack-decisions.md` を生成する(技術スタックの決定事項)
 
 ## 確認質問
 

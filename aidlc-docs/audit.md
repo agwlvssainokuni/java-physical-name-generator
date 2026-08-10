@@ -551,3 +551,11 @@
 **Context**: CONSTRUCTION PHASE - Unit: web - NFR Requirements (Step 5, ambiguity follow-up)
 
 ---
+
+## web - NFR Requirements - Clarification Answered, Artifacts Generated
+**Timestamp**: 2026-08-10T22:52:01Z
+**User Input**: "Q3について。AとBの両方を実装して欲しい。実際に使うのは専用REST APIを想定。それはそれとしてActuatorのカスタムエンドポイントの実装方法も見ておきたい。"
+**AI Response**: Recorded answer C (both) with rationale: custom REST endpoint (`POST /admin/reload`) is the real one used in practice; the Actuator custom endpoint is a reference/learning implementation. Generated `nfr-requirements.md` (full security-baseline applicability table with SECURITY-03/04/05/09/10/15 applied, rest N/A; Spring Security introduced purely for headers with permitAll; dual reload endpoints both unauthenticated; Bean Validation; @ControllerAdvice error handling) and `tech-stack-decisions.md` (spring-boot-starter-web/thymeleaf/validation/security/actuator, no CORS config, JPMS module-info kept as formality per cli's finding, JUnit version handling carried over from cli). Marked all tasks complete in the plan.
+**Context**: CONSTRUCTION PHASE - Unit: web - NFR Requirements (Steps 6-7)
+
+---
