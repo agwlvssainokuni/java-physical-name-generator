@@ -455,3 +455,51 @@
 **Context**: CONSTRUCTION PHASE - Unit: cli - NFR Design (Steps 6-7)
 
 ---
+
+## cli - NFR Design - Approved
+**Timestamp**: 2026-08-10T18:13:04Z
+**User Input**: "Continue to Next Stage"
+**AI Response**: NFR Design for cli approved. Proceeding to Code Generation for cli.
+**Context**: CONSTRUCTION PHASE - Unit: cli - NFR Design complete; transition to Code Generation
+
+---
+
+## cli - Code Generation - Plan Created (Part 1: Planning)
+**Timestamp**: 2026-08-10T18:13:04Z
+**User Input**: N/A (continuation of "Continue to Next Stage")
+**AI Response**: Created `aidlc-docs/construction/plans/cli-code-generation-plan.md` with 6 numbered steps: (1) project structure (settings.gradle.kts append, cli/build.gradle.kts with Spring Boot + picocli-spring-boot-starter + core dependency, root dependencyManagement additions for Spring Boot BOM/picocli), (2) business logic generation (module-info.java, CliArguments, DictionaryFileFormat, LineConverter, ConvertCommand, Spring Boot main class, application.yml with banner-off/stderr-logging/default-case-style), (3) unit testing (JUnit5 example-based including a picocli CommandLine integration test, plus limited-scope jqwik tests per NFR decision), (4) business logic summary, (5) cli/README.md, (6) verifying the bootJar deployment artifact configuration. API/Repository/Frontend/DB-migration steps marked N/A. Presented the plan to the user and is awaiting approval (gate).
+**Context**: CONSTRUCTION PHASE - Unit: cli - Code Generation Part 1 (Steps 1-6)
+
+---
+
+## cli - Code Generation Plan Approved
+**Timestamp**: 2026-08-10T18:20:19Z
+**User Input**: "OK"
+**AI Response**: Code generation plan approved. Proceeding to Part 2: Generation.
+**Context**: CONSTRUCTION PHASE - Unit: cli - Code Generation Part 1 complete; transition to Part 2 (Generation)
+
+---
+
+## cli - Code Generation - JPMS Feasibility Question
+**Timestamp**: 2026-08-10T18:23:54Z
+**User Input**: (AskUserQuestion) "cli/webのJPMS対応" = "cli/webでもmodule-info.javaの導入を試みる"
+**AI Response**: Flagged that Spring Boot's executable fat jar (bootJar) uses a custom classloader (BOOT-INF/lib nested jars) not designed for module-path execution, and most Spring jars are automatic modules without real descriptors, so module-info.java for cli/web (decided in core's NFR Requirements Q3) may not work correctly at runtime even if it compiles. User chose to attempt it anyway. Will proceed empirically and report findings if it doesn't work at runtime.
+**Context**: CONSTRUCTION PHASE - Unit: cli - Code Generation Part 2, Step 1 (project structure)
+
+---
+
+## cli - Code Generation - JPMS Empirical Finding
+**Timestamp**: 2026-08-10T19:30:50Z
+**User Input**: (AskUserQuestion) "cliのmodule-info対応" = "形骸上のmodule-info.javaを残す"
+**AI Response**: Set up settings.gradle.kts (added cli), root build.gradle.kts (Spring Boot 4.1.0 plugin, picocli 4.7.7 version entries), cli/build.gradle.kts (Spring Boot + picocli-spring-boot-starter + core dependency). Empirically tested module-info.java for cli: it compiled successfully (after discovering the module-path-vs-classpath split issue again, resolved the same way as core) and bootJar built and ran successfully, BUT runtime verification (`PnamegenCliApplication.class.getModule().isNamed()`) proved `false` - Spring Boot's fat-jar `LaunchedClassLoader` runs everything as the unnamed module regardless of module-info.class presence, so JPMS encapsulation provides zero actual effect for Spring Boot executable jars. Presented this finding to the user; they chose to keep module-info.java as a formality despite no runtime effect. Documented the finding in `cli/nfr-requirements/tech-stack-decisions.md`. This same constraint will apply to the web unit. Proceeding to generate the remaining application code (Step 2).
+**Context**: CONSTRUCTION PHASE - Unit: cli - Code Generation Part 2, Step 1 complete; proceeding to Step 2
+
+---
+
+## cli - Code Generation Part 2 - Generation Complete
+**Timestamp**: 2026-08-10T22:03:27Z
+**User Input**: N/A (continuation)
+**AI Response**: Generated CliArguments, DictionaryFileFormat, LineConverter, ConvertCommand (picocli @Command), PnamegenCliApplication (ExitCodeGenerator pattern), module-info.java, package-info.java (@NullMarked), application.yml, and logback-spring.xml (stderr redirection + suppressing a benign picocli-spring-boot-starter warning about List-typed field bean resolution). Manually smoke-tested the built bootJar extensively via java -jar across 9 scenarios (dictionary conversion, stdout/stderr separation, romaji fallback, --help, invalid --case, missing files, multi-file concatenation, TSV format, --output file, multi-dictionary priority) - all behaved correctly. During test-suite setup, discovered and fixed a JUnit version conflict: Spring Boot's BOM pins JUnit 6.0.3 (unified jupiter/platform versioning) which clashed with the project's explicit JUnit 5.11.4/junit-platform-launcher 1.11.4 pins in the shared subprojects{} dependencyManagement block, causing "OutputDirectoryCreator not available" test discovery failures; fixed by moving those JUnit pins into core/build.gradle.kts specifically (core has no Spring BOM to rely on) and letting cli/web inherit Spring Boot's own consistent JUnit versions. Also fixed a jqwik/JUnit-Jupiter interop issue (@TempDir cannot be resolved inside @Property methods since jqwik is a separate TestEngine) by switching to manual temp-directory management in LineConverterPropertyTest. Wrote 12 example-based tests (DictionaryFileFormatTest, LineConverterTest, ConvertCommandTest via picocli CommandLine) and limited-scope jqwik property tests (case-token resolution, output-line-format invariant). Ran `./gradlew build` at the root: all 61 tests pass (45 core + 16 cli). Created business-logic-summary.md and cli/README.md. Marked all steps complete in the plan.
+**Context**: CONSTRUCTION PHASE - Unit: cli - Code Generation Part 2 (Steps 10-14)
+
+---

@@ -3,7 +3,7 @@
 ## Project Information
 - **Project Type**: Greenfield
 - **Start Date**: 2026-08-10T08:06:10Z
-- **Current Stage**: CONSTRUCTION - Per-Unit Loop - Unit: cli - NFR Design (awaiting user approval to proceed)
+- **Current Stage**: CONSTRUCTION - Per-Unit Loop - Unit: cli - Code Generation (awaiting user approval to proceed)
 
 ## Execution Plan Summary
 - **Total Stages**: Workspace Detection, Requirements Analysis, Workflow Planning (done/in progress) + Application Design, Units Generation + per-unit Functional Design, NFR Requirements, NFR Design, Code Generation (x3 units: core/cli/web) + Build and Test
@@ -62,6 +62,9 @@
 - **Sub-package layout within each module**: Deferred to Code Generation stage (user decision).
 - **No `final` on classes/methods (project-wide)**: To keep classes AOP-proxyable by Spring (CGLIB), do not mark class or method declarations `final`. Field-level `final` is unaffected and still used. Applies to core, cli, and web.
 - **Dependency version management (project-wide)**: Use the `io.spring.dependency-management` Gradle plugin; version numbers are centralized in the root project's `dependencyManagement` block. Applies to core and will apply to cli/web as well (revises core's initial NFR Requirements Q5 answer of plain Gradle dependency locking).
+- **JUnit version pinning caveat**: Spring Boot's BOM pins its own consistent JUnit version (unified jupiter/platform versioning, e.g. 6.0.3). Do NOT pin junit-jupiter/junit-platform-launcher versions in the shared root `subprojects{}` dependencyManagement block, since that clashes with Spring Boot's BOM for cli/web and causes test-discovery failures. Those JUnit pins live only in `core/build.gradle.kts` (core has no Spring BOM to inherit from); cli/web let Spring Boot's BOM manage JUnit versions.
+- **JPMS is non-functional at runtime for Spring Boot apps (cli/web)**: Empirically confirmed via core dictionary: cli's `module-info.java` compiles and the bootJar runs, but `getModule().isNamed()` is `false` at runtime — Spring Boot's fat-jar `LaunchedClassLoader` ignores module-info entirely. module-info.java is kept in cli (user's choice) as a formality only, with no actual encapsulation effect. Expect the same for web.
+- **jqwik + JUnit Jupiter extensions don't mix**: `@TempDir` (and other JUnit Jupiter `@ExtendWith` parameter resolvers) cannot be used as `@ForAll`-adjacent parameters in jqwik `@Property` methods, since jqwik is a separate JUnit Platform TestEngine. Manage temp files manually inside `@Property` methods when needed.
 
 ## Stage Progress
 
@@ -86,9 +89,9 @@
 #### Unit: cli
 - [x] Functional Design — Completed 2026-08-10T15:41:09Z
 - [x] NFR Requirements — Completed 2026-08-10T16:11:29Z
-- [ ] NFR Design — Not started
+- [x] NFR Design — Completed 2026-08-10T18:13:04Z
 - [ ] Infrastructure Design — SKIP (no cloud/infrastructure in scope)
-- [ ] Code Generation — Not started
+- [x] Code Generation — Completed 2026-08-10T22:03:27Z (JPMS confirmed non-functional at runtime for Spring Boot fat jars, kept as formality)
 
 #### Unit: web
 - [ ] Functional Design — Not started

@@ -1,0 +1,100 @@
+package cherry.pnamegen.cli;
+
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+import picocli.CommandLine;
+
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
+import java.io.PrintStream;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+/**
+ * picocliの{@link CommandLine}経由で{@link ConvertCommand}を統合的に検証する。
+ * Springコンテキストは使わず、{@code ConvertCommand}を直接インスタンス化する
+ * (defaultCaseTokenフィールドにはフィールド初期化子で既定値を設定済みのため、Spring注入なしでも安全)。
+ */
+class ConvertCommandTest {
+
+    private final ByteArrayOutputStream errContent = new ByteArrayOutputStream();
+    private PrintStream originalErr;
+
+    @BeforeEach
+    void redirectStderr() {
+        originalErr = System.err;
+        System.setErr(new PrintStream(errContent, true, StandardCharsets.UTF_8));
+    }
+
+    @AfterEach
+    void restoreStderr() {
+        System.setErr(originalErr);
+    }
+
+    private int execute(String... args) {
+        return new CommandLine(new ConvertCommand()).execute(args);
+    }
+
+    @Test
+    void convertsSuccessfullyToOutputFile(@TempDir Path tempDir) throws IOException {
+        Path dictionary = tempDir.resolve("dict.properties");
+        Files.writeString(dictionary, "顧客=customer\n", StandardCharsets.UTF_8);
+        Path input = tempDir.resolve("in.txt");
+        Files.writeString(input, "顧客\n", StandardCharsets.UTF_8);
+        Path output = tempDir.resolve("out.txt");
+
+        int exitCode = execute("--dictionary", dictionary.toString(), "--case", "camelCase",
+                "--output", output.toString(), input.toString());
+
+        assertEquals(0, exitCode);
+        assertEquals("顧客\tcustomer" + System.lineSeparator(), Files.readString(output, StandardCharsets.UTF_8));
+    }
+
+    @Test
+    void returnsNonZeroExitCodeWhenInputFileMissing(@TempDir Path tempDir) {
+        Path missing = tempDir.resolve("missing.txt");
+
+        int exitCode = execute("--case", "camelCase", missing.toString());
+
+        assertEquals(1, exitCode);
+        assertTrue(errContent.toString(StandardCharsets.UTF_8).contains("入力ファイルが見つかりません"));
+    }
+
+    @Test
+    void returnsNonZeroExitCodeWhenDictionaryFileMissing(@TempDir Path tempDir) {
+        Path missing = tempDir.resolve("missing.properties");
+
+        int exitCode = execute("--dictionary", missing.toString(), "--case", "camelCase");
+
+        assertEquals(1, exitCode);
+        assertTrue(errContent.toString(StandardCharsets.UTF_8).contains("辞書ファイルが見つかりません"));
+    }
+
+    @Test
+    void returnsNonZeroExitCodeForInvalidCaseValue(@TempDir Path tempDir) throws IOException {
+        Path input = tempDir.resolve("in.txt");
+        Files.writeString(input, "顧客\n", StandardCharsets.UTF_8);
+
+        int exitCode = execute("--case", "not-a-case", input.toString());
+
+        assertEquals(1, exitCode);
+        assertTrue(errContent.toString(StandardCharsets.UTF_8).contains("不正な--case値です"));
+    }
+
+    @Test
+    void returnsNonZeroExitCodeForUnsupportedDictionaryExtension(@TempDir Path tempDir) throws IOException {
+        Path dictionary = tempDir.resolve("dict.txt");
+        Files.writeString(dictionary, "顧客=customer\n", StandardCharsets.UTF_8);
+
+        int exitCode = execute("--dictionary", dictionary.toString(), "--case", "camelCase");
+
+        assertEquals(1, exitCode);
+        assertTrue(errContent.toString(StandardCharsets.UTF_8).contains("サポートされない辞書ファイル形式です"));
+    }
+}

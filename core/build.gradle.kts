@@ -1,3 +1,5 @@
+import io.spring.gradle.dependencymanagement.dsl.DependencyManagementExtension
+
 plugins {
     `java-library`
 }
@@ -5,6 +7,15 @@ plugins {
 java {
     toolchain {
         languageVersion = JavaLanguageVersion.of(25)
+    }
+}
+
+// coreはSpring Boot BOMを持たないため、JUnitのバージョンをここで明示的に固定する
+// (cli/webはSpring Boot BOMが提供する整合バージョンに委ねるため、ここでは固定しない)。
+configure<DependencyManagementExtension> {
+    dependencies {
+        dependency("org.junit.jupiter:junit-jupiter:5.11.4")
+        dependency("org.junit.platform:junit-platform-launcher:1.11.4")
     }
 }
 

@@ -2,6 +2,7 @@ import io.spring.gradle.dependencymanagement.dsl.DependencyManagementExtension
 
 plugins {
     id("io.spring.dependency-management") version "1.1.7" apply false
+    id("org.springframework.boot") version "4.1.0" apply false
 }
 
 allprojects {
@@ -21,9 +22,9 @@ subprojects {
             dependency("com.atilika.kuromoji:kuromoji-ipadic:0.9.0")
             dependency("org.slf4j:slf4j-api:2.0.16")
             dependency("org.jspecify:jspecify:1.0.0")
-            dependency("org.junit.jupiter:junit-jupiter:5.11.4")
-            dependency("org.junit.platform:junit-platform-launcher:1.11.4")
             dependency("net.jqwik:jqwik:1.9.1")
+            dependency("info.picocli:picocli-spring-boot-starter:4.7.7")
+            dependency("info.picocli:picocli:4.7.7")
         }
     }
 

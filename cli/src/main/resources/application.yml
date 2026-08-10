@@ -1,0 +1,7 @@
+spring:
+  main:
+    banner-mode: "off"
+
+pnamegen:
+  cli:
+    default-case-style: camelCase

@@ -1,0 +1,72 @@
+package cherry.pnamegen.cli;
+
+import cherry.pnamegen.core.CaseStyle;
+import cherry.pnamegen.core.PhysicalNameConverter;
+import cherry.pnamegen.core.dictionary.DictionaryEntry;
+import cherry.pnamegen.core.dictionary.DictionarySource;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.List;
+import java.util.Optional;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
+class LineConverterTest {
+
+    private final LineConverter lineConverter = new LineConverter();
+
+    private static PhysicalNameConverter sampleConverter() {
+        DictionarySource source = () -> List.of(new DictionaryEntry("顧客", "customer", 0));
+        return new PhysicalNameConverter(List.of(source));
+    }
+
+    @Test
+    void appendsPhysicalNameWithDelimiter(@TempDir Path tempDir) throws IOException {
+        Path input = tempDir.resolve("in.txt");
+        Files.writeString(input, "顧客\n", StandardCharsets.UTF_8);
+        Path output = tempDir.resolve("out.txt");
+
+        CliArguments arguments = new CliArguments(
+                List.of(input), List.of(), Optional.of(output), CaseStyle.LOWER_CAMEL_CASE, ",");
+
+        lineConverter.convert(arguments, sampleConverter());
+
+        assertEquals("顧客,customer" + System.lineSeparator(), Files.readString(output, StandardCharsets.UTF_8));
+    }
+
+    @Test
+    void concatenatesMultipleInputFilesInOrder(@TempDir Path tempDir) throws IOException {
+        Path input1 = tempDir.resolve("in1.txt");
+        Path input2 = tempDir.resolve("in2.txt");
+        Files.writeString(input1, "顧客\n", StandardCharsets.UTF_8);
+        Files.writeString(input2, "顧客\n", StandardCharsets.UTF_8);
+        Path output = tempDir.resolve("out.txt");
+
+        CliArguments arguments = new CliArguments(
+                List.of(input1, input2), List.of(), Optional.of(output), CaseStyle.LOWER_CAMEL_CASE, "\t");
+
+        lineConverter.convert(arguments, sampleConverter());
+
+        String expected = "顧客\tcustomer" + System.lineSeparator() + "顧客\tcustomer" + System.lineSeparator();
+        assertEquals(expected, Files.readString(output, StandardCharsets.UTF_8));
+    }
+
+    @Test
+    void blankLineProducesDelimiterOnlyLine(@TempDir Path tempDir) throws IOException {
+        Path input = tempDir.resolve("in.txt");
+        Files.writeString(input, "\n", StandardCharsets.UTF_8);
+        Path output = tempDir.resolve("out.txt");
+
+        CliArguments arguments = new CliArguments(
+                List.of(input), List.of(), Optional.of(output), CaseStyle.LOWER_CAMEL_CASE, ",");
+
+        lineConverter.convert(arguments, sampleConverter());
+
+        assertEquals("," + System.lineSeparator(), Files.readString(output, StandardCharsets.UTF_8));
+    }
+}
