@@ -375,3 +375,19 @@
 **Context**: CONSTRUCTION PHASE - Unit: core - Code Generation, review finding addressed (still awaiting overall stage approval)
 
 ---
+
+## core - Code Generation Approved; core unit complete
+**Timestamp**: 2026-08-10T15:21:32Z
+**User Input**: "Continue to Next Stage"
+**AI Response**: Code Generation for core approved. This completes the per-unit loop for Unit 1 (core): Functional Design, NFR Requirements, NFR Design, and Code Generation all done. Per the approved development order (core -> cli -> web), proceeding to Unit 2 (cli), starting with Functional Design.
+**Context**: CONSTRUCTION PHASE - Unit: core complete; transition to Unit: cli - Functional Design
+
+---
+
+## cli - Functional Design - Plan Created
+**Timestamp**: 2026-08-10T15:21:32Z
+**User Input**: N/A (continuation of "Continue to Next Stage")
+**AI Response**: Loaded construction/functional-design.md (already in context from core). Identified a design gap during analysis: Application Design's `CliArguments` (inputFiles/outputFile/caseStyle/delimiter) never specified how the CLI passes dictionary file paths to core, which is required since core does not bundle a default dictionary (BR7). Created `aidlc-docs/construction/plans/cli-functional-design-plan.md` with 10 clarifying questions covering: dictionary file specification (repeated --dictionary option), dictionary format detection (by extension), output line format (original + delimiter + physical name), --case option value format (requirements-style tokens vs Java enum names), --delimiter default value, --case optionality, multi-input-file concatenation semantics, missing-file error handling, stdin-blocking behavior when no input given, and blank-line handling. Presented the plan to the user and is awaiting answers (gate).
+**Context**: CONSTRUCTION PHASE - Unit: cli - Functional Design (Steps 2-4)
+
+---

@@ -3,7 +3,7 @@
 ## Project Information
 - **Project Type**: Greenfield
 - **Start Date**: 2026-08-10T08:06:10Z
-- **Current Stage**: CONSTRUCTION - Per-Unit Loop - Unit: core - Code Generation (awaiting user approval to proceed)
+- **Current Stage**: CONSTRUCTION - Per-Unit Loop - Unit: cli - Functional Design (starting)
 
 ## Execution Plan Summary
 - **Total Stages**: Workspace Detection, Requirements Analysis, Workflow Planning (done/in progress) + Application Design, Units Generation + per-unit Functional Design, NFR Requirements, NFR Design, Code Generation (x3 units: core/cli/web) + Build and Test
@@ -60,6 +60,7 @@
 - **Units**: core (library), cli (Spring Boot executable jar), web (Spring Boot executable jar); cli/web depend only on core via Gradle project dependency; core has no dependencies (Units Generation).
 - **Gradle DSL**: Kotlin DSL (`build.gradle.kts`) (Units Generation).
 - **Sub-package layout within each module**: Deferred to Code Generation stage (user decision).
+- **No `final` on classes/methods (project-wide)**: To keep classes AOP-proxyable by Spring (CGLIB), do not mark class or method declarations `final`. Field-level `final` is unaffected and still used. Applies to core, cli, and web.
 - **Dependency version management (project-wide)**: Use the `io.spring.dependency-management` Gradle plugin; version numbers are centralized in the root project's `dependencyManagement` block. Applies to core and will apply to cli/web as well (revises core's initial NFR Requirements Q5 answer of plain Gradle dependency locking).
 
 ## Stage Progress
@@ -80,10 +81,10 @@
 - [x] NFR Requirements — Completed 2026-08-10T11:52:44Z (revised: io.spring.dependency-management plugin, project-wide)
 - [x] NFR Design — Completed 2026-08-10T12:03:47Z
 - [ ] Infrastructure Design — SKIP (no cloud/infrastructure in scope)
-- [ ] Code Generation — Not started
+- [x] Code Generation — Completed 2026-08-10T15:21:32Z (module-info export fix + final removal per review)
 
 #### Unit: cli
-- [ ] Functional Design — Not started
+- [ ] Functional Design — In progress
 - [ ] NFR Requirements — Not started
 - [ ] NFR Design — Not started
 - [ ] Infrastructure Design — SKIP (no cloud/infrastructure in scope)
