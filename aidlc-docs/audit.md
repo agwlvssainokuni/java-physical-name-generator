@@ -191,3 +191,11 @@
 **Context**: INCEPTION PHASE - Application Design (Steps 8-10)
 
 ---
+
+## Application Design - Clarification: Sub-Package Granularity
+**Timestamp**: 2026-08-10T11:11:30Z
+**User Input**: "確認です。後のプロセスでパッケージをさらに細分化する？" followed by "Code Generation時に判断でよいです"
+**AI Response**: Explained that Application Design only fixed module-level packages (`cherry.pnamegen.core`/`.cli`/`.web`); sub-package layout within each module (e.g. grouping dictionary/segment/format classes) is deferred to the Code Generation stage's implementation planning. User confirmed this deferral. No documents changed by this exchange; still awaiting the user's Application Design approval decision (Request Changes / Approve & Continue).
+**Context**: INCEPTION PHASE - Application Design, informational clarification (no stage transition)
+
+---
