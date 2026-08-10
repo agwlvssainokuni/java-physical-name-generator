@@ -3,7 +3,7 @@
 ## Project Information
 - **Project Type**: Greenfield
 - **Start Date**: 2026-08-10T08:06:10Z
-- **Current Stage**: CONSTRUCTION - Per-Unit Loop - Unit: core - NFR Requirements (awaiting user approval to proceed)
+- **Current Stage**: CONSTRUCTION - Per-Unit Loop - Unit: core - NFR Design (starting)
 
 ## Execution Plan Summary
 - **Total Stages**: Workspace Detection, Requirements Analysis, Workflow Planning (done/in progress) + Application Design, Units Generation + per-unit Functional Design, NFR Requirements, NFR Design, Code Generation (x3 units: core/cli/web) + Build and Test
@@ -77,7 +77,7 @@
 
 #### Unit: core
 - [x] Functional Design — Completed 2026-08-10T11:41:17Z
-- [ ] NFR Requirements — In progress
+- [x] NFR Requirements — Completed 2026-08-10T11:52:44Z (revised: io.spring.dependency-management plugin, project-wide)
 - [ ] NFR Design — Not started
 - [ ] Infrastructure Design — SKIP (no cloud/infrastructure in scope)
 - [ ] Code Generation — Not started

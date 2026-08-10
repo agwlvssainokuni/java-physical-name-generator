@@ -295,3 +295,19 @@
 **Context**: CONSTRUCTION PHASE - Unit: core - NFR Requirements, change request (still awaiting overall approval)
 
 ---
+
+## core - NFR Requirements - Approved
+**Timestamp**: 2026-08-10T11:52:44Z
+**User Input**: "Continue to Next Stage"
+**AI Response**: NFR Requirements for core approved (including the dependency-management plugin revision). Proceeding to NFR Design for core.
+**Context**: CONSTRUCTION PHASE - Unit: core - NFR Requirements complete; transition to NFR Design
+
+---
+
+## core - NFR Design - Plan Created
+**Timestamp**: 2026-08-10T11:52:44Z
+**User Input**: N/A (continuation of "Continue to Next Stage")
+**AI Response**: Loaded construction/nfr-design.md. Created `aidlc-docs/construction/plans/core-nfr-design-plan.md`, marking Scalability Patterns N/A (small-scale, no scaling mechanism needed), and 5 clarifying questions covering: dictionary lookup data structure (simple Map-based decreasing-length search vs Trie), in-memory result caching, Kuromoji init-failure retry policy, dedicated exception class design, and dictionary immutability/no-reload-at-runtime confirmation. Presented the plan to the user and is awaiting answers (gate).
+**Context**: CONSTRUCTION PHASE - Unit: core - NFR Design (Steps 2-4)
+
+---
