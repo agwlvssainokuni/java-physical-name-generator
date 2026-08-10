@@ -7,9 +7,9 @@ Unit: core(`aidlc-docs/inception/application-design/unit-of-work.md` 参照)。�
 
 ## タスク
 
-- [ ] `business-logic-model.md` を生成する(業務ロジック・アルゴリズムの詳細、PBT対象プロパティの特定を含む)
-- [ ] `business-rules.md` を生成する(判定ルール・制約)
-- [ ] `domain-entities.md` を生成する(ドメインモデル: DictionaryEntry, Segment, CaseStyle 等)
+- [x] `business-logic-model.md` を生成する(業務ロジック・アルゴリズムの詳細、PBT対象プロパティの特定を含む)
+- [x] `business-rules.md` を生成する(判定ルール・制約)
+- [x] `domain-entities.md` を生成する(ドメインモデル: DictionaryEntry, Segment, CaseStyle 等)
 
 ## 確認質問
 
@@ -26,7 +26,7 @@ B) いいえ、異なるルールを希望する
 
 X) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: A
 
 ### ドメインモデル
 
@@ -39,7 +39,7 @@ B) 辞書ファイルに明示的な優先度カラム/フィールドを持た�
 
 X) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: A
 
 ## Question 7: 辞書の英語側(targetTerm)の形式
 辞書の英語側(targetTerm)は、単一の英単語(スペース等の区切り文字を含まない)であることを前提としますか、それとも複数語のフレーズを許容しますか?
@@ -50,7 +50,7 @@ B) 複数語のフレーズ(例: "customer name")を許容し、CaseFormatterが
 
 X) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: B
 
 ### 統合ポイント・実現可能性
 
@@ -65,7 +65,7 @@ C) 辞書にない漢字を含む場合は変換エラーとし、辞書への�
 
 X) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: B
 
 ## Question 4: デフォルト辞書の内蔵とマージ方針
 coreはデフォルトの辞書ファイルをリソースとして内蔵しますか?また、利用者が追加の辞書ファイルを指定した場合、内蔵辞書とマージしますか?
@@ -76,7 +76,7 @@ B) デフォルト辞書は内蔵せず、利用者が指定した辞書ファ�
 
 X) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: B
 
 ### 業務ルール
 
@@ -89,7 +89,7 @@ B) 区別しない(大文字小文字を無視してマッチングする)
 
 X) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: X (B + 全角・半角も区別しない。全角英数字と半角英数字は同一視してマッチングする)
 
 ## Question 6: パススルーされる英数字部分のケース変換での扱い
 辞書にない英数字をそのまま出力する場合、CaseFormatterでのケース変換(camelCase等)において、その部分の大文字小文字はどう扱いますか?
@@ -100,7 +100,7 @@ B) 他の単語と同様にケーススタイルの大文字小文字規則を�
 
 X) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: X (B + 全角英数字も半角英数字に変換して出力する)
 
 ### エラーハンドリング
 
@@ -115,4 +115,4 @@ C) 空文字列・nullのいずれも許容し、空文字列を返す
 
 X) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: X (空文字列の入力には空文字列を返し、null入力に対してはnullを返す。いずれも例外はスローしない)

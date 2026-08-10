@@ -247,3 +247,11 @@
 **Context**: CONSTRUCTION PHASE - Unit: core - Functional Design (Steps 2-4)
 
 ---
+
+## core - Functional Design - Answers Received, Artifacts Generated
+**Timestamp**: 2026-08-10T11:35:24Z
+**User Input**: "Q1=A, Q2=A, Q7=B, Q3=B, Q4=B, Q5=X(B + 全角半角も区別しない), Q6=X(B + 全角英数字も半角英数字に変換), Q8=X(空文字には空文字、nullにはnull)"
+**AI Response**: Recorded all answers into `core-functional-design-plan.md`. Analyzed per Step 5 - no vague/contradictory answers found (gate passed immediately); noted Q3=B introduces a new dependency (Kuromoji morphological analyzer for Kanji reading estimation) to be carried into NFR Requirements/Design. Generated the 3 mandatory artifacts under `aidlc-docs/construction/core/functional-design/`: `domain-entities.md` (DictionaryEntry, Segment, CaseStyle enum with 6 constants, relationship diagram), `business-rules.md` (9 rules BR1-BR9 covering priority assignment, case/width-insensitive matching, segmentation grouping, multi-word targetTerm splitting, Kuromoji+Hepburn romaji fallback, passthrough normalization, no bundled default dictionary, null/empty handling, case-style formatting table), and `business-logic-model.md` (pseudocode algorithms for convert/segment/longestMatch/resolve/toRomaji/format, plus a PBT-01 "Testable Properties" section covering WordSegmenter partition invariant, Dictionary.longestMatch maximality + oracle comparison, RomajiConverter ASCII-only invariant, CaseFormatter style-pair oracle properties and character-set invariants, TranslationResolver word-count invariant, and PhysicalNameConverter null/empty invariant with round-trip explicitly marked N/A). Marked all tasks complete in the plan.
+**Context**: CONSTRUCTION PHASE - Unit: core - Functional Design (Steps 5-7)
+
+---
