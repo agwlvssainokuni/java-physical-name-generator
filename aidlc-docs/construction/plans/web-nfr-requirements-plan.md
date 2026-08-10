@@ -27,7 +27,7 @@ B) 異なるスタックを希望する
 
 X) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: A
 
 ## Question 2: JSON APIの入力検証ライブラリ
 JSON APIリクエスト(`ConvertRequest`)の入力検証(`input`/`case`の欠如チェック等)は、どう実装しますか?
@@ -38,7 +38,7 @@ B) コントローラ内で手動チェックする(追加ライブラリなし)
 
 X) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: A
 
 ## Question 3: 辞書リロードエンドポイントの実現方式
 Functional Design(BR-web-4)で「reload()をweb経由で呼び出せるようにする」と決定済みですが、具体的にどう実現しますか?
@@ -49,7 +49,7 @@ B) Spring Boot Actuatorを導入し、カスタムActuatorエンドポイント�
 
 X) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: X(A+B。詳細は web-nfr-requirements-clarification-questions.md で確認)
 
 ## Question 4: 辞書リロードエンドポイントの保護
 要件定義書NFR3.1で「WEB UI・JSON APIへの認証は不要」と決定済みですが、リロードエンドポイントも同様に無認証でよいですか?(誰でも呼び出せると、連続呼び出しによる負荷や、意図しないタイミングでの辞書切り替えが起こり得ます)
@@ -60,7 +60,7 @@ B) リロードエンドポイントだけは何らかの保護(例: localhost�
 
 X) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: A
 
 ### セキュリティ要件(security-baseline拡張)
 
@@ -73,7 +73,7 @@ B) Spring Securityを導入し、そのヘッダ機能を使う(認証機能自�
 
 X) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: B
 
 ## Question 6: JSON APIのCORSポリシー
 JSON API(`/api/convert`)へのクロスオリジンリクエストを許可しますか?
@@ -84,7 +84,7 @@ B) 特定のオリジンからのアクセスを許可するCORS設定を入れ�
 
 X) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: A
 
 ## Question 7: エラーレスポンスのハードニング(SECURITY-09)
 Spring Bootの既定のエラーハンドリング(スタックトレースを含めない設定)をそのまま利用しますか、それともカスタムのエラーハンドラ(`@ControllerAdvice`等)を実装しますか?
@@ -95,7 +95,7 @@ B) Spring Bootの既定のエラーハンドリングのみに任せる
 
 X) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: A
 
 ### 信頼性要件
 
@@ -108,7 +108,7 @@ B) 異なる適用範囲にしたい
 
 X) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: A
 
 ## Question 9: エラー発生時のログ記録
 cliと同様、SLF4Jで詳細ログ(ERRORレベル、スタックトレース含む)を記録する一方、HTTPレスポンス(JSON APIのエラーボディ、WEB UIのエラーメッセージ)にはスタックトレースを含めない、という方針でよいですか?
@@ -119,4 +119,4 @@ B) 異なる方針にしたい
 
 X) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: A

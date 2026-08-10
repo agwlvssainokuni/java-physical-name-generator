@@ -543,3 +543,11 @@
 **Context**: CONSTRUCTION PHASE - Unit: web - NFR Requirements (Steps 2-4)
 
 ---
+
+## web - NFR Requirements - Answers Received, Ambiguity Detected
+**Timestamp**: 2026-08-10T22:48:38Z
+**User Input**: "Q1=A, Q2=A, Q3=X(A+B), Q4=A, Q5=B, Q6=A, Q7=A, Q8=A, Q9=A"
+**AI Response**: Recorded answers. Q3's "A+B" (both a custom REST endpoint and a custom Actuator endpoint for reload) combines two options without a clear decision rule, so created `web-nfr-requirements-clarification-questions.md` with 1 follow-up question to clarify what "A+B" actually means. All other answers were clear (notably Q5=B: introduce Spring Security purely for its HTTP security header support, with authentication disabled). Presented to the user and is awaiting the clarification answer (gate).
+**Context**: CONSTRUCTION PHASE - Unit: web - NFR Requirements (Step 5, ambiguity follow-up)
+
+---
