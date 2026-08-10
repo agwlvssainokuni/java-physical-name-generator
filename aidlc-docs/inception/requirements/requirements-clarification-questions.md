@@ -13,4 +13,4 @@ C) 各入力ファイルごとに、同名+サフィックス等の出力ファ�
 
 X) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: B

@@ -3,7 +3,7 @@
 ## Project Information
 - **Project Type**: Greenfield
 - **Start Date**: 2026-08-10T08:06:10Z
-- **Current Stage**: INCEPTION - Requirements Analysis
+- **Current Stage**: INCEPTION - Requirements Analysis Complete (awaiting user approval to proceed)
 
 ## Workspace State
 - **Existing Code**: No
@@ -22,9 +22,11 @@
 - Commit messages must be written in Japanese.
 
 ## Extension Configuration
-- **security-baseline**: Not yet decided (opt-in question pending in Requirements Analysis)
-- **resiliency-baseline**: Not yet decided (opt-in question pending in Requirements Analysis)
-- **property-based-testing**: Not yet decided (opt-in question pending in Requirements Analysis)
+| Extension | Enabled | Decided At |
+|---|---|---|
+| security-baseline | Yes | Requirements Analysis |
+| resiliency-baseline | No | Requirements Analysis |
+| property-based-testing | Yes (full enforcement) | Requirements Analysis |
 
 ## Discussion Summary (pre-workflow, informs Requirements Analysis)
 - **Purpose**: Convert Japanese logical names into physical names (DB physical names, and Java class/method/variable names).
@@ -38,13 +40,23 @@
 - **Web UI technology**: Spring Boot + Thymeleaf (server-side rendered form).
 - **JSON API**: `POST /api/convert` with `{input, case}` -> `{input, output}`; returns only the requested case (unified with CLI/Web behavior).
 - **CLI/Web I/O format**: One logical name per line as input; each line gets the physical name appended. Delimiter is configurable via option/parameter.
+- **CLI input**: Positional arguments, multiple files allowed; falls back to stdin if no files given.
+- **CLI output**: `--output` option (or similar); defaults to stdout if omitted.
+- **Java version**: Java 25 (LTS).
+- **Multi-candidate dictionary resolution**: First match wins, by in-dictionary priority/order.
+- **Invalid identifier output**: Passed through as-is, no validation.
+- **DB-specific constraints (length/reserved words)**: Not considered.
+- **Dictionary encoding**: UTF-8.
+- **Alphanumeric handling**: Dictionary entries may include alphanumeric words; matched via the same longest-match segmentation; unmatched alphanumeric substrings are passed through unchanged.
+- **Auth for Web UI/API**: Not required.
+- **Scale**: Small (dictionary in the hundreds-to-thousands of words; batches of hundreds of lines).
 
 ## Stage Progress
 
 ### INCEPTION PHASE
 - [x] Workspace Detection — Completed 2026-08-10T08:06:10Z (Greenfield)
 - [ ] Reverse Engineering — Skipped (Greenfield project)
-- [ ] Requirements Analysis — In Progress
+- [x] Requirements Analysis — Completed 2026-08-10T09:31:36Z
 - [ ] User Stories — Not yet assessed
 - [ ] Workflow Planning — Not started
 - [ ] Application Design — Not yet assessed
