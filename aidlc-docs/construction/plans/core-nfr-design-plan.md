@@ -26,7 +26,7 @@ B) Trie(トライ木)構造を用いて、より効率的な最長一致検索�
 
 X) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: B
 
 ## Question 2: 変換結果のキャッシュ
 バッチ処理では同じ論理名が繰り返し出現するケースが想定されます(例: 複数テーブルで同じカラム名「ID」等)。変換結果のキャッシュは導入しますか?
@@ -37,7 +37,7 @@ B) `PhysicalNameConverter`内に、入力(論理名+ケーススタイル)をキ
 
 X) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: A
 
 ### レジリエンスパターン
 
@@ -50,7 +50,7 @@ B) 一定回数リトライする
 
 X) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: A
 
 ### セキュリティパターン
 
@@ -63,7 +63,7 @@ B) 標準のJava例外(`IllegalArgumentException`、`IllegalStateException`等)�
 
 X) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: A
 
 ### 論理コンポーネント
 
@@ -76,4 +76,4 @@ B) 実行中の辞書リロード機能が必要
 
 X) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: B(トリガー方式の詳細は core-nfr-design-clarification-questions.md で確認)

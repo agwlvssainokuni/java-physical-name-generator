@@ -311,3 +311,11 @@
 **Context**: CONSTRUCTION PHASE - Unit: core - NFR Design (Steps 2-4)
 
 ---
+
+## core - NFR Design - Answers Received, Ambiguity Detected
+**Timestamp**: 2026-08-10T11:57:37Z
+**User Input**: "Q1=B, Q2=A, Q3=A, Q4=A, Q5=B"
+**AI Response**: Recorded answers into `core-nfr-design-plan.md`. Q5=B (runtime dictionary reload needed) reverses the assumed default and lacks detail on trigger mechanism and concurrency behavior, which are needed to design it properly given the singleton+multithreaded PhysicalNameConverter (NFR-core-1). Created `core-nfr-design-clarification-questions.md` with 2 follow-up questions: reload trigger (explicit caller-invoked API vs automatic file-timestamp watch) and concurrency/atomicity behavior during reload. Presented to the user and is awaiting answers (gate).
+**Context**: CONSTRUCTION PHASE - Unit: core - NFR Design (Step 5, ambiguity follow-up)
+
+---
