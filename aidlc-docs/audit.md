@@ -519,3 +519,11 @@
 **Context**: CONSTRUCTION PHASE - Unit: web - Functional Design (Steps 2-4)
 
 ---
+
+## web - Functional Design - Answers Received, Artifacts Generated
+**Timestamp**: 2026-08-10T22:39:19Z
+**User Input**: "Q1=A, Q2=A, Q3=A, Q4=A, Q5=A, Q6=A, Q7=A, Q8=A, Q9=B, Q10=A, Q11=A"
+**AI Response**: Recorded all answers, no ambiguities. Generated `domain-entities.md` (ConvertFormModel, ConvertRequest, ConvertResponse, ErrorResponse), `business-rules.md` (BR-web-1 through BR-web-12: application.yml-configured dictionary paths with fail-fast startup, singleton PhysicalNameConverter, reload() deferred to NFR, form fields, output line format, stateless download-via-resubmission design, unified case-token convention with cli, JSON 400 error shape, no size limits, blank-line passthrough, form-side invalid-case handling distinct from API's), `business-logic-model.md` (startup dictionary loading, ConvertFormController GET/POST/download flow, ConvertApiController flow, shared resolveCaseStyle mapping - flagged for DRY consolidation into core alongside the dictionary-format-detection logic, same as noted for cli), and `frontend-components.md` (ASCII wireframe of the single convert.html template, screen states, form validation, interaction flow, clarifying WEB UI and JSON API are independent core-calling paths with no cross-calling). Marked all tasks complete in the plan.
+**Context**: CONSTRUCTION PHASE - Unit: web - Functional Design (Steps 5-7)
+
+---

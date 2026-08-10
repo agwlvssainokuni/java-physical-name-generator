@@ -10,10 +10,10 @@ cliユニットのFunctional Design時と同様の懸念が、webユニットに
 
 ## タスク
 
-- [ ] `business-logic-model.md` を生成する(変換フロー、フォーム処理、API処理のロジック)
-- [ ] `business-rules.md` を生成する(入出力仕様、エラー処理ルール)
-- [ ] `domain-entities.md` を生成する(フォームモデル、APIリクエスト/レスポンスのドメインモデル)
-- [ ] `frontend-components.md` を生成する(WEB UIフォーム画面の構造)
+- [x] `business-logic-model.md` を生成する(変換フロー、フォーム処理、API処理のロジック)
+- [x] `business-rules.md` を生成する(入出力仕様、エラー処理ルール)
+- [x] `domain-entities.md` を生成する(フォームモデル、APIリクエスト/レスポンスのドメインモデル)
+- [x] `frontend-components.md` を生成する(WEB UIフォーム画面の構造)
 
 ## 確認質問
 
@@ -32,7 +32,7 @@ C) A・Bどちらも提供せず、環境変数や別の方式で指定する
 
 X) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: A
 
 ## Question 2: `PhysicalNameConverter`のライフサイクル
 `PhysicalNameConverter`はSpringのシングルトンBeanとして、アプリケーション起動時に1度だけ生成し、以降すべてのリクエストで再利用する、という理解でよいですか?(core側NFR-core-1のシングルトン再利用方針と整合)
@@ -43,7 +43,7 @@ B) リクエストごとに生成し直す
 
 X) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: A
 
 ## Question 11: 辞書リロード機能の提供
 coreの`PhysicalNameConverter#reload()`を、web経由で呼び出せるようにしますか?(辞書ファイル更新後、サーバー再起動なしで反映するための機能)
@@ -54,7 +54,7 @@ B) 提供しない(反映には再起動が必要)
 
 X) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: A
 
 ### フロントエンドコンポーネント
 
@@ -70,7 +70,7 @@ B) 異なる入力項目にしたい
 
 X) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: A
 
 ## Question 4: 結果表示・ダウンロードの方式
 変換結果はどのように提示しますか?
@@ -83,7 +83,7 @@ C) 画面表示のみ提供し、ダウンロード機能は今回のスコー�
 
 X) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: A
 
 ## Question 6: 区切り文字の既定値(WEB UI)
 WEB UIフォームで区切り文字を空欄のまま送信した場合の既定値は?(cliではタブ文字が既定)
@@ -94,7 +94,7 @@ B) カンマ
 
 X) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: A
 
 ### 業務ルール
 
@@ -107,7 +107,7 @@ B) 異なるフォーマットを希望する
 
 X) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: A
 
 ## Question 8: JSON APIの`case`パラメータの表記
 JSON APIリクエストの`case`フィールドは、cliの`--case`と同じ表記(`camelCase`, `CamelCase`, `snake_case`, `SNAKE_CASE`, `kebab-case`, `KEBAB-CASE`)にしますか?(システム全体で表記を統一する)
@@ -118,7 +118,7 @@ B) 異なる表記にしたい
 
 X) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: A
 
 ### データフロー
 
@@ -131,7 +131,7 @@ B) 設けない(小規模利用を想定しているため)
 
 X) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: B
 
 ### エラーハンドリング
 
@@ -144,7 +144,7 @@ B) 異なる形式にしたい
 
 X) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: A
 
 ### 業務シナリオ
 
@@ -157,4 +157,4 @@ B) 空行はスキップしたい
 
 X) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: A
