@@ -11,7 +11,7 @@ B) coreが辞書ファイルのタイムスタンプ等を監視し、変更を�
 
 X) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: A
 
 ## Clarification Question 2: リロード中の並行呼び出しへの整合性
 NFR要件(NFR-core-1)で`PhysicalNameConverter`はシングルトンとして複数スレッドから並行に呼び出される前提です。リロード実行中に他スレッドから`convert`が呼び出された場合の扱いは?
@@ -22,4 +22,4 @@ B) リロード中の動作の一貫性は特に保証しない(実装上都合�
 
 X) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: A

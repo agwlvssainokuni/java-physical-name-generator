@@ -319,3 +319,11 @@
 **Context**: CONSTRUCTION PHASE - Unit: core - NFR Design (Step 5, ambiguity follow-up)
 
 ---
+
+## core - NFR Design - Clarification Answers Received, Artifacts Generated
+**Timestamp**: 2026-08-10T12:00:40Z
+**User Input**: "Q1=A, Q2=A" (clarification questions: reload trigger = explicit caller-invoked API; reload concurrency = atomic reference swap)
+**AI Response**: Recorded both clarification answers. Generated `aidlc-docs/construction/core/nfr-design/nfr-design-patterns.md` (Trie-based longest match, no caching, fail-fast/no-retry, dedicated PhysicalNameConversionException, immutable-snapshot + atomic-reference-swap reload pattern) and `logical-components.md` (introduces DictionaryIndex as Dictionary's internal Trie, new DictionaryHolder component wrapping an AtomicReference<Dictionary> that WordSegmenter now depends on instead of Dictionary directly, new PhysicalNameConversionException; documents the resulting change to WordSegmenter's constructor and a new PhysicalNameConverter#reload() method vs. the original Application Design). Marked all tasks complete in the plan.
+**Context**: CONSTRUCTION PHASE - Unit: core - NFR Design (Steps 6-7)
+
+---

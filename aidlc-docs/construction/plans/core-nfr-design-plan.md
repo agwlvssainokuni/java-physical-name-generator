@@ -8,8 +8,8 @@
 
 ## タスク
 
-- [ ] `nfr-design-patterns.md` を生成する(設計パターンの適用)
-- [ ] `logical-components.md` を生成する(論理コンポーネント)
+- [x] `nfr-design-patterns.md` を生成する(設計パターンの適用)
+- [x] `logical-components.md` を生成する(論理コンポーネント)
 
 ## 確認質問
 
