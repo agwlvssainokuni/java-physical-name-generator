@@ -22,6 +22,10 @@
 - **目的**: `DictionarySource`のCSV実装
 - **責務**: UTF-8のCSVファイルから`DictionaryEntry`群を読み込む
 
+### TsvDictionarySource
+- **目的**: `DictionarySource`のTSV実装
+- **責務**: UTF-8のTSVファイルから`DictionaryEntry`群を読み込む(cliユニットFunctional Designでの追加要望により、Code Generation完了後に追加)
+
 ### Dictionary
 - **目的**: 読み込み済み辞書エントリの検索を提供するコンポーネント
 - **責務**: 1つ以上の`DictionarySource`から読み込んだ`DictionaryEntry`群を保持し、指定位置から始まる最長一致検索、および複数候補時の優先順位に基づく解決を提供する

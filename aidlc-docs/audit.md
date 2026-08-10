@@ -391,3 +391,19 @@
 **Context**: CONSTRUCTION PHASE - Unit: cli - Functional Design (Steps 2-4)
 
 ---
+
+## cli - Functional Design - Answers Received; Retroactive core Amendment (TSV support)
+**Timestamp**: 2026-08-10T15:35:02Z
+**User Input**: "Q1=A, Q2=A(TSVファイルにも対応して欲しい), Q3=A, Q4=A, Q5=A, Q6=B(application.ymlでデフォルトを設定できる), Q7=A, Q8=A, Q9=A, Q10=A"
+**AI Response**: Recorded all answers into `cli-functional-design-plan.md`. No blocking ambiguity, but Q2's answer requires adding TSV dictionary support to the already-completed core unit. Implemented `TsvDictionarySource` (tab-separated, same order-preserving line-parser pattern as Properties/Csv sources) plus `TsvDictionarySourceTest` in core, re-ran `./gradlew :core:build` (all 45 tests pass, up from 44). Updated `components.md`, `business-logic-summary.md`, and `requirements.md` FR2.1 to reflect TSV as a third supported dictionary format, noting the retroactive addition. Proceeding to generate cli's functional design artifacts referencing .properties/.csv/.tsv extension-based format detection.
+**Context**: CONSTRUCTION PHASE - Unit: cli - Functional Design (Step 5); retroactive amendment to Unit: core
+
+---
+
+## cli - Functional Design - Artifacts Generated
+**Timestamp**: 2026-08-10T15:37:08Z
+**User Input**: N/A (continuation)
+**AI Response**: Generated the 3 mandatory artifacts under `aidlc-docs/construction/cli/functional-design/`: `domain-entities.md` (CliArguments value object, DictionaryFileFormat enum, relationship diagram), `business-rules.md` (BR-cli-1 through BR-cli-11 covering dictionary specification/format detection, output line format, --case values and default resolution via application.yml with a baked-in `camelCase` fallback, --delimiter default, multi-file concatenation, fail-fast error handling before any output, stdin blocking, blank-line passthrough, exit codes), and `business-logic-model.md` (pseudocode for CliRunner/CliArgumentParser/detectFormat/LineConverter, noting CliArgumentParser receives the configured default case style as a constructor dependency to stay technology-agnostic while CliRunner resolves it from Spring config). Marked all tasks complete in the plan.
+**Context**: CONSTRUCTION PHASE - Unit: cli - Functional Design (Steps 6-7)
+
+---

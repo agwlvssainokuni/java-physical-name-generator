@@ -10,9 +10,9 @@ Application Design時点の`CliArguments`(`inputFiles()`, `outputFile()`, `caseS
 
 ## タスク
 
-- [ ] `business-logic-model.md` を生成する(引数解析・入出力処理のロジック)
-- [ ] `business-rules.md` を生成する(オプション仕様、デフォルト値、エラー処理ルール)
-- [ ] `domain-entities.md` を生成する(CliArguments等のドメインモデル)
+- [x] `business-logic-model.md` を生成する(引数解析・入出力処理のロジック)
+- [x] `business-rules.md` を生成する(オプション仕様、デフォルト値、エラー処理ルール)
+- [x] `domain-entities.md` を生成する(CliArguments等のドメインモデル)
 
 ## 確認質問
 
@@ -29,7 +29,7 @@ B) `--dictionary` オプションにカンマ区切りで複数パスを1つの�
 
 X) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: A
 
 ## Question 2: 辞書ファイルの形式判定
 指定された辞書ファイルが、プロパティ形式かCSV形式かは、どのように判定しますか?
@@ -40,7 +40,7 @@ B) 別途オプション(例: `--dictionary-format`)で明示的に指定する
 
 X) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: A(TSVファイルにも対応して欲しい。`.tsv`→TSV形式を追加する。coreに`TsvDictionarySource`を新設する必要あり)
 
 ## Question 3: 出力行のフォーマット
 1行の出力は「元の論理名 + 区切り文字 + 物理名」という理解でよいですか?(要件定義書FR3.4「各行の論理名に物理名を追記」の具体化)
@@ -51,7 +51,7 @@ B) 異なるフォーマットを希望する
 
 X) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: A
 
 ### ドメインモデル
 
@@ -64,7 +64,7 @@ B) Javaのenum定数名(`LOWER_CAMEL_CASE`, `UPPER_CAMEL_CASE`, `SNAKE_CASE`, `S
 
 X) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: A
 
 ## Question 5: `--delimiter`オプションの既定値
 区切り文字(`--delimiter`)が指定されなかった場合の既定値は何にしますか?
@@ -75,7 +75,7 @@ B) カンマ(`,`)
 
 X) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: A
 
 ### 業務ルール
 
@@ -88,7 +88,7 @@ B) デフォルト値を設ける(Otherで具体的なデフォルト値を指�
 
 X) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: B(application.ymlでデフォルトのケーススタイルを設定できるようにしたい)
 
 ### データフロー
 
@@ -101,7 +101,7 @@ B) ファイルごとに何らかの区切りを入れたい
 
 X) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: A
 
 ### エラーハンドリング
 
@@ -114,7 +114,7 @@ B) 該当ファイルはスキップし、警告を出しつつ処理を継続�
 
 X) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: A
 
 ## Question 9: 入力ファイル・stdinともに指定がない場合
 入力ファイルが1つも指定されず、かつstdinからのデータもない(端末が対話的に待ち受け状態になる)場合の扱いは?
@@ -125,7 +125,7 @@ B) stdinが端末(TTY)に接続されている場合はエラーとし、即座�
 
 X) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: A
 
 ### 業務シナリオ
 
@@ -138,4 +138,4 @@ B) 空行はスキップし、出力にも含めない
 
 X) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: A
