@@ -327,3 +327,19 @@
 **Context**: CONSTRUCTION PHASE - Unit: core - NFR Design (Steps 6-7)
 
 ---
+
+## core - NFR Design - Approved
+**Timestamp**: 2026-08-10T12:03:47Z
+**User Input**: "Continue to Next Stage"
+**AI Response**: NFR Design for core approved. Proceeding to Code Generation for core (final stage of the per-unit loop for this unit).
+**Context**: CONSTRUCTION PHASE - Unit: core - NFR Design complete; transition to Code Generation
+
+---
+
+## core - Code Generation - Plan Created (Part 1: Planning)
+**Timestamp**: 2026-08-10T12:05:52Z
+**User Input**: N/A (continuation of "Continue to Next Stage")
+**AI Response**: Loaded construction/code-generation.md. Verified local environment (Java 25.0.3 Temurin, Gradle 9.6.1 both available). Created `aidlc-docs/construction/plans/core-code-generation-plan.md` with 5 numbered steps: (1) repo-wide project structure setup (settings.gradle.kts, root build.gradle.kts with dependency-management plugin, core/build.gradle.kts, Gradle wrapper generation, .gitignore additions), (2) business logic generation (module-info.java for JPMS exporting only cherry.pnamegen.core; sub-packages dictionary/segment/translate/format for internal, non-exported implementation classes), (3) business logic unit testing (JUnit5 example-based + jqwik property-based tests per business-logic-model.md's Testable Properties), (4) business logic summary doc, (5) documentation (core/README.md). API/Repository/Frontend/DB-migration/Deployment-artifact steps marked N/A with rationale (core is a library with no HTTP API, no persistence, no UI, not independently deployed). Also finalized the sub-package layout (deferred from Application Design) as part of this plan. Presented the plan to the user and is awaiting approval (gate).
+**Context**: CONSTRUCTION PHASE - Unit: core - Code Generation Part 1 (Steps 1-6)
+
+---
