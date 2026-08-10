@@ -231,3 +231,19 @@
 **Context**: INCEPTION PHASE - Units Generation Part 2 (Steps 12-15)
 
 ---
+
+## Units Generation - Approved; INCEPTION PHASE Complete
+**Timestamp**: 2026-08-10T11:22:03Z
+**User Input**: "Approve & Continue"
+**AI Response**: Units Generation approved. This completes the INCEPTION PHASE. Proceeding to CONSTRUCTION PHASE, Per-Unit Loop, starting with Unit 1 (core) per the approved development order (core -> cli -> web). Loading construction/functional-design.md.
+**Context**: INCEPTION PHASE complete; transition to CONSTRUCTION PHASE - Per-Unit Loop (Unit: core)
+
+---
+
+## core - Functional Design - Plan Created
+**Timestamp**: 2026-08-10T11:22:03Z
+**User Input**: N/A (continuation of "Approve & Continue")
+**AI Response**: Loaded construction/functional-design.md. Created `aidlc-docs/construction/plans/core-functional-design-plan.md` with a task checklist for the 3 mandatory artifacts (business-logic-model.md, business-rules.md, domain-entities.md) and 8 clarifying questions covering: unmatched-segment grouping rule, dictionary entry priority determination, target-term single-word-vs-phrase constraint, romaji fallback feasibility for Kanji (flagging that Kanji romanization requires reading disambiguation, unlike deterministic hiragana/katakana), default dictionary bundling and merge policy, dictionary matching case-sensitivity, passthrough-segment casing behavior in CaseFormatter, and empty/null input handling. Presented the plan to the user and is awaiting answers (gate).
+**Context**: CONSTRUCTION PHASE - Unit: core - Functional Design (Steps 2-4)
+
+---
