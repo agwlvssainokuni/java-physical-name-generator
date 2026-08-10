@@ -623,3 +623,11 @@
 **Context**: CONSTRUCTION PHASE - Unit: web - Code Generation Part 2 (Steps 10-14)
 
 ---
+
+## web - Code Generation - License Header Request (side task)
+**Timestamp**: 2026-08-10T23:45:00Z
+**User Input**: "伝え漏れていました。プログラムにライセンスコメントを入れてください。"
+**AI Response**: Confirmed the project's LICENSE file is Apache License 2.0. Asked the user (AskUserQuestion) what name to use as copyright holder; user selected "agwlvssainokuni(Gitユーザー名)". Applied the standard Apache 2.0 header comment (`Copyright 2026 agwlvssainokuni`) to all 72 `.java` files under `core/src`, `cli/src`, `web/src` (main and test sources, including `module-info.java`/`package-info.java` files), prepended before the `package`/`module` declaration. Ran `./gradlew build` at the root to confirm no corruption: BUILD SUCCESSFUL, all tests still pass across core/cli/web.
+**Context**: CONSTRUCTION PHASE - Unit: web - Code Generation, side task (license headers); still awaiting overall Code Generation stage approval (Request Changes / Continue to Next Stage)
+
+---
