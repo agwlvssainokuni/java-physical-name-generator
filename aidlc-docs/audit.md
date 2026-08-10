@@ -407,3 +407,19 @@
 **Context**: CONSTRUCTION PHASE - Unit: cli - Functional Design (Steps 6-7)
 
 ---
+
+## cli - Functional Design - Approved
+**Timestamp**: 2026-08-10T15:41:09Z
+**User Input**: "Continue to Next Stage"
+**AI Response**: Functional Design for cli approved. Proceeding to NFR Requirements for cli.
+**Context**: CONSTRUCTION PHASE - Unit: cli - Functional Design complete; transition to NFR Requirements
+
+---
+
+## cli - NFR Requirements - Plan Created
+**Timestamp**: 2026-08-10T15:41:09Z
+**User Input**: N/A (continuation of "Continue to Next Stage")
+**AI Response**: Created `aidlc-docs/construction/plans/cli-nfr-requirements-plan.md`, marking Scalability/Availability N/A (short-lived batch process, small scale already confirmed). 5 questions: argument-parsing library (picocli vs manual ApplicationArguments), a practical issue found during analysis - Spring Boot's default banner/INFO logs print to stdout and would corrupt the CLI's line-based output unless suppressed/redirected to stderr, --help/--version support, PBT applicability scope for cli's largely procedural logic, and whether PhysicalNameConversionException failures also get an SLF4J-logged stack trace beyond the user-facing stderr message. Presented the plan to the user and is awaiting answers (gate).
+**Context**: CONSTRUCTION PHASE - Unit: cli - NFR Requirements (Steps 2-4)
+
+---
