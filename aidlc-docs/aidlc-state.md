@@ -3,7 +3,7 @@
 ## Project Information
 - **Project Type**: Greenfield
 - **Start Date**: 2026-08-10T08:06:10Z
-- **Current Stage**: INCEPTION - Units Generation Complete (awaiting user approval to proceed)
+- **Current Stage**: CONSTRUCTION - Per-Unit Loop - Unit: core - Functional Design (starting)
 
 ## Execution Plan Summary
 - **Total Stages**: Workspace Detection, Requirements Analysis, Workflow Planning (done/in progress) + Application Design, Units Generation + per-unit Functional Design, NFR Requirements, NFR Design, Code Generation (x3 units: core/cli/web) + Build and Test
@@ -72,13 +72,30 @@
 - [x] Application Design — Completed 2026-08-10T11:13:54Z
 - [x] Units Generation — Completed 2026-08-10T11:20:29Z (units: core/cli/web; Gradle Kotlin DSL; base package `cherry.pnamegen`)
 
-### CONSTRUCTION PHASE (planned, per unit: core / cli / web)
-- [ ] Functional Design — EXECUTE (planned)
-- [ ] NFR Requirements — EXECUTE (planned)
-- [ ] NFR Design — EXECUTE (planned)
+### CONSTRUCTION PHASE (development order: core -> cli -> web)
+
+#### Unit: core
+- [ ] Functional Design — In progress
+- [ ] NFR Requirements — Not started
+- [ ] NFR Design — Not started
 - [ ] Infrastructure Design — SKIP (no cloud/infrastructure in scope)
-- [ ] Code Generation — EXECUTE (always, planned)
-- [ ] Build and Test — EXECUTE (always, planned)
+- [ ] Code Generation — Not started
+
+#### Unit: cli
+- [ ] Functional Design — Not started
+- [ ] NFR Requirements — Not started
+- [ ] NFR Design — Not started
+- [ ] Infrastructure Design — SKIP (no cloud/infrastructure in scope)
+- [ ] Code Generation — Not started
+
+#### Unit: web
+- [ ] Functional Design — Not started
+- [ ] NFR Requirements — Not started
+- [ ] NFR Design — Not started
+- [ ] Infrastructure Design — SKIP (no cloud/infrastructure in scope)
+- [ ] Code Generation — Not started
+
+- [ ] Build and Test — Not started (after all units complete)
 
 ### OPERATIONS PHASE
 - [ ] Operations — Placeholder
