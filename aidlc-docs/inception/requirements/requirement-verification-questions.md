@@ -11,7 +11,7 @@ B) いいえ — すべてのSECURITYルールをスキップする(PoC、プロ
 
 X) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: A
 
 ## Question 2: レジリエンシー拡張の適用
 レジリエンシーベースライン(信頼性・可用性・回復性に関するAWS Well-Architected由来のベストプラクティス)をこのプロジェクトに適用しますか？
@@ -22,7 +22,7 @@ B) いいえ — スキップする(PoC、プロトタイプ、迅速な反復�
 
 X) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: B
 
 ## Question 3: プロパティベーステスト拡張の適用
 プロパティベーステスト(PBT)ルールをこのプロジェクトに適用しますか？
@@ -35,7 +35,7 @@ C) いいえ — スキップする(単純なCRUDアプリ、UIのみのプロ�
 
 X) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: A
 
 ## Question 4: 対象Javaバージョン
 このプロジェクトで対象とするJavaのバージョンはどれですか？
@@ -48,7 +48,7 @@ C) Java 11 (LTS)
 
 X) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: X (Java 25 LTS)
 
 ## Question 5: 1つの日本語単語に複数の英訳候補がある場合の解決方法
 辞書内で1つの日本語単語(例:「名」)に複数の英訳候補(例: name, title)が登録されている場合、どのように解決しますか？
@@ -59,7 +59,7 @@ B) 複数候補がある場合はエラーとし、辞書側で一意になる�
 
 C) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: A
 
 ## Question 6: 識別子として不正な生成結果への対応
 変換結果が識別子として不正な形(数字始まり、Java予約語と一致、記号を含む等)になった場合、どう扱いますか？
@@ -72,7 +72,7 @@ C) 自動的に補正する(例: 数字始まりの場合は先頭にアンダ�
 
 X) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: A
 
 ## Question 7: DB物理名としての制約(最大長・予約語)の考慮要否
 生成する物理名について、DB製品ごとの識別子長制限(例: Oracleは30/128バイト等)やSQL予約語との衝突を考慮しますか？
@@ -83,7 +83,7 @@ B) 考慮する(長さ制限や予約語チェックを機能として持たせ�
 
 X) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: A
 
 ## Question 8: 辞書ファイルの文字コード
 辞書ファイル(プロパティ/CSV)の文字コードは何を前提としますか？
@@ -94,7 +94,7 @@ B) システムデフォルト(実行環境依存)
 
 X) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: A
 
 ## Question 9: 日本語以外の文字(英数字など)を含む入力の扱い
 入力の論理名に、日本語(漢字・ひらがな・カタカナ)以外の文字(半角/全角英数字など)が含まれる場合、どう扱いますか？
@@ -105,7 +105,7 @@ B) 英数字を含む入力はサポート対象外とし、エラーにする
 
 X) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: X (辞書の論理名に英数字を含むことを許容し、辞書との最長一致で照合する。辞書にない英数字はそのまま)
 
 ## Question 10: CLIの入出力方法
 CLIツールは、入力(論理名の一覧)と出力(物理名を追記した結果)をどのように受け渡しますか？
@@ -118,7 +118,7 @@ C) 両方サポートする(ファイル引数が省略された場合は標準�
 
 X) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: X (入力ファイルはオプション(--input等)ではなく位置引数としてシンプルに並べる、複数可とする。入力ファイルが0件の場合stdinから入力。出力先については requirements-clarification-questions.md で別途確認中)
 
 ## Question 11: WEB UI・JSON APIへの認証・アクセス制御
 WEB UIおよびJSON APIに、認証やアクセス制御は必要ですか？
@@ -129,7 +129,7 @@ B) 必要(具体的な方式は後続のNFR検討で決定する)
 
 X) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: A
 
 ## Question 12: 想定規模(辞書サイズ・バッチ入力行数)
 辞書の登録単語数や、CLI/WEBで一度に処理する入力行数について、想定規模はありますか？
@@ -140,4 +140,4 @@ B) 大規模(辞書は数万語以上、バッチは数万行以上を想定。�
 
 X) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: A
