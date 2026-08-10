@@ -9,8 +9,8 @@ Unit: cli の非機能要件を確認し、技術スタックを選定する。
 
 ## タスク
 
-- [ ] `nfr-requirements.md` を生成する(非機能要件の確認結果)
-- [ ] `tech-stack-decisions.md` を生成する(技術スタックの決定事項)
+- [x] `nfr-requirements.md` を生成する(非機能要件の確認結果)
+- [x] `tech-stack-decisions.md` を生成する(技術スタックの決定事項)
 
 ## 確認質問
 
@@ -27,7 +27,7 @@ B) Spring Bootの`ApplicationArguments`を使い、自前でパース・検証�
 
 X) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: A
 
 ## Question 2: 標準出力へのSpring Boot起動ログ・バナーの混入対策
 Spring Bootは既定でバナーやINFOログを標準出力(stdout)に出力しますが、これはCLIの変換結果(1行1件)と混ざってしまいます。どう対策しますか?
@@ -38,7 +38,7 @@ B) 特に対策しない(ログ混入を許容する)
 
 X) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: A(Logbackの`ConsoleAppender`で`<target>System.err</target>`を指定し、`spring.main.banner-mode=off`と組み合わせる)
 
 ## Question 3: `--help`・`--version`オプション
 `--help`(使い方表示)や`--version`(バージョン表示)オプションを提供しますか?
@@ -49,7 +49,7 @@ B) 提供しない(最小限の機能に留める)
 
 X) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: A
 
 ### 信頼性要件
 
@@ -62,7 +62,7 @@ B) 適用しない(引数解析・I/O処理は手続き的でありPBTに適さ�
 
 X) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: A
 
 ## Question 5: coreの`PhysicalNameConversionException`発生時のログ
 BR-cli-8で「標準エラー出力にメッセージを表示」と定めていますが、SLF4J等でのログ記録(スタックトレース等)も別途行いますか?
@@ -73,4 +73,4 @@ B) ユーザー向けメッセージに加え、SLF4Jでスタックトレース
 
 X) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: B

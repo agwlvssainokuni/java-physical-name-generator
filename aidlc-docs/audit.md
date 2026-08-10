@@ -423,3 +423,11 @@
 **Context**: CONSTRUCTION PHASE - Unit: cli - NFR Requirements (Steps 2-4)
 
 ---
+
+## cli - NFR Requirements - Answers Received, Artifacts Generated
+**Timestamp**: 2026-08-10T15:46:27Z
+**User Input**: "Q1=A, Q2=A(ログ出力先をstderrにすることは可能ですか？), Q3=A, Q4=A, Q5=B"
+**AI Response**: Confirmed feasibility of redirecting Logback's ConsoleAppender to System.err combined with banner-mode=off. Recorded all answers. Generated `nfr-requirements.md` (banner/log suppression as a load-bearing NFR, picocli selection, --help support, limited PBT scope for cli, SLF4J ERROR-level logging alongside user-facing stderr messages, full security-baseline applicability table) and `tech-stack-decisions.md` (picocli-spring-boot-starter, Logback stderr redirection, reaffirms project-wide conventions: dependency-management plugin, no final on classes/methods). Marked all tasks complete in the plan.
+**Context**: CONSTRUCTION PHASE - Unit: cli - NFR Requirements (Steps 5-7)
+
+---
