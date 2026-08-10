@@ -3,7 +3,13 @@
 ## Project Information
 - **Project Type**: Greenfield
 - **Start Date**: 2026-08-10T08:06:10Z
-- **Current Stage**: INCEPTION - Requirements Analysis Complete (awaiting user approval to proceed)
+- **Current Stage**: INCEPTION - Workflow Planning (awaiting user approval to proceed)
+
+## Execution Plan Summary
+- **Total Stages**: Workspace Detection, Requirements Analysis, Workflow Planning (done/in progress) + Application Design, Units Generation + per-unit Functional Design, NFR Requirements, NFR Design, Code Generation (x3 units: core/cli/web) + Build and Test
+- **Stages to Execute**: Application Design, Units Generation, Functional Design, NFR Requirements, NFR Design, Code Generation, Build and Test
+- **Stages to Skip**: Reverse Engineering (greenfield), User Stories (single technical persona, requirements already clear), Infrastructure Design (no cloud/infrastructure in scope)
+- **Plan document**: `aidlc-docs/inception/plans/execution-plan.md`
 
 ## Workspace State
 - **Existing Code**: No
@@ -57,14 +63,18 @@
 - [x] Workspace Detection — Completed 2026-08-10T08:06:10Z (Greenfield)
 - [ ] Reverse Engineering — Skipped (Greenfield project)
 - [x] Requirements Analysis — Completed 2026-08-10T09:31:36Z
-- [ ] User Stories — Not yet assessed
-- [ ] Workflow Planning — Not started
-- [ ] Application Design — Not yet assessed
-- [ ] Units Generation — Not yet assessed
+- [ ] User Stories — Skipped (single technical persona, requirements already clear)
+- [x] Workflow Planning — In progress (execution-plan.md created 2026-08-10T10:25:51Z, awaiting approval)
+- [ ] Application Design — EXECUTE (planned)
+- [ ] Units Generation — EXECUTE (planned)
 
-### CONSTRUCTION PHASE
-- [ ] Per-Unit Loop — Not started
-- [ ] Build and Test — Not started
+### CONSTRUCTION PHASE (planned, per unit: core / cli / web)
+- [ ] Functional Design — EXECUTE (planned)
+- [ ] NFR Requirements — EXECUTE (planned)
+- [ ] NFR Design — EXECUTE (planned)
+- [ ] Infrastructure Design — SKIP (no cloud/infrastructure in scope)
+- [ ] Code Generation — EXECUTE (always, planned)
+- [ ] Build and Test — EXECUTE (always, planned)
 
 ### OPERATIONS PHASE
 - [ ] Operations — Placeholder
