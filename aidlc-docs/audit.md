@@ -255,3 +255,27 @@
 **Context**: CONSTRUCTION PHASE - Unit: core - Functional Design (Steps 5-7)
 
 ---
+
+## core - Functional Design - Clarification: JSpecify / JPMS Classification
+**Timestamp**: 2026-08-10T11:41:17Z
+**User Input**: "JSpecifyで「非nullを基本とし、null可には@Nullableを付与」というのはNFR？また、Javaモジュールで構成するというのはNFR？"
+**AI Response**: Confirmed both are NFR concerns (JSpecify null-safety -> reliability/maintainability quality attribute; JPMS module-info.java structuring -> maintainability/architecture), not Functional Design concerns, since functional-design.md explicitly scopes Functional Design as technology-agnostic. Noted both will be raised as questions in the upcoming NFR Requirements stage for the core unit.
+**Context**: CONSTRUCTION PHASE - Unit: core - Functional Design, informational clarification (no stage transition)
+
+---
+
+## core - Functional Design - Approved
+**Timestamp**: 2026-08-10T11:41:17Z
+**User Input**: "Continue to Next Stage"
+**AI Response**: Functional Design for core approved. Proceeding to NFR Requirements for core.
+**Context**: CONSTRUCTION PHASE - Unit: core - Functional Design complete; transition to NFR Requirements
+
+---
+
+## core - NFR Requirements - Plan Created
+**Timestamp**: 2026-08-10T11:41:17Z
+**User Input**: N/A (continuation of "Continue to Next Stage")
+**AI Response**: Loaded construction/nfr-requirements.md. Created `aidlc-docs/construction/plans/core-nfr-requirements-plan.md`, marking Scalability/Availability/Usability as N/A with rationale (library, no deployment profile, no UI), and 8 clarifying questions covering: Kuromoji tokenizer initialization cost/singleton reuse, JSpecify null-safety adoption, JPMS module-info.java adoption, jqwik PBT framework formal selection (PBT-09), dependency version locking/vulnerability scanning (SECURITY-10), unexpected-error handling policy (SECURITY-15), core module logging approach, and test coverage tooling (JaCoCo). Presented the plan to the user and is awaiting answers (gate).
+**Context**: CONSTRUCTION PHASE - Unit: core - NFR Requirements (Steps 2-4)
+
+---
