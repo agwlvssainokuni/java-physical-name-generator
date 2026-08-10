@@ -527,3 +527,19 @@
 **Context**: CONSTRUCTION PHASE - Unit: web - Functional Design (Steps 5-7)
 
 ---
+
+## web - Functional Design - Approved
+**Timestamp**: 2026-08-10T22:40:37Z
+**User Input**: "Continue to Next Stage"
+**AI Response**: Functional Design for web approved. Proceeding to NFR Requirements for web.
+**Context**: CONSTRUCTION PHASE - Unit: web - Functional Design complete; transition to NFR Requirements
+
+---
+
+## web - NFR Requirements - Plan Created
+**Timestamp**: 2026-08-10T22:40:37Z
+**User Input**: N/A (continuation of "Continue to Next Stage")
+**AI Response**: Created `aidlc-docs/construction/plans/web-nfr-requirements-plan.md`, marking Scalability/Availability N/A. 9 questions covering: web stack confirmation (Spring MVC + Thymeleaf), JSON API input validation approach (Bean Validation vs manual), reload() endpoint mechanism (custom REST vs Actuator), whether the reload endpoint needs any protection despite the project's no-auth decision, HTTP security header implementation approach (lightweight filter vs full Spring Security) per SECURITY-04, CORS policy for the JSON API, error-response hardening approach per SECURITY-09, PBT scope (mirroring cli), and error logging pattern (mirroring cli's SLF4J/user-message separation). Presented the plan to the user and is awaiting answers (gate).
+**Context**: CONSTRUCTION PHASE - Unit: web - NFR Requirements (Steps 2-4)
+
+---
