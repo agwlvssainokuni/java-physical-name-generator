@@ -199,3 +199,27 @@
 **Context**: INCEPTION PHASE - Application Design, informational clarification (no stage transition)
 
 ---
+
+## Application Design - Terminology Question
+**Timestamp**: 2026-08-10T11:13:54Z
+**User Input**: "単語分割は、segmentとtokenizeのどちらが合っている？"
+**AI Response**: Recommended "segment" (word segmentation) over "tokenize", explaining that segmentation is the established NLP term for dividing unsegmented text (Japanese/Chinese) into meaningful word units via dictionary lookup, whereas tokenization is a more generic term (compiler lexing, whitespace-delimited splitting) that doesn't necessarily imply dictionary-based meaning resolution. Noted this matches the existing `WordSegmenter`/`Segment` naming already used in the design artifacts. No documents changed.
+**Context**: INCEPTION PHASE - Application Design, informational clarification (no stage transition)
+
+---
+
+## Application Design - Approved
+**Timestamp**: 2026-08-10T11:13:54Z
+**User Input**: "Approve & Continue"
+**AI Response**: Application design approved. Proceeding to Units Generation.
+**Context**: INCEPTION PHASE - Application Design complete; transition to Units Generation
+
+---
+
+## Units Generation - Plan Created (Part 1: Planning)
+**Timestamp**: 2026-08-10T11:13:54Z
+**User Input**: N/A (continuation of "Approve & Continue")
+**AI Response**: Loaded inception/units-generation.md. Created `aidlc-docs/inception/plans/unit-of-work-plan.md` with a task checklist for the 3 mandatory artifacts (unit-of-work.md, unit-of-work-dependency.md, unit-of-work-story-map.md — the last adapted to map functional requirements instead of user stories, since User Stories was skipped) and 6 clarifying questions covering unit granularity, inter-unit integration mechanism, team/session structure, distribution format per unit, Gradle DSL choice (Groovy vs Kotlin), and repository directory layout. Presented the plan to the user and is awaiting answers (gate).
+**Context**: INCEPTION PHASE - Units Generation Part 1 (Steps 1-6)
+
+---
