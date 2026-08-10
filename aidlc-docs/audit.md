@@ -631,3 +631,26 @@
 **Context**: CONSTRUCTION PHASE - Unit: web - Code Generation, side task (license headers); still awaiting overall Code Generation stage approval (Request Changes / Continue to Next Stage)
 
 ---
+
+## web - Code Generation Approved; all units complete
+**Timestamp**: 2026-08-11T08:45:00Z
+**User Input**: "Continue to Next Stage"
+**AI Response**: Code Generation for web approved (including the license header side task). This completes the per-unit loop for Unit 3 (web) and thus all three units (core, cli, web). Proceeding to the final CONSTRUCTION PHASE stage: Build and Test.
+**Context**: CONSTRUCTION PHASE - Unit: web complete; transition to Build and Test
+
+---
+
+## Build and Test Stage
+**Timestamp**: 2026-08-11T08:47:00Z
+**Build Status**: Success
+**Test Status**: Pass (74/74: core 53, cli 9, web 12)
+**Files Generated**:
+- aidlc-docs/construction/build-and-test/build-instructions.md
+- aidlc-docs/construction/build-and-test/unit-test-instructions.md
+- aidlc-docs/construction/build-and-test/integration-test-instructions.md
+- aidlc-docs/construction/build-and-test/performance-test-instructions.md (N/A — rationale documented)
+- aidlc-docs/construction/build-and-test/security-test-instructions.md (security-baseline extension applicable rules)
+- aidlc-docs/construction/build-and-test/build-and-test-summary.md
+**Context**: CONSTRUCTION PHASE - Build and Test complete; presented to user for approval (Request Changes / Approve & Continue to Operations)
+
+---
