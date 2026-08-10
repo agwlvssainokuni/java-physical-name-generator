@@ -575,3 +575,11 @@
 **Context**: CONSTRUCTION PHASE - Unit: web - NFR Design (Steps 2-4)
 
 ---
+
+## web - NFR Design - Answers Received, Artifacts Generated
+**Timestamp**: 2026-08-10T23:00:10Z
+**User Input**: "Q1=A, Q2=A, Q3=A, Q4=A"
+**AI Response**: Recorded all answers. Generated `nfr-design-patterns.md` (fail-fast, no caching, the DRY extraction pattern moving DictionaryFileFormat/resolveCaseStyle logic into new core utilities `DictionarySources`/`CaseStyleTokens`, and the Spring Security permitAll+headers-only pattern including a note that Thymeleaf form POSTs get Spring Security's default CSRF protection automatically) and `logical-components.md` (introduces WebDictionaryConfig, ConvertFormController, ConvertApiController, AdminReloadController, ReloadActuatorEndpoint, GlobalApiExceptionHandler, SecurityConfig for web; documents the two new core utility classes DictionarySources and CaseStyleTokens, noting cli will be refactored to use them as part of web's Code Generation; updated dependency diagram). Decided to defer the actual core/cli refactor implementation to web's Code Generation stage (Step 2) rather than doing it now, keeping NFR Design as a design-only stage. Marked all tasks complete in the plan.
+**Context**: CONSTRUCTION PHASE - Unit: web - NFR Design (Steps 6-7)
+
+---

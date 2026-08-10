@@ -8,8 +8,8 @@
 
 ## タスク
 
-- [ ] `nfr-design-patterns.md` を生成する(設計パターンの適用)
-- [ ] `logical-components.md` を生成する(論理コンポーネント)
+- [x] `nfr-design-patterns.md` を生成する(設計パターンの適用)
+- [x] `logical-components.md` を生成する(論理コンポーネント)
 
 ## 確認質問
 
@@ -26,7 +26,7 @@ B) 一部の処理にはリトライを入れたい
 
 X) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: A
 
 ### パフォーマンスパターン
 
@@ -39,7 +39,7 @@ B) webではキャッシュを導入したい
 
 X) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: A
 
 ### 論理コンポーネント
 
@@ -52,7 +52,7 @@ B) 今回は追加せず、webでも独自に実装する(重複を許容する�
 
 X) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: A
 
 ### セキュリティパターン
 
@@ -65,4 +65,4 @@ B) 異なる構成にしたい
 
 X) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: A
