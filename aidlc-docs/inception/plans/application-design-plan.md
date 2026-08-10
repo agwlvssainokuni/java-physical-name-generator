@@ -5,12 +5,12 @@
 
 ## タスク
 
-- [ ] `components.md` を生成する(コンポーネント定義と責務)
-- [ ] `component-methods.md` を生成する(メソッドシグネチャ)
-- [ ] `services.md` を生成する(サービス定義とオーケストレーション)
-- [ ] `component-dependency.md` を生成する(依存関係・通信パターン)
-- [ ] 設計の完全性・一貫性を検証する
-- [ ] `application-design.md` として上記を統合する
+- [x] `components.md` を生成する(コンポーネント定義と責務)
+- [x] `component-methods.md` を生成する(メソッドシグネチャ)
+- [x] `services.md` を生成する(サービス定義とオーケストレーション)
+- [x] `component-dependency.md` を生成する(依存関係・通信パターン)
+- [x] 設計の完全性・一貫性を検証する
+- [x] `application-design.md` として上記を統合する
 
 ## 確認質問
 
@@ -27,7 +27,7 @@ B) 変換ロジック全体を1つの大きなコンポーネント(PhysicalName
 
 X) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: A
 
 ## Question 2: パッケージのベース名
 Javaのベースパッケージ名は何にしますか？(例: `com.example.pnamegen` のような形式)
@@ -36,7 +36,7 @@ A) `net.osdn.pnamegen`(仮。実際の希望を Other でご指定ください)
 
 X) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: X (cherry.pnamegen)
 
 ### コンポーネントメソッド
 
@@ -49,7 +49,7 @@ B) 単発変換に加え、複数件をまとめて処理するバッチ用メ�
 
 X) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: A
 
 ### サービス層設計
 
@@ -62,7 +62,7 @@ B) core・cli・webとは別に、入出力の共通処理(区切り文字処理
 
 X) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: A
 
 ### コンポーネント依存関係
 
@@ -75,7 +75,7 @@ B) いいえ、cli・web間で共有したい処理がある
 
 X) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: A
 
 ### 設計パターン
 
@@ -88,7 +88,7 @@ B) いいえ、プロパティファイルとCSVの読み込みをそれぞれ�
 
 X) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: A
 
 ## Question 7: ケース変換の実装方式
 6種のケーススタイル(camelCase, CamelCase, snake_case, SNAKE_CASE, kebab-case, KEBAB-CASE)への変換は、どのような設計にしますか？
@@ -99,4 +99,4 @@ B) ケーススタイルごとに個別の戦略(Strategyパターン)クラス�
 
 X) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: A
