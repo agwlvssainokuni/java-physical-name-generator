@@ -599,3 +599,19 @@
 **Context**: CONSTRUCTION PHASE - Unit: web - Code Generation Part 1 (Steps 1-6)
 
 ---
+
+## web - Code Generation Plan Approved
+**Timestamp**: 2026-08-10T23:05:11Z
+**User Input**: "OK"
+**AI Response**: Code generation plan approved. Proceeding to Part 2: Generation, starting with Step 0 (core DRY utilities + cli refactor).
+**Context**: CONSTRUCTION PHASE - Unit: web - Code Generation Part 1 complete; transition to Part 2 (Generation)
+
+---
+
+## web - Code Generation - Step 0 Complete (core/cli DRY refactor)
+**Timestamp**: 2026-08-10T23:10:36Z
+**User Input**: N/A (continuation)
+**AI Response**: Added `DictionarySources.fromPath(Path)` to core's dictionary package and `CaseStyleTokens.resolve(String)` to core's top package, with example-based and jqwik property tests (8 new core tests, total 53). Refactored cli's `ConvertCommand` to delegate to both utilities, deleted the now-redundant `DictionaryFileFormat`, `DictionaryFileFormatTest`, and `ConvertCommandCaseTokenPropertyTest` (cli test count now 9, down from 16, since coverage moved to core). Ran `./gradlew build` at the root: all tests pass, no regressions. Marked Step 0 complete in the plan.
+**Context**: CONSTRUCTION PHASE - Unit: web - Code Generation Part 2, Step 0 complete; proceeding to Step 1
+
+---

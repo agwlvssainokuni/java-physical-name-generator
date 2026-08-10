@@ -1,6 +1,5 @@
-package cherry.pnamegen.cli;
+package cherry.pnamegen.core;
 
-import cherry.pnamegen.core.CaseStyle;
 import net.jqwik.api.Arbitraries;
 import net.jqwik.api.Arbitrary;
 import net.jqwik.api.ForAll;
@@ -12,7 +11,7 @@ import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-class ConvertCommandCaseTokenPropertyTest {
+class CaseStyleTokensPropertyTest {
 
     private static final Map<String, CaseStyle> EXPECTED = Map.of(
             "camelCase", CaseStyle.LOWER_CAMEL_CASE,
@@ -29,8 +28,7 @@ class ConvertCommandCaseTokenPropertyTest {
 
     @Property
     void everyValidTokenResolvesToExpectedCaseStyle(@ForAll("validCaseToken") String token) {
-        Optional<CaseStyle> resolved = ConvertCommand.resolveCaseStyle(token);
-        assertEquals(Optional.of(EXPECTED.get(token)), resolved);
+        assertEquals(Optional.of(EXPECTED.get(token)), CaseStyleTokens.resolve(token));
     }
 
     @Property
@@ -38,6 +36,6 @@ class ConvertCommandCaseTokenPropertyTest {
         if (EXPECTED.containsKey(randomToken)) {
             return;
         }
-        assertEquals(Optional.empty(), ConvertCommand.resolveCaseStyle(randomToken));
+        assertEquals(Optional.empty(), CaseStyleTokens.resolve(randomToken));
     }
 }

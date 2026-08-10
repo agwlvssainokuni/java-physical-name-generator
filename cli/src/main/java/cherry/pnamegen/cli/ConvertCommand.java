@@ -1,12 +1,11 @@
 package cherry.pnamegen.cli;
 
 import cherry.pnamegen.core.CaseStyle;
+import cherry.pnamegen.core.CaseStyleTokens;
 import cherry.pnamegen.core.PhysicalNameConversionException;
 import cherry.pnamegen.core.PhysicalNameConverter;
-import cherry.pnamegen.core.dictionary.CsvDictionarySource;
 import cherry.pnamegen.core.dictionary.DictionarySource;
-import cherry.pnamegen.core.dictionary.PropertiesDictionarySource;
-import cherry.pnamegen.core.dictionary.TsvDictionarySource;
+import cherry.pnamegen.core.dictionary.DictionarySources;
 import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -89,10 +88,6 @@ public class ConvertCommand implements Callable<Integer> {
             if (!Files.exists(path)) {
                 throw new IllegalArgumentException("辞書ファイルが見つかりません: " + path);
             }
-            if (DictionaryFileFormat.fromPath(path).isEmpty()) {
-                throw new IllegalArgumentException(
-                        "サポートされない辞書ファイル形式です(.properties/.csv/.tsvのみ対応): " + path);
-            }
         }
         for (Path path : inputFiles) {
             if (!Files.exists(path)) {
@@ -101,7 +96,7 @@ public class ConvertCommand implements Callable<Integer> {
         }
 
         String token = (caseToken != null) ? caseToken : defaultCaseToken;
-        CaseStyle style = resolveCaseStyle(token)
+        CaseStyle style = CaseStyleTokens.resolve(token)
                 .orElseThrow(() -> new IllegalArgumentException(
                         "不正な--case値です(camelCase/CamelCase/snake_case/SNAKE_CASE/kebab-case/KEBAB-CASEのいずれかを指定してください): "
                                 + token));
@@ -110,24 +105,10 @@ public class ConvertCommand implements Callable<Integer> {
     }
 
     private DictionarySource createSource(Path path) {
-        DictionaryFileFormat format = DictionaryFileFormat.fromPath(path)
-                .orElseThrow(() -> new IllegalArgumentException("サポートされない辞書ファイル形式です: " + path));
-        return switch (format) {
-            case PROPERTIES -> new PropertiesDictionarySource(path);
-            case CSV -> new CsvDictionarySource(path);
-            case TSV -> new TsvDictionarySource(path);
-        };
-    }
-
-    static Optional<CaseStyle> resolveCaseStyle(String token) {
-        return switch (token) {
-            case "camelCase" -> Optional.of(CaseStyle.LOWER_CAMEL_CASE);
-            case "CamelCase" -> Optional.of(CaseStyle.UPPER_CAMEL_CASE);
-            case "snake_case" -> Optional.of(CaseStyle.SNAKE_CASE);
-            case "SNAKE_CASE" -> Optional.of(CaseStyle.SCREAMING_SNAKE_CASE);
-            case "kebab-case" -> Optional.of(CaseStyle.KEBAB_CASE);
-            case "KEBAB-CASE" -> Optional.of(CaseStyle.SCREAMING_KEBAB_CASE);
-            default -> Optional.empty();
-        };
+        try {
+            return DictionarySources.fromPath(path);
+        } catch (PhysicalNameConversionException e) {
+            throw new IllegalArgumentException(e.getMessage(), e);
+        }
     }
 }

@@ -20,11 +20,11 @@
 ## ステップ一覧
 
 ### Step 0: coreへのDRYユーティリティ追加、cliのリファクタリング(NFR Design Q3の実装)
-- [ ] coreに`cherry.pnamegen.core.dictionary.DictionarySources`(拡張子判定ファクトリ)を追加する
-- [ ] coreに`cherry.pnamegen.core.CaseStyleTokens`(ケーススタイル文字列解決)を追加する
-- [ ] coreの単体テスト・プロパティベーステストを追加する
-- [ ] cliの`DictionaryFileFormat`・`ConvertCommand.resolveCaseStyle`を、coreの新規ユーティリティ呼び出しに置き換える
-- [ ] core・cliの既存テストがすべて成功することを確認する(リグレッション確認)
+- [x] coreに`cherry.pnamegen.core.dictionary.DictionarySources`(拡張子判定ファクトリ)を追加する
+- [x] coreに`cherry.pnamegen.core.CaseStyleTokens`(ケーススタイル文字列解決)を追加する
+- [x] coreの単体テスト・プロパティベーステストを追加する
+- [x] cliの`DictionaryFileFormat`・`ConvertCommand.resolveCaseStyle`を、coreの新規ユーティリティ呼び出しに置き換える(不要になった`DictionaryFileFormat`/`DictionaryFileFormatTest`/`ConvertCommandCaseTokenPropertyTest`は削除)
+- [x] core・cliの既存テストがすべて成功することを確認する(リグレッション確認、core 53件・cli 9件、`./gradlew build`成功)
 
 ### Step 1: プロジェクト構造セットアップ
 - [ ] `settings.gradle.kts`に`web`を追記する
