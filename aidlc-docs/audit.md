@@ -447,3 +447,11 @@
 **Context**: CONSTRUCTION PHASE - Unit: cli - NFR Design (Steps 2-4)
 
 ---
+
+## cli - NFR Design - Answers Received, Artifacts Generated
+**Timestamp**: 2026-08-10T16:37:49Z
+**User Input**: "Q1=A, Q2=A, Q3=A, Q4=A"
+**AI Response**: Recorded all answers. Generated `nfr-design-patterns.md` (fail-fast/no-retry, buffered I/O, the ConvertCommand consolidation pattern, and the SLF4J-log-vs-user-message separation security pattern) and `logical-components.md` (introduces `ConvertCommand` as the single picocli `@Command` entry point absorbing CliArgumentParser/CliRunner; CliArguments and LineConverter remain technology-agnostic and unchanged; updated dependency diagram; explicit summary of the deviation from Application Design). Marked all tasks complete in the plan.
+**Context**: CONSTRUCTION PHASE - Unit: cli - NFR Design (Steps 6-7)
+
+---

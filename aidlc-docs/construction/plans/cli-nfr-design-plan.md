@@ -8,8 +8,8 @@
 
 ## タスク
 
-- [ ] `nfr-design-patterns.md` を生成する(設計パターンの適用)
-- [ ] `logical-components.md` を生成する(論理コンポーネント)
+- [x] `nfr-design-patterns.md` を生成する(設計パターンの適用)
+- [x] `logical-components.md` を生成する(論理コンポーネント)
 
 ## 確認質問
 
@@ -26,7 +26,7 @@ B) 一部の処理にはリトライを入れたい
 
 X) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: A
 
 ### パフォーマンスパターン
 
@@ -39,7 +39,7 @@ B) 特にバッファリングは意識しない
 
 X) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: A
 
 ### 論理コンポーネント
 
@@ -52,7 +52,7 @@ B) `CliArgumentParser`/`CliRunner`は分離したままにしたい
 
 X) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: A
 
 ### セキュリティパターン
 
@@ -65,4 +65,4 @@ B) 異なる実装パターンを希望する
 
 X) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: A
