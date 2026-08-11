@@ -662,3 +662,11 @@
 **Context**: CONSTRUCTION PHASE - Build and Test, side task (root README); still awaiting overall Build and Test stage approval (Request Changes / Approve & Continue)
 
 ---
+
+## Removed group/version (Maven publishing not planned) (side task)
+**Timestamp**: 2026-08-11T09:10:00Z
+**User Input**: "maven repositoryの公開予定はないので、group, versionは削除。"
+**AI Response**: Removed `group = "cherry.pnamegen"` and `version = "0.1.0-SNAPSHOT"` from the root `build.gradle.kts` `allprojects{}` block. Verified via `./gradlew clean build -x test` that jar artifact filenames become unversioned (`core.jar`, `cli.jar`, `web.jar` instead of `core-0.1.0-SNAPSHOT.jar` etc.). Updated all `<version>`-placeholder references in documentation to match the new unversioned filenames: `README.md`, `core/README.md` (unaffected, no jar filename reference), `cli/README.md`, `web/README.md`, and the four `aidlc-docs/construction/build-and-test/*.md` files. Ran `./gradlew build` at the root: BUILD SUCCESSFUL, all tests still pass.
+**Context**: CONSTRUCTION PHASE - Build and Test, side task (build configuration simplification); still awaiting overall Build and Test stage approval (Request Changes / Approve & Continue)
+
+---

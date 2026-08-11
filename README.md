@@ -52,7 +52,7 @@ Gradleマルチモジュール構成(Kotlin DSL)、Java 25対応です。
 
 ```sh
 ./gradlew :cli:bootJar
-echo "顧客名" | java -jar cli/build/libs/cli-<version>.jar \
+echo "顧客名" | java -jar cli/build/libs/cli.jar \
     --dictionary dictionary/basic.properties --case camelCase
 ```
 
@@ -60,7 +60,7 @@ echo "顧客名" | java -jar cli/build/libs/cli-<version>.jar \
 
 ```sh
 ./gradlew :web:bootJar
-java -jar web/build/libs/web-<version>.jar \
+java -jar web/build/libs/web.jar \
     --pnamegen.web.dictionary-files=dictionary/basic.properties
 ```
 

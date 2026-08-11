@@ -6,7 +6,7 @@
 
 ```sh
 ./gradlew :cli:bootJar
-java -jar cli/build/libs/cli-<version>.jar [オプション] [入力ファイル...]
+java -jar cli/build/libs/cli.jar [オプション] [入力ファイル...]
 ```
 
 ## 使い方

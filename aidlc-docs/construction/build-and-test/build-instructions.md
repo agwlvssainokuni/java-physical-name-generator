@@ -32,9 +32,9 @@ Gradle Wrapperがビルド実行時に自動的に依存関係を解決するた
 ### 4. ビルド成功の確認
 - **期待される出力**: `BUILD SUCCESSFUL in Xs` (末尾)
 - **ビルド成果物**:
-  - `core/build/libs/core-<version>.jar` (ライブラリjar)
-  - `cli/build/libs/cli-<version>.jar` (実行可能jar、Spring Boot fat jar)
-  - `web/build/libs/web-<version>.jar` (実行可能jar、Spring Boot fat jar)
+  - `core/build/libs/core.jar` (ライブラリjar)
+  - `cli/build/libs/cli.jar` (実行可能jar、Spring Boot fat jar)
+  - `web/build/libs/web.jar` (実行可能jar、Spring Boot fat jar)
 - **許容される警告**:
   - `OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended` — JPMSモジュールパス指定に起因する既知の無害な警告。動作に影響しない。
   - `Consider enabling configuration cache to speed up this build` — Gradleの最適化提案。無視して良い。

@@ -6,7 +6,7 @@
 
 ```sh
 ./gradlew :web:bootJar
-java -jar web/build/libs/web-<version>.jar \
+java -jar web/build/libs/web.jar \
     --pnamegen.web.dictionary-files=/path/to/basic.properties,/path/to/extra.csv
 ```
 

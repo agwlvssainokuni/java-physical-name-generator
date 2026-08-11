@@ -27,8 +27,8 @@
   # 共通の辞書ファイルを用意(例: sample-dict.properties に 顧客名=customer を1行追加)
   ```
 - **テスト手順**:
-  1. cli経由: `echo "顧客名" | java -jar cli/build/libs/cli-<version>.jar sample-dict.properties --case camelCase`
-  2. web経由: `java -jar web/build/libs/web-<version>.jar` を起動し(`pnamegen.web.dictionary-files`にsample-dict.propertiesを設定)、`curl -X POST http://localhost:8080/api/convert -H "Content-Type: application/json" -d '{"input":"顧客名","case":"camelCase"}'`
+  1. cli経由: `echo "顧客名" | java -jar cli/build/libs/cli.jar sample-dict.properties --case camelCase`
+  2. web経由: `java -jar web/build/libs/web.jar` を起動し(`pnamegen.web.dictionary-files`にsample-dict.propertiesを設定)、`curl -X POST http://localhost:8080/api/convert -H "Content-Type: application/json" -d '{"input":"顧客名","case":"camelCase"}'`
   3. 両者の出力(`customerName`)が一致することを目視確認する。
 - **期待結果**: cli出力とAPI応答の`output`フィールドが完全一致する。
 - **クリーンアップ**: webプロセスを停止する(Ctrl+C)。

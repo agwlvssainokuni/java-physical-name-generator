@@ -7,7 +7,7 @@
 ### SECURITY-04: HTTPセキュリティヘッダ(web)
 - **検証方法**:
   ```bash
-  java -jar web/build/libs/web-<version>.jar &
+  java -jar web/build/libs/web.jar &
   curl -I http://localhost:8080/convert
   ```
 - **期待結果**: レスポンスヘッダに以下が含まれる。
@@ -48,7 +48,7 @@
 - **検証方法(web、起動時fail-fast)**:
   ```bash
   # application.ymlのpnamegen.web.dictionary-filesに存在しないパスを設定して起動
-  java -jar web/build/libs/web-<version>.jar --pnamegen.web.dictionary-files=/nonexistent/path.properties
+  java -jar web/build/libs/web.jar --pnamegen.web.dictionary-files=/nonexistent/path.properties
   ```
 - **期待結果**: アプリケーションはBean生成に失敗し、起動しない(異常を握りつぶして起動を継続しない)。
 

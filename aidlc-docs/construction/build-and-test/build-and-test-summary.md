@@ -4,9 +4,9 @@
 - **ビルドツール**: Gradle 9.6.1 (Kotlin DSL)
 - **ビルド状況**: 成功
 - **ビルド成果物**:
-  - `core/build/libs/core-<version>.jar` (ライブラリjar)
-  - `cli/build/libs/cli-<version>.jar` (実行可能jar)
-  - `web/build/libs/web-<version>.jar` (実行可能jar)
+  - `core/build/libs/core.jar` (ライブラリjar)
+  - `cli/build/libs/cli.jar` (実行可能jar)
+  - `web/build/libs/web.jar` (実行可能jar)
 - **ビルド時間**: 約4分44秒(`./gradlew build`、全モジュール、クリーンビルド)
 
 ## テスト実行サマリー

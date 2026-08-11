@@ -6,9 +6,6 @@ plugins {
 }
 
 allprojects {
-    group = "cherry.pnamegen"
-    version = "0.1.0-SNAPSHOT"
-
     repositories {
         mavenCentral()
     }
