@@ -1,0 +1,92 @@
+# pnamegen
+
+日本語の論理名(例: 「顧客名」)を、DB物理名やJavaのクラス名・メソッド名・変数名として使える物理名に変換するツールです。辞書ベースの単語分割と、未知語のローマ字変換フォールバックにより、以下の6種類のケーススタイルで出力できます。
+
+- `camelCase`
+- `CamelCase`
+- `snake_case`
+- `SNAKE_CASE`
+- `kebab-case`
+- `KEBAB-CASE`
+
+```
+顧客名 -> customerName (camelCase)
+注文日時 -> OrderDateTime (CamelCase)
+検索 -> kensaku (ローマ字フォールバック)
+```
+
+## モジュール構成
+
+Gradleマルチモジュール構成(Kotlin DSL)、Java 25対応です。
+
+| モジュール | 内容 | 詳細 |
+|---|---|---|
+| [`core`](core/README.md) | 変換ロジック本体のJavaライブラリ | 辞書読込・単語分割・ローマ字変換・ケース整形 |
+| [`cli`](cli/README.md) | コマンドラインツール(Spring Boot) | ファイル/標準入出力による一括変換 |
+| [`web`](web/README.md) | WEB UI + JSON API(Spring Boot + Thymeleaf) | ブラウザからの変換、JSON APIとしての利用 |
+
+`cli`と`web`はいずれも`core`にのみ依存し、相互に依存しません。
+
+## ビルド
+
+```sh
+./gradlew build
+```
+
+全モジュールのコンパイル・テスト実行・成果物(core: ライブラリjar、cli/web: 実行可能jar)の生成を行います。
+
+## クイックスタート
+
+### 辞書ファイルの用意
+
+```properties
+# dictionary/basic.properties
+顧客=customer
+名=name
+日時=date time
+```
+
+プロパティファイル(`.properties`)、CSV(`.csv`)、TSV(`.tsv`)のいずれかの形式(UTF-8)に対応しています。詳細は[core/README.md](core/README.md)を参照してください。
+
+### CLIで変換する
+
+```sh
+./gradlew :cli:bootJar
+echo "顧客名" | java -jar cli/build/libs/cli-<version>.jar \
+    --dictionary dictionary/basic.properties --case camelCase
+```
+
+### WEB UI/JSON APIで変換する
+
+```sh
+./gradlew :web:bootJar
+java -jar web/build/libs/web-<version>.jar \
+    --pnamegen.web.dictionary-files=dictionary/basic.properties
+```
+
+ブラウザで `http://localhost:8080/convert` を開くか、JSON APIを呼び出します。
+
+```sh
+curl -X POST http://localhost:8080/api/convert \
+    -H "Content-Type: application/json" \
+    -d '{"input":"顧客名","case":"camelCase"}'
+```
+
+### ライブラリとして利用する
+
+```java
+List<DictionarySource> sources = List.of(
+        new PropertiesDictionarySource(Path.of("dictionary/basic.properties")));
+PhysicalNameConverter converter = new PhysicalNameConverter(sources);
+String physicalName = converter.convert("顧客名", CaseStyle.LOWER_CAMEL_CASE);
+```
+
+詳細は[core/README.md](core/README.md)を参照してください。
+
+## 開発ドキュメント
+
+本プロジェクトはAI-DLC(AI-Driven Development Lifecycle)ワークフローに沿って開発されています。要件定義・設計・実装の各成果物は [`aidlc-docs/`](aidlc-docs/) 配下にあります。
+
+## ライセンス
+
+[Apache License 2.0](LICENSE)

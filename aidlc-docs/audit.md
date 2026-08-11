@@ -654,3 +654,11 @@
 **Context**: CONSTRUCTION PHASE - Build and Test complete; presented to user for approval (Request Changes / Approve & Continue to Operations)
 
 ---
+
+## Root README.md Created (side task)
+**Timestamp**: 2026-08-11T08:59:00Z
+**User Input**: "README.mdファイルを作成してください。"
+**AI Response**: Confirmed no root `README.md` existed (only `core/README.md`, `cli/README.md`, `web/README.md` from each unit's Code Generation). Created `README.md` at the project root: project overview, the 6 case styles with an example, module table linking to each module's README, build instructions, a quick-start section (dictionary file example, CLI usage, Web UI/JSON API usage, library usage), a pointer to `aidlc-docs/` for the AI-DLC development documentation, and a link to the `LICENSE` file (Apache License 2.0).
+**Context**: CONSTRUCTION PHASE - Build and Test, side task (root README); still awaiting overall Build and Test stage approval (Request Changes / Approve & Continue)
+
+---
