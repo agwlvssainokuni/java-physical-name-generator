@@ -34,7 +34,7 @@ String physicalName = converter.convert("顧客名", CaseStyle.LOWER_CAMEL_CASE)
 
 ## 辞書ファイルの形式
 
-プロパティファイル形式(`.properties`、`sourceTerm=targetTerm`)、CSV形式(`.csv`、`sourceTerm,targetTerm`)、またはTSV形式(`.tsv`、`sourceTerm<TAB>targetTerm`)で、UTF-8エンコーディングのファイルを用意してください。形式はファイルの拡張子で判定します。行の記載順が、複数候補時の優先順位になります(先に書かれたエントリほど優先されます)。
+プロパティファイル形式(`.properties`、`sourceTerm=targetTerm`)、CSV形式(`.csv`、`sourceTerm,targetTerm`)、またはTSV形式(`.tsv`、`sourceTerm<TAB>targetTerm`)で、UTF-8エンコーディングのファイルを用意してください(先頭のBOMは読み飛ばします。UTF-8として解釈できないバイト列を含む場合は、行番号を示してエラーになります)。形式はファイルの拡張子で判定します。行の記載順が、複数候補時の優先順位になります(先に書かれたエントリほど優先されます)。
 
 ```properties
 顧客=customer

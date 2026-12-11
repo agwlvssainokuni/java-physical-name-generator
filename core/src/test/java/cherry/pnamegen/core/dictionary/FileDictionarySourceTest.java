@@ -21,13 +21,16 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 import java.io.IOException;
+import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Arrays;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class FileDictionarySourceTest {
 
@@ -64,6 +67,58 @@ class FileDictionarySourceTest {
         Files.writeString(file, "顧客,client\n", StandardCharsets.UTF_8);
 
         assertEquals(List.of(new DictionaryEntry("顧客", "client")), source.load());
+    }
+
+    @Test
+    void loadSkipsLeadingByteOrderMark() throws IOException {
+        Path file = tempDir.resolve("dict.csv");
+        Files.writeString(file, "\uFEFF顧客,customer\n名,name\n", StandardCharsets.UTF_8);
+
+        assertEquals(List.of(new DictionaryEntry("顧客", "customer"), new DictionaryEntry("名", "name")),
+                FileDictionarySource.of(file).load());
+    }
+
+    @Test
+    void loadRejectsNonUtf8ContentWithLineNumber() throws IOException {
+        Path file = tempDir.resolve("dict.csv");
+        // 2行目のみShift_JISで書き込む(UTF-8として不正なバイト列になる)
+        byte[] line1 = "顧客,customer\n".getBytes(StandardCharsets.UTF_8);
+        byte[] line2 = "名,name\n".getBytes(Charset.forName("Shift_JIS"));
+        Files.write(file, concat(line1, line2));
+
+        PhysicalNameConversionException e = assertThrows(PhysicalNameConversionException.class,
+                () -> FileDictionarySource.of(file).load());
+
+        assertTrue(e.getMessage().contains("UTF-8として解釈できないバイト列があります(2行目)"), e.getMessage());
+        assertTrue(e.getMessage().contains(file.toString()), e.getMessage());
+    }
+
+    @Test
+    void loadRejectsTruncatedMultiByteSequenceAtEndOfFile() throws IOException {
+        Path file = tempDir.resolve("dict.csv");
+        byte[] content = "顧客,customer\n名".getBytes(StandardCharsets.UTF_8);
+        // 末尾の「名」(3バイト)の途中で切る
+        Files.write(file, Arrays.copyOf(content, content.length - 1));
+
+        PhysicalNameConversionException e = assertThrows(PhysicalNameConversionException.class,
+                () -> FileDictionarySource.of(file).load());
+
+        assertTrue(e.getMessage().contains("(2行目)"), e.getMessage());
+    }
+
+    @Test
+    void loadAcceptsCrLfLineTerminators() throws IOException {
+        Path file = tempDir.resolve("dict.tsv");
+        Files.writeString(file, "顧客\tcustomer\r\n名\tname\r\n", StandardCharsets.UTF_8);
+
+        assertEquals(List.of(new DictionaryEntry("顧客", "customer"), new DictionaryEntry("名", "name")),
+                FileDictionarySource.of(file).load());
+    }
+
+    private static byte[] concat(byte[] a, byte[] b) {
+        byte[] result = Arrays.copyOf(a, a.length + b.length);
+        System.arraycopy(b, 0, result, a.length, b.length);
+        return result;
     }
 
     @Test
