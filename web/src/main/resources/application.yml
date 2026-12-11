@@ -3,6 +3,11 @@ pnamegen:
     dictionary-files: []
 
 management:
+  # Actuator(辞書のリロード等の管理操作)は、アプリケーション本体とは別のポートで、ループバックアドレスでのみ待ち受ける。
+  # これにより、管理操作はサーバ上からのみ実行でき、外部からは到達できない(認証は設けない)。
+  server:
+    port: 8081
+    address: 127.0.0.1
   endpoints:
     web:
       exposure:

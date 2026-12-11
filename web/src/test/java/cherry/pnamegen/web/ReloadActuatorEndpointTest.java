@@ -16,34 +16,74 @@
 
 package cherry.pnamegen.web;
 
+import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.Test;
-import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.boot.test.web.server.LocalManagementPort;
+import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.test.context.TestPropertySource;
-import org.springframework.test.web.servlet.MockMvc;
 
-import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+import java.io.IOException;
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
 
-@SpringBootTest
-@AutoConfigureMockMvc
-@TestPropertySource(properties = "pnamegen.web.dictionary-files=src/test/resources/dictionary/sample.properties")
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
+/**
+ * 辞書リロード({@code POST /actuator/reload})が、アプリケーション本体とは別の管理用ポート(ループバックアドレス)
+ * でのみ提供されることを、実際にサーバを起動して検証する(MockMvcではポートの分離を検証できないため)。
+ */
+@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
+@TestPropertySource(properties = {
+        "pnamegen.web.dictionary-files=src/test/resources/dictionary/sample.properties",
+        // 管理用ポートも空いているポートを使う(アドレスはapplication.ymlの127.0.0.1のまま)
+        "management.server.port=0"})
 class ReloadActuatorEndpointTest {
 
-    @Autowired
-    private MockMvc mockMvc;
+    private static final HttpClient CLIENT = HttpClient.newHttpClient();
+
+    @AfterAll
+    static void closeClient() {
+        CLIENT.close();
+    }
+
+    @LocalServerPort
+    private int serverPort;
+
+    @LocalManagementPort
+    private int managementPort;
+
+    @Value("${management.server.address}")
+    private String managementAddress;
+
+    private static int post(int port, String path) throws IOException, InterruptedException {
+        HttpRequest request = HttpRequest.newBuilder(URI.create("http://127.0.0.1:" + port + path))
+                .POST(HttpRequest.BodyPublishers.noBody())
+                .build();
+        return CLIENT.send(request, HttpResponse.BodyHandlers.discarding()).statusCode();
+    }
 
     @Test
-    void reloadsWithoutAuthenticationOrCsrfToken() throws Exception {
-        mockMvc.perform(post("/actuator/reload"))
-                .andExpect(status().isNoContent());
+    void managementServerListensOnLoopbackAddressOnly() {
+        assertEquals("127.0.0.1", managementAddress);
+    }
+
+    @Test
+    void reloadsOnManagementPortWithoutAuthenticationOrCsrfToken() throws Exception {
+        assertEquals(204, post(managementPort, "/actuator/reload"));
+    }
+
+    @Test
+    void reloadIsNotAvailableOnApplicationPort() throws Exception {
+        assertEquals(404, post(serverPort, "/actuator/reload"));
     }
 
     @Test
     void legacyAdminReloadEndpointIsRemoved() throws Exception {
-        mockMvc.perform(post("/admin/reload").with(csrf()))
-                .andExpect(status().isNotFound());
+        // CSRFトークンなしのPOSTは、エンドポイントの有無を問わずCSRF保護により拒否される
+        assertEquals(403, post(serverPort, "/admin/reload"));
     }
 }

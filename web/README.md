@@ -20,9 +20,16 @@ java -jar web/build/libs/web.jar \
 | POST | `/convert` | フォーム送信、結果を画面表示 |
 | POST | `/convert/download` | フォームと同じ入力で変換し、結果をファイルダウンロード |
 | POST | `/api/convert` | JSON API。リクエスト例: `{"input":"顧客名","case":"camelCase"}` |
-| POST | `/actuator/reload` | 辞書の再読み込み(成功時は`204 No Content`) |
+| POST | `/actuator/reload` | 辞書の再読み込み(成功時は`204 No Content`)。**管理用ポート(既定: `127.0.0.1:8081`)でのみ提供** |
 
 いずれのエンドポイントも認証は不要です(社内利用ツールを想定)。
+
+辞書の再読み込みは、アプリケーション本体(既定: `8080`)とは別の管理用ポートで、ループバックアドレスでのみ受け付けます。そのため、サーバ上からのみ実行でき、外部からは到達できません。
+
+```sh
+# サーバ上で実行する
+curl -X POST http://localhost:8081/actuator/reload
+```
 
 ### JSON APIのエラーレスポンス
 
@@ -49,6 +56,9 @@ pnamegen:
       - /path/to/extra.csv
 
 management:
+  server:
+    port: 8081           # 管理用ポート(既定値)
+    address: 127.0.0.1   # ループバックアドレスでのみ待ち受ける(既定値)
   endpoints:
     web:
       exposure:
