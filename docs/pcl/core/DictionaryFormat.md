@@ -1,0 +1,77 @@
+# PCL: DictionaryFormat
+
+- 対象クラス: `core/src/main/java/cherry/pnamegen/core/dictionary/DictionaryFormat.java`
+- テストクラス: `core/src/test/java/cherry/pnamegen/core/dictionary/DictionaryFormatTest.java`
+- モード: JUNIT_TO_MATRIX(全列)
+- 概要: 辞書ファイルの形式(PROPERTIES/CSV/TSV)を表すenum。拡張子からの形式判定(`fromPath`)と、1行1エントリの行形式の解析(`parse`)を担う。
+
+## 1. マトリクス型PCL
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 | C07 | C08 | C09 | C10 | C11 | C12 | C13 | C14 | C15 |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| IN | IN-1 | **[対象形式(parse)]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-1.1 | └ `PROPERTIES` | ◯ | ◯ |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |
+| IN | IN-1.2 | └ `CSV` |  |  | ◯ |  | ◯ | ◯ | ◯ | ◯ |  |  |  |  |  |  |  |
+| IN | IN-1.3 | └ `TSV` |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-2 | **[parseする行の内容]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-2.1 | └ **[コメント・空行]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-2.1.1 |  └ `#`で始まる行 | ◯ |  | ◯ | ◯ |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-2.1.2 |  └ `!`で始まる行(`! another comment line` / `!注意…`) | ◯ |  |  |  |  |  |  | ◯ | ◯ |  |  |  |  |  |  |
+| IN | IN-2.1.3 |  └ 空行 | ◯ |  | ◯ | ◯ |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-2.2 | └ **[区切り文字]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-2.2.1 |  └ `=`で区切られた行(`顧客=customer`) | ◯ | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-2.2.2 |  └ `:`で区切られた行(`名:name`) | ◯ | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-2.2.3 |  └ `,`で区切られた行(`顧客名,customer name`) |  |  | ◯ |  |  |  |  | ◯ |  |  |  |  |  |  |  |
+| IN | IN-2.2.4 |  └ TABで区切られた行(`顧客名\tcustomer name`) |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-2.2.5 |  └ 英語表記側に同種/別種の区切り文字を含む(`時刻=time:of=day` / `比率:ratio=a:b`) |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-2.3 | └ **[値の内容]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-2.3.1 |  └ 英語表記に空白を含む(`customer name`) |  |  | ◯ | ◯ |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-2.3.2 |  └ 有効行が複数行ある | ◯ | ◯ | ◯ | ◯ |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-2.4 | └ **[読み飛ばし対象の不正行(有効行`顧客,customer`と混在)]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-2.4.1 |  └ 区切り文字を含まない行(`区切りなし`) |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-2.4.2 |  └ 見出し語が空の行(`,english only`) |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |
+| IN | IN-2.4.3 |  └ 英語表記が空の行(`日本語のみ,`) |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |
+| IN | IN-3 | **[fromPathに渡すパス]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-3.1 | └ `dict.properties` |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |
+| IN | IN-3.2 | └ `dict.csv` |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |
+| IN | IN-3.3 | └ `dict.tsv` |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |
+| IN | IN-3.4 | └ 拡張子が大文字(`DICT.CSV`) |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |
+| IN | IN-3.5 | └ ディレクトリを含むパス(`dir/dict.tsv`) |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |
+| IN | IN-3.6 | └ サポート対象外の拡張子(`dict.txt`) |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |
+| OU | OU-1 | **[parseの結果]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-1.1 | └ 有効行が`DictionaryEntry`としてファイル記載順に返る | ◯ | ◯ | ◯ | ◯ |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-1.2 | └ コメント行・空行は結果に含まれない | ◯ |  | ◯ | ◯ |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-1.3 | └ 最初に現れた区切り文字で分割され、以降の区切り文字は英語表記に残る(`time:of=day` / `ratio=a:b`) |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-1.4 | └ 英語表記内の空白が保持される(`customer name`) |  |  | ◯ | ◯ |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-1.5 | └ 不正行は読み飛ばされ、有効行`(顧客, customer)`のみが返る |  |  |  |  | ◯ | ◯ | ◯ |  |  |  |  |  |  |  |  |
+| OU | OU-1.6 | └ CSVでは`!`始まりの行がエントリとして読み込まれる(`(!注意, caution)`) |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |
+| OU | OU-1.7 | └ PROPERTIESでは`!`始まりの行がコメント扱いとなり空リストが返る |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |
+| OU | OU-2 | **[fromPathの結果]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-2.1 | └ `Optional.of(PROPERTIES)` |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |
+| OU | OU-2.2 | └ `Optional.of(CSV)` |  |  |  |  |  |  |  |  |  |  | ◯ |  | ◯ |  |  |
+| OU | OU-2.3 | └ `Optional.of(TSV)` |  |  |  |  |  |  |  |  |  |  |  | ◯ |  | ◯ |  |
+| OU | OU-2.4 | └ `Optional.empty()` |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |
+
+## 2. 列（チェック項目）とJUnitテストの対応表
+- C01: `DictionaryFormatTest#propertiesLoadsEntriesInFileOrderIgnoringCommentsAndBlankLines` — PROPERTIES形式で`#`/`!`コメント・空行を読み飛ばし、`=`/`:`区切りの行を記載順に読み込む
+- C02: `DictionaryFormatTest#propertiesSplitsAtTheFirstSeparatorOfEitherKind` — PROPERTIES形式で`=`/`:`のうち最初の区切り文字で分割する
+- C03: `DictionaryFormatTest#csvLoadsEntriesInFileOrderIgnoringCommentsAndBlankLines` — CSV形式でコメント・空行を読み飛ばし記載順に読み込む
+- C04: `DictionaryFormatTest#tsvLoadsEntriesInFileOrderIgnoringCommentsAndBlankLines` — TSV形式でコメント・空行を読み飛ばし記載順に読み込む
+- C05: `DictionaryFormatTest#skipsLinesWithoutSeparatorOrWithEmptyTerms`（行`区切りなし`） — 区切り文字のない行を読み飛ばす
+- C06: `DictionaryFormatTest#skipsLinesWithoutSeparatorOrWithEmptyTerms`（行`,english only`） — 見出し語が空の行を読み飛ばす
+- C07: `DictionaryFormatTest#skipsLinesWithoutSeparatorOrWithEmptyTerms`（行`日本語のみ,`） — 英語表記が空の行を読み飛ばす
+- C08: `DictionaryFormatTest#commentCharacterIsSpecificToTheFormat`（1つ目のassert: CSV） — CSVでは`!`はコメント記号でない
+- C09: `DictionaryFormatTest#commentCharacterIsSpecificToTheFormat`（2つ目のassert: PROPERTIES） — PROPERTIESでは`!`はコメント記号
+- C10: `DictionaryFormatTest#resolvesFormatFromFileExtension`（`dict.properties, PROPERTIES`） — 拡張子`.properties`の判定
+- C11: `DictionaryFormatTest#resolvesFormatFromFileExtension`（`dict.csv, CSV`） — 拡張子`.csv`の判定
+- C12: `DictionaryFormatTest#resolvesFormatFromFileExtension`（`dict.tsv, TSV`） — 拡張子`.tsv`の判定
+- C13: `DictionaryFormatTest#resolvesFormatFromFileExtension`（`DICT.CSV, CSV`） — 拡張子の大文字小文字を区別しない
+- C14: `DictionaryFormatTest#resolvesFormatFromFileExtension`（`dir/dict.tsv, TSV`） — ディレクトリ付きパスでもファイル名の拡張子で判定
+- C15: `DictionaryFormatTest#returnsEmptyForUnsupportedExtension` — 非対応拡張子は空
+
+## 3. 変換メモ・抜け漏れ/要確認事項
+- `@CsvSource`の各行(C10〜C14)を1列ずつに分割した。`commentCharacterIsSpecificToTheFormat`は形式の異なる2つのassertを独立ケースとして2列(C08/C09)に分割した。
+- `skipsLinesWithoutSeparatorOrWithEmptyTerms`は1つのassertで検証しているが、不正行の3パターンが独立した入力条件であるため3列(C05〜C07)に分割した(いずれも有効行`顧客,customer`との混在で、OUは共通)。
+- 未網羅: 不正行の読み飛ばし(区切りなし/見出し語空/英語表記空)はCSVのみで検証されており、PROPERTIES/TSVでは未検証。前後空白の`strip`(見出し語・英語表記・行頭空白付きコメント行)を直接確認するテストがない。
+- 未網羅: `fromPath`でファイル名が取得できないパス(`getFileName()==null`、例: ルートパス)→`Optional.empty()`の分岐、`displayName()`の値(PROPERTIES=`プロパティ形式`等)を検証するテストがない。
+- 未網羅: Javadocで対象外と明記されたCSVのクォート・プロパティの行継続・エスケープについて、「解釈しない」ことを確認するテストはない(仕様上の対象外のため必須ではない)。
+- [要確認: 区切り文字は行内で最初に現れたものが採用されるため、見出し語側に区切り文字(PROPERTIESの`:`/`=`、CSVの`,`)を含むエントリは表現できない。これを仕様として許容するか]

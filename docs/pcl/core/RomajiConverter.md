@@ -1,0 +1,100 @@
+# PCL: RomajiConverter
+
+- 対象クラス: `core/src/main/java/cherry/pnamegen/core/translate/RomajiConverter.java`(+ パッケージプライベート `core/src/main/java/cherry/pnamegen/core/translate/KanaRomajiTable.java`)
+- テストクラス: `core/src/test/java/cherry/pnamegen/core/translate/RomajiConverterTest.java`, `core/src/test/java/cherry/pnamegen/core/translate/RomajiConverterPropertyTest.java`
+- モード: JUNIT_TO_MATRIX(全列)
+- 概要: 日本語文字列をNFKC正規化後にKuromojiで形態素解析し、物理名として自然な粒度の単語(接頭詞・接尾辞の結合、数詞の結合、助詞・助動詞の除去)に分け、各単語の読みを`KanaRomajiTable`でヘボン式ローマ字(小文字)に変換する。
+
+## 1. マトリクス型PCL
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 | C07 | C08 | C09 | C10 | C11 | C12 | C13 | C14 | C15 | C16 | C17 | C18 | C19 | C20 | C21 | C22 | C23 | C24 | C25 | C26 | C27 | C28 | C29 | C30 | C31 | C32 | C33 | C34 | C35 | C36 | C37 |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| IN | IN-1 | **[入力の文字種]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-1.1 | └ 漢字のみ(`検索機能`, `顧客名`, `検索`, `東京都` 等) | ◯ | ◯ | ◯ |  | ◯ | ◯ | ◯ |  | ◯ | ◯ | ◯ |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |
+| IN | IN-1.2 | └ 漢字+ひらがな(`処理済み`, `商品の価格`) |  |  |  |  |  |  |  | ◯ |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-1.3 | └ カタカナ(長音含む)+漢字(`ユーザー情報`) |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-1.4 | └ ひらがなのみ(`の`, `さとう`) |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-1.5 | └ 全角カタカナのみ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |  |  |  |  |  |
+| IN | IN-1.6 | └ 半角カタカナ(半角濁点を含む)(`ｶﾅ`, `ｶﾞｲﾄﾞ`) |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ | ◯ |  |  |  |
+| IN | IN-1.7 | └ 踊り字`々`を含む漢字(`佐々木`) |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |
+| IN | IN-1.8 | └ 形態素解析辞書に読みのない漢字`𠮷`を含む(`𠮷野家`) |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-1.9 | └ ランダム生成: ひらがな(清音・`を`・`ん`)・`カタカナ`・`検索顧客名前`から1〜6文字(jqwik) |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |
+| IN | IN-2 | **[形態素の構成]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-2.1 | └ 名詞の連続(`検索機能`, `社員番号`, `最終更新日時`, `ユーザー情報`) | ◯ | ◯ | ◯ | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-2.2 | └ 名詞+接尾辞(`顧客名`, `取引先担当者`, `東京都`, `処理済み`) |  |  |  |  | ◯ | ◯ | ◯ | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |
+| IN | IN-2.3 | └ 接頭詞+名詞(`未処理`, `旧住所`) |  |  |  |  |  |  |  |  | ◯ | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-2.4 | └ 接頭詞+連続する数詞+名詞(`第一営業部`) |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-2.5 | └ 名詞+助詞+名詞(`商品の価格`) |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-2.6 | └ 助詞のみ(`の`) |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-3 | **[カナ表記の特徴]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-3.1 | └ 長音記号`ー`(`ユーザー`, `フォーム`, `パーティー`, `ツァー`, `クォーツ`) |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  | ◯ |  |  |  | ◯ | ◯ |  |  |  |  |  |  |  |  |  |
+| IN | IN-3.2 | └ 小書きの母音字との組み合わせ(外来語音: `ファ` `フォ` `ウィ` `ウェ` `ヴァ` `ディ` `ティ` `チェ` `シェ` `ジェ` `ツァ` `クォ`) |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |  |  |  |  |  |  |  |  |  |
+| IN | IN-3.3 | └ 促音`ッ`+`チ`系(`マッチ`, `キッチン`) |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ | ◯ |  |  |  |  |  |  |  |
+| IN | IN-3.4 | └ 促音`ッ`+その他の子音(`チェック`, `ジェット`) |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-3.5 | └ 単独で現れた小書きの仮名(`ァ`, `ュ`) |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ | ◯ |  |  |  |  |  |
+| OU | OU-1 | **[単語分割(戻り値のList)]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-1.1 | └ 名詞ごとに別の単語になる(`[kensaku, kinou]`, `[shain, bangou]`, `[saishuu, koushin, nichiji]`, `[yuuzaa, jouhou]`) | ◯ | ◯ | ◯ | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-1.2 | └ 接尾辞は先行する語につながる(`[kokyakumei]`, `[torihikisaki, tantousha]`, `[toukyouto]`, `[shorizumi]`) |  |  |  |  | ◯ | ◯ | ◯ | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-1.3 | └ 接頭詞は後続の語につながる(`[mishori]`, `[kyuujuusho]`) |  |  |  |  |  |  |  |  | ◯ | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-1.4 | └ 連続する数詞は1語にまとまる(`[daiichi, eigyoubu]`) |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-1.5 | └ 助詞は除去され単語の区切りになる(`[shouhin, kakaku]`) |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-1.6 | └ 助詞のみの入力は空リスト |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-1.7 | └ 読みを推定できない文字は除かれ、他の語は残る(`[noya]`) |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-2 | **[ローマ字表記(単語を連結した結果)]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-2.1 | └ ひらがなをヘボン式に変換(`satou`) |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-2.2 | └ 漢字は推定した読みで変換(`kensaku`, `sasaki`, `toukyouto`) |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ | ◯ |  |
+| OU | OU-2.3 | └ 外来語音を表記(`fairu` `foomu` `windou` `webu` `vaiorin` `disuku` `paatii` `chekku` `shea` `jetto` `tsaa` `kwootsu`) |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |  |  |  |  |  |  |  |  |  |
+| OU | OU-2.4 | └ 長音は直前の母音を重ねる(`yuuzaa`, `foomu`, `paatii`, `tsaa`, `kwootsu`) |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  | ◯ |  |  |  | ◯ | ◯ |  |  |  |  |  |  |  |  |  |
+| OU | OU-2.5 | └ 促音は後続の子音を重ねる(`chekku`, `jetto`) |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-2.6 | └ `チ`系の前の促音は`t`とする(`matchi`, `kitchin`) |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ | ◯ |  |  |  |  |  |  |  |
+| OU | OU-2.7 | └ 単独の小書きの仮名を落とさない(`a`, `yu`) |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ | ◯ |  |  |  |  |  |
+| OU | OU-2.8 | └ 半角カタカナを正規化してから変換(`kana`, `gaido`) |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ | ◯ |  |  |  |
+| OU | OU-3 | **[不変条件(プロパティ)]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-3.1 | └ すべての単語が空でない英小文字のみ(`[a-z]+`) |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |
+
+## 2. 列（チェック項目）とJUnitテストの対応表
+- C01: `RomajiConverterTest#splitsIntoWordsByMorpheme`（`検索機能`）— →`[kensaku, kinou]`
+- C02: `RomajiConverterTest#splitsIntoWordsByMorpheme`（`社員番号`）— →`[shain, bangou]`
+- C03: `RomajiConverterTest#splitsIntoWordsByMorpheme`（`最終更新日時`）— →`[saishuu, koushin, nichiji]`
+- C04: `RomajiConverterTest#splitsIntoWordsByMorpheme`（`ユーザー情報`）— →`[yuuzaa, jouhou]`
+- C05: `RomajiConverterTest#splitsIntoWordsByMorpheme`（`顧客名`）— →`[kokyakumei]`
+- C06: `RomajiConverterTest#splitsIntoWordsByMorpheme`（`取引先担当者`）— →`[torihikisaki, tantousha]`
+- C07: `RomajiConverterTest#splitsIntoWordsByMorpheme`（`東京都`）— →`[toukyouto]`
+- C08: `RomajiConverterTest#splitsIntoWordsByMorpheme`（`処理済み`）— →`[shorizumi]`
+- C09: `RomajiConverterTest#splitsIntoWordsByMorpheme`（`未処理`）— →`[mishori]`
+- C10: `RomajiConverterTest#splitsIntoWordsByMorpheme`（`旧住所`）— →`[kyuujuusho]`
+- C11: `RomajiConverterTest#splitsIntoWordsByMorpheme`（`第一営業部`）— →`[daiichi, eigyoubu]`
+- C12: `RomajiConverterTest#splitsIntoWordsByMorpheme`（`商品の価格`）— →`[shouhin, kakaku]`
+- C13: `RomajiConverterTest#particleOnlyTextProducesNoWords` — `の`→`[]`
+- C14: `RomajiConverterTest#unreadableCharacterIsDroppedWithoutBreakingOtherWords` — `𠮷野家`→`[noya]`
+- C15: `RomajiConverterTest#convertsHiraganaToHepburnRomaji` — `さとう`→`satou`
+- C16: `RomajiConverterTest#convertsKanjiViaEstimatedReading` — `検索`→`kensaku`
+- C17: `RomajiConverterTest#convertsForeignSoundsWrittenWithSmallKana`（`ファイル`）— →`fairu`
+- C18: `RomajiConverterTest#convertsForeignSoundsWrittenWithSmallKana`（`フォーム`）— →`foomu`
+- C19: `RomajiConverterTest#convertsForeignSoundsWrittenWithSmallKana`（`ウィンドウ`）— →`windou`
+- C20: `RomajiConverterTest#convertsForeignSoundsWrittenWithSmallKana`（`ウェブ`）— →`webu`
+- C21: `RomajiConverterTest#convertsForeignSoundsWrittenWithSmallKana`（`ヴァイオリン`）— →`vaiorin`
+- C22: `RomajiConverterTest#convertsForeignSoundsWrittenWithSmallKana`（`ディスク`）— →`disuku`
+- C23: `RomajiConverterTest#convertsForeignSoundsWrittenWithSmallKana`（`パーティー`）— →`paatii`
+- C24: `RomajiConverterTest#convertsForeignSoundsWrittenWithSmallKana`（`チェック`）— →`chekku`
+- C25: `RomajiConverterTest#convertsForeignSoundsWrittenWithSmallKana`（`シェア`）— →`shea`
+- C26: `RomajiConverterTest#convertsForeignSoundsWrittenWithSmallKana`（`ジェット`）— →`jetto`
+- C27: `RomajiConverterTest#convertsForeignSoundsWrittenWithSmallKana`（`ツァー`）— →`tsaa`
+- C28: `RomajiConverterTest#convertsForeignSoundsWrittenWithSmallKana`（`クォーツ`）— →`kwootsu`
+- C29: `RomajiConverterTest#geminateConsonantBeforeChIsWrittenAsT`（`マッチ`）— →`matchi`
+- C30: `RomajiConverterTest#geminateConsonantBeforeChIsWrittenAsT`（`キッチン`）— →`kitchin`
+- C31: `RomajiConverterTest#lonelySmallKanaIsNotDropped`（`ァ`）— →`a`
+- C32: `RomajiConverterTest#lonelySmallKanaIsNotDropped`（`ュ`）— →`yu`
+- C33: `RomajiConverterTest#normalizesHalfWidthKatakanaBeforeConversion`（`ｶﾅ`）— →`kana`
+- C34: `RomajiConverterTest#normalizesHalfWidthKatakanaBeforeConversion`（`ｶﾞｲﾄﾞ`）— →`gaido`
+- C35: `RomajiConverterTest#convertsKanjiWithIterationMark` — `佐々木`→`sasaki`
+- C36: `RomajiConverterTest#convertsMultiKanjiWordViaEstimatedReading` — `東京都`→`toukyouto`
+- C37: `RomajiConverterPropertyTest#everyWordIsNonEmptyLowercaseAsciiLetters`（jqwik @Property）— 全単語が`[a-z]+`
+
+## 3. 変換メモ・抜け漏れ/要確認事項
+- 列分割: `@CsvSource`の各行(C01〜C12, C17〜C28)、および複数の独立した`assertEquals`を持つ`@Test`(C29〜C34)は入力値ごとに列を分割した。C15〜C36のうち`romaji()`ヘルパー経由のテストは単語を連結した結果のみを検証しており、単語分割は確認対象外(OU-2のみに◯)。
+- C37はjqwikのプロパティベーステスト(入力はランダム生成、既定1000回試行)。不変条件は単語の形式(`[a-z]+`)のみで、読み・単語分割の正しさは確認していない。
+- 重複: C07(`splitsIntoWordsByMorpheme`の`東京都`)とC36(`convertsMultiKanjiWordViaEstimatedReading`)は同一入力で、C36は連結結果のみの確認のためC07に包含される。
+- [要確認] 既知の不具合(未修正): ひらがなのみの語が、形態素解析で助詞・助動詞と判定された部分の除去により壊れる(例: `てがみ`→`mi`、`にもつ`→`motsu`、`ほんや`→`hon`)。これを検出・規定するテストがない。C37はひらがなを含む入力を生成するが形式のみの検査のため検出できない。期待値(ひらがなのみの語を助詞除去の対象外とするか等)の仕様決定が必要。
+- 未網羅(Javadoc/実装にあるがテストなし): 後続の語がない接頭詞を単独の1語とする分岐(`finish()`)、助動詞の除去(テストは助詞のみ)、Javadoc例`第十二→daijuuni`(テストは`第一`のみで3つ以上の数詞の連結は未確認)、未知語の読みを表記のカタカナ化で代用する分岐(`readingOf`)。
+- 未網羅(`KanaRomajiTable`): 拗音(`キャ`等)を単独で狙ったテストがない、`ヲ`→`o`・`ヂ`/`ヅ`・`ヰ`/`ヱ`・`ヴ`単独、促音が語末・母音の前にある場合(子音を重ねない分岐)、長音が非母音(`ン`)の後に来る場合、表にない文字の読み飛ばし。
+- 未網羅: Kuromojiトークナイザの初期化失敗時に`PhysicalNameConversionException`を送出する経路、共有トークナイザのスレッドセーフ性のテストがない。
