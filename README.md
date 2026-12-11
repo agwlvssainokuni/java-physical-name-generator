@@ -41,8 +41,31 @@ Gradleマルチモジュール構成(Kotlin DSL)、Java 25対応です。
 コンパイル時には[Error Prone](https://errorprone.info/)と[NullAway](https://github.com/uber/NullAway)による静的解析を行います。
 mainのコードは全パッケージが[JSpecify](https://jspecify.dev/)の`@NullMarked`(既定で非null)であり、
 null許容箇所には`@Nullable`を明示します。null安全性の違反はコンパイルエラーになります(テストコードは対象外)。
+コンパイラの警告(Error Proneの警告を含む)もエラーとして扱います(`-Werror`)。
 
 また、[ArchUnit](https://www.archunit.org/)によるテスト(各モジュールの`ArchitectureTest`)で、パッケージ間の依存の向き・循環依存の有無・coreの公開APIに内部実装の型が現れないこと・cli/webがcoreの公開APIのみを利用することを検証します。
+
+テストの実行後、[JaCoCo](https://www.jacoco.org/jacoco/)によるテストカバレッジのレポートを`<モジュール>/build/reports/jacoco/test/`に出力します。モジュールごとの集計は次のコマンドで表示できます(CIではジョブのサマリーに表示します)。
+
+```sh
+python3 scripts/coverage_summary.py
+```
+
+テストと[PCL(プログラムチェックリスト)](docs/pcl/README.md)の整合性は`python3 scripts/check_pcl.py`で検査します(CIでも実行します)。
+
+## リリース
+
+バージョンのタグ(例: `v1.2.3`)をpushすると、GitHub Actionsがビルド・全テストを行い、GitHub Releaseを作成して次のファイルを添付します。
+
+- `pnamegen-cli-<バージョン>.jar`、`pnamegen-web-<バージョン>.jar`(実行可能jar)、`pnamegen-core-<バージョン>.jar`(ライブラリ)
+- `SHA256SUMS`(各jarのSHA-256)
+
+```sh
+git tag v1.2.3
+git push origin v1.2.3
+```
+
+バージョンはタグから取り、jarのマニフェストとcliの`-V`の表示に用います。`gradle.properties`の`version`(`0.0.0`)は、タグを付けずにビルドした場合(開発中)のバージョンです。
 
 ## クイックスタート
 
