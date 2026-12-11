@@ -43,6 +43,27 @@ class PhysicalNameConverterPropertyTest {
         return chars.list().ofMinSize(1).ofMaxSize(8).map(parts -> String.join("", parts));
     }
 
+    /**
+     * 日本語・英数字(全角・半角)・空白・記号が混在する論理名。
+     */
+    @Provide
+    Arbitrary<String> mixedLogicalName() {
+        Arbitrary<String> japanese = japaneseOnlyLogicalName();
+        Arbitrary<String> alphanumeric = Arbitraries.strings()
+                .withChars("abcXYZ019ＡＢ１").ofMinLength(1).ofMaxLength(4);
+        Arbitrary<String> separator = Arbitraries.strings()
+                .withChars(" 　-_./()（）・、!+&#").ofMinLength(1).ofMaxLength(2);
+        return Arbitraries.oneOf(japanese, alphanumeric, separator).list().ofMinSize(1).ofMaxSize(6)
+                .map(parts -> String.join("", parts));
+    }
+
+    @Property
+    void mixedInputProducesAsciiIdentifierWithoutSymbols(@ForAll("mixedLogicalName") String logicalName) {
+        String physicalName = converter.convert(logicalName, CaseStyle.SNAKE_CASE);
+        assertTrue(physicalName.matches("[a-z0-9]*(_[a-z0-9]+)*"),
+                () -> logicalName + " -> " + physicalName);
+    }
+
     @Property
     void japaneseOnlyInputProducesAsciiIdentifier(@ForAll("japaneseOnlyLogicalName") String logicalName) {
         String physicalName = converter.convert(logicalName, CaseStyle.SNAKE_CASE);

@@ -80,6 +80,36 @@ class WordSegmenterTest {
     }
 
     @Test
+    void dropsSpacesAndSymbolsAndSplitsWordsThere() {
+        WordSegmenter segmenter = segmenterWith(new DictionaryEntry("顧客", "customer"));
+
+        assertEquals(List.of(
+                new Segment.Matched("顧客", new DictionaryEntry("顧客", "customer")),
+                new Segment.Japanese("名")), segmenter.segment("顧客 名"));
+        assertEquals(List.of(new Segment.Japanese("単価"), new Segment.Japanese("円")), segmenter.segment("単価（円）"));
+        assertEquals(List.of(new Segment.Japanese("データ"), new Segment.Japanese("ベース")),
+                segmenter.segment("データ・ベース"));
+        assertEquals(List.of(new Segment.Other("user"), new Segment.Other("id")), segmenter.segment("user.id"));
+        assertEquals(List.of(new Segment.Other("C")), segmenter.segment("C++"));
+    }
+
+    @Test
+    void separatorOnlyInputProducesNoSegments() {
+        WordSegmenter segmenter = segmenterWith(new DictionaryEntry("顧客", "customer"));
+
+        assertEquals(List.of(), segmenter.segment(" ・()/ "));
+    }
+
+    @Test
+    void dictionaryEntryContainingSymbolsTakesPrecedenceOverSeparators() {
+        DictionaryEntry cpp = new DictionaryEntry("C++", "cpp");
+        WordSegmenter segmenter = segmenterWith(cpp);
+
+        assertEquals(List.of(new Segment.Matched("C++", cpp), new Segment.Japanese("言語")),
+                segmenter.segment("C++言語"));
+    }
+
+    @Test
     void splitsAtBoundaryBetweenDifferentCharacterClasses() {
         WordSegmenter segmenter = segmenterWith(new DictionaryEntry("顧客", "customer"));
 

@@ -63,6 +63,20 @@ class CharactersTest {
     }
 
     @Test
+    void isWordSeparatorAcceptsSpacesSymbolsAndMiddleDot() {
+        for (char c : " 　-_./()（）・、。!+&".toCharArray()) {
+            assertTrue(Characters.isWordSeparator(c), () -> "U+" + Integer.toHexString(c));
+        }
+    }
+
+    @Test
+    void isWordSeparatorRejectsJapaneseAndAlphanumerics() {
+        for (char c : "あアｱ漢々ーA1Ａ１".toCharArray()) {
+            assertFalse(Characters.isWordSeparator(c), () -> "U+" + Integer.toHexString(c));
+        }
+    }
+
+    @Test
     void toHalfWidthConvertsFullWidthAsciiAndSpace() {
         assertEquals("ID 123!~", Characters.toHalfWidth("ＩＤ　１２３！～"));
     }

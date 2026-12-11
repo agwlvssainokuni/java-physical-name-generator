@@ -45,8 +45,7 @@ public class Characters {
             (int) 'ｰ', // 半角長音記号
             (int) '゛', (int) '゜', // 濁点・半濁点
             (int) 'ﾞ', (int) 'ﾟ', // 半角濁点・半濁点
-            (int) '〆', // しめ
-            (int) '・'); // 中黒
+            (int) '〆'); // しめ
 
     private Characters() {
     }
@@ -59,6 +58,15 @@ public class Characters {
     public static boolean isJapanese(int codePoint) {
         return JAPANESE_SCRIPTS.contains(Character.UnicodeScript.of(codePoint))
                 || JAPANESE_COMMON_CHARS.contains(codePoint);
+    }
+
+    /**
+     * 単語の区切りとなる文字(日本語の文字でも英数字でもない文字。空白・記号・中黒等)かどうかを判定する。
+     *
+     * @param codePoint 判定対象のコードポイント
+     */
+    public static boolean isWordSeparator(int codePoint) {
+        return !isJapanese(codePoint) && !Character.isLetterOrDigit(codePoint);
     }
 
     /**

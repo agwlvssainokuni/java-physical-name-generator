@@ -64,6 +64,24 @@ class PhysicalNameConverterTest {
     }
 
     @Test
+    void treatsSpacesAndSymbolsAsWordBoundaries() {
+        PhysicalNameConverter converter = converterWithSampleDictionary();
+
+        assertEquals("tanka_en", converter.convert("単価(円)", CaseStyle.SNAKE_CASE));
+        assertEquals("deeta_beesu", converter.convert("データ・ベース", CaseStyle.SNAKE_CASE));
+        assertEquals("user_id", converter.convert("user.id", CaseStyle.SNAKE_CASE));
+        assertEquals("tcp_ip", converter.convert("TCP/IP", CaseStyle.SNAKE_CASE));
+        assertEquals("customerOrderId", converter.convert("顧客 注文-ID", CaseStyle.LOWER_CAMEL_CASE));
+    }
+
+    @Test
+    void separatorOnlyInputProducesEmptyName() {
+        PhysicalNameConverter converter = converterWithSampleDictionary();
+
+        assertEquals("", converter.convert("（）・", CaseStyle.SNAKE_CASE));
+    }
+
+    @Test
     void convertLineAppendsPhysicalNameAfterDelimiter() {
         PhysicalNameConverter converter = converterWithSampleDictionary();
 
