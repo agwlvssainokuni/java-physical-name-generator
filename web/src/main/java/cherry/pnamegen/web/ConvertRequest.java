@@ -27,8 +27,8 @@ import jakarta.validation.constraints.NotBlank;
  * @param caseToken ケーススタイルのトークン(JSON上のキーは{@code case})
  */
 public record ConvertRequest(
-        @NotBlank(message = "input is required") String input,
-        @JsonProperty("case") @NotBlank(message = "case is required") @CaseStyleToken String caseToken) {
+        @NotBlank(message = "必須項目です") String input,
+        @JsonProperty("case") @NotBlank(message = "必須項目です") @CaseStyleToken String caseToken) {
 
     /**
      * ケーススタイル。入力検証({@code @Valid})を通過した後に呼び出すこと。

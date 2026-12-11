@@ -66,7 +66,7 @@ class ConvertApiControllerTest {
         mockMvc.perform(post("/api/convert").contentType(MediaType.APPLICATION_JSON)
                         .content("{\"input\":\" \",\"case\":\"camelCase\"}"))
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.error").value("input: input is required"));
+                .andExpect(jsonPath("$.error").value("input: 必須項目です"));
     }
 
     @Test
@@ -82,6 +82,6 @@ class ConvertApiControllerTest {
         mockMvc.perform(post("/api/convert").contentType(MediaType.APPLICATION_JSON)
                         .content("{\"input\":\"顧客名\"}"))
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.error").value("case: case is required"));
+                .andExpect(jsonPath("$.error").value("case: 必須項目です"));
     }
 }
