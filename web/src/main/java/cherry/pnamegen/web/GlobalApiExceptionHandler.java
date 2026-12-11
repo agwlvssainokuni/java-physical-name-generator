@@ -21,6 +21,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestController;
@@ -45,15 +46,26 @@ public class GlobalApiExceptionHandler {
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new ErrorResponse(message));
     }
 
+    @ExceptionHandler(HttpMessageNotReadableException.class)
+    public ResponseEntity<ErrorResponse> handleUnreadable(HttpMessageNotReadableException e) {
+        log.warn("リクエストボディを解釈できません", e);
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new ErrorResponse("リクエストボディが不正です"));
+    }
+
     @ExceptionHandler(IllegalArgumentException.class)
     public ResponseEntity<ErrorResponse> handleIllegalArgument(IllegalArgumentException e) {
         log.error("引数エラー", e);
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new ErrorResponse(e.getMessage()));
     }
 
+    /**
+     * 辞書の読み込み失敗やトークナイザの初期化失敗等、サーバ側に起因するエラー。
+     * 詳細(ファイルパス等)はログにのみ出力し、レスポンスには含めない。
+     */
     @ExceptionHandler(PhysicalNameConversionException.class)
     public ResponseEntity<ErrorResponse> handleConversionError(PhysicalNameConversionException e) {
         log.error("変換エラー", e);
-        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new ErrorResponse(e.getMessage()));
+        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                .body(new ErrorResponse("変換処理中にエラーが発生しました"));
     }
 }

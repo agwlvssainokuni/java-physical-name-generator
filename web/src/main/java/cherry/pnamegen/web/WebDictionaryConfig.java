@@ -24,7 +24,6 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
 import java.nio.file.Path;
-import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -38,10 +37,9 @@ public class WebDictionaryConfig {
 
     @Bean
     public PhysicalNameConverter physicalNameConverter(WebProperties properties) {
-        List<DictionarySource> sources = new ArrayList<>();
-        for (String path : properties.dictionaryFiles()) {
-            sources.add(FileDictionarySource.of(Path.of(path)));
-        }
+        List<DictionarySource> sources = properties.dictionaryFiles().stream()
+                .<DictionarySource>map(path -> FileDictionarySource.of(Path.of(path)))
+                .toList();
         return new PhysicalNameConverter(sources);
     }
 }

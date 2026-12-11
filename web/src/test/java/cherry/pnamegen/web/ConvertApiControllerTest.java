@@ -54,6 +54,14 @@ class ConvertApiControllerTest {
     }
 
     @Test
+    void returns400ForMalformedJson() throws Exception {
+        mockMvc.perform(post("/api/convert").contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"input\":"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.error").value("リクエストボディが不正です"));
+    }
+
+    @Test
     void returns400ForInvalidCase() throws Exception {
         mockMvc.perform(post("/api/convert").contentType(MediaType.APPLICATION_JSON)
                         .content("{\"input\":\"顧客名\",\"case\":\"bogus\"}"))

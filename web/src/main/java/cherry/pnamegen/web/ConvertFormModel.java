@@ -16,6 +16,7 @@
 
 package cherry.pnamegen.web;
 
+import cherry.pnamegen.core.CaseStyle;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -24,7 +25,7 @@ import org.jspecify.annotations.Nullable;
 public class ConvertFormModel {
 
     private String inputText = "";
-    private String caseToken = "camelCase";
+    private String caseToken = CaseStyle.LOWER_CAMEL_CASE.token();
     private String delimiter = "";
     private @Nullable String resultText;
     private @Nullable String errorMessage;

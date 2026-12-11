@@ -15,12 +15,7 @@
     <div>
         <label for="caseToken">ケーススタイル</label>
         <select id="caseToken" th:field="*{caseToken}">
-            <option value="camelCase">camelCase</option>
-            <option value="CamelCase">CamelCase</option>
-            <option value="snake_case">snake_case</option>
-            <option value="SNAKE_CASE">SNAKE_CASE</option>
-            <option value="kebab-case">kebab-case</option>
-            <option value="KEBAB-CASE">KEBAB-CASE</option>
+            <option th:each="token : ${caseTokens}" th:value="${token}" th:text="${token}">camelCase</option>
         </select>
     </div>
     <div>

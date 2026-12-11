@@ -22,9 +22,10 @@ import org.springframework.boot.actuate.endpoint.annotation.WriteOperation;
 import org.springframework.stereotype.Component;
 
 /**
- * Spring Boot Actuatorのカスタムエンドポイントとしての実装方法を確認するための参考実装
- * (NFR Requirements Q3)。実運用では{@link AdminReloadController}({@code POST /admin/reload})を使用する。
- * 有効化するには{@code management.endpoints.web.exposure.include: reload}の設定が必要。
+ * 辞書リロード用のActuatorカスタムエンドポイント({@code POST /actuator/reload})。
+ * 成功時は{@code 204 No Content}を返す。リロードは呼び出し時にのみ実行され、ファイル変更の自動検知は行わない。
+ * HTTPでの公開には{@code management.endpoints.web.exposure.include}に{@code reload}を含める必要がある
+ * (application.ymlで設定済み)。
  */
 @Component
 @Endpoint(id = "reload")

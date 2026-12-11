@@ -47,6 +47,14 @@ class ConvertFormControllerTest {
     }
 
     @Test
+    void offersAllCaseStylesAsOptions() throws Exception {
+        mockMvc.perform(get("/convert"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("<option value=\"camelCase\" selected=\"selected\">camelCase</option>")))
+                .andExpect(content().string(containsString("<option value=\"KEBAB-CASE\">KEBAB-CASE</option>")));
+    }
+
+    @Test
     void convertsAndDisplaysResult() throws Exception {
         mockMvc.perform(post("/convert").with(csrf())
                         .param("inputText", "顧客名")
@@ -75,5 +83,14 @@ class ConvertFormControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(header().string("Content-Disposition", containsString("attachment")))
                 .andExpect(content().string("顧客名\tcustomerName"));
+    }
+
+    @Test
+    void downloadReturns400ForInvalidCaseToken() throws Exception {
+        mockMvc.perform(post("/convert/download").with(csrf())
+                        .param("inputText", "顧客名")
+                        .param("caseToken", "not-a-case")
+                        .param("delimiter", "\t"))
+                .andExpect(status().isBadRequest());
     }
 }

@@ -19,6 +19,7 @@ package cherry.pnamegen.cli;
 import cherry.pnamegen.core.CaseStyle;
 import cherry.pnamegen.core.PhysicalNameConversionException;
 import cherry.pnamegen.core.PhysicalNameConverter;
+import cherry.pnamegen.core.dictionary.DictionaryFormat;
 import cherry.pnamegen.core.dictionary.DictionarySource;
 import cherry.pnamegen.core.dictionary.FileDictionarySource;
 import org.jspecify.annotations.Nullable;
@@ -35,15 +36,14 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Iterator;
 import java.util.List;
 import java.util.Optional;
 import java.util.concurrent.Callable;
-import java.util.stream.Collectors;
 
 /**
- * cliの唯一のエントリポイント。オプション/位置引数の定義、{@link CliArguments}の組み立て、
- * 辞書ソースの生成、{@link PhysicalNameConverter}の生成、{@link LineConverter}への委譲、
- * および例外発生時のエラーハンドリングを担う。
+ * cliの唯一のエントリポイント。オプション/位置引数の定義、{@link CliArguments}の組み立て(検証を含む)、
+ * {@link PhysicalNameConverter}の生成、{@link LineConverter}への委譲、および例外発生時のエラーハンドリングを担う。
  */
 @Component
 @Command(name = "pnamegen", mixinStandardHelpOptions = true,
@@ -61,16 +61,15 @@ public class ConvertCommand implements Callable<Integer> {
     @Option(names = "--output", description = "出力先ファイル(省略時は標準出力)")
     private @Nullable Path outputFile;
 
-    @Option(names = "--case",
-            description = "出力ケーススタイル: camelCase, CamelCase, snake_case, SNAKE_CASE, kebab-case, KEBAB-CASE"
-                    + "(省略時は既定値を使用)")
+    @Option(names = "--case", completionCandidates = CaseTokens.class,
+            description = "出力ケーススタイル: ${COMPLETION-CANDIDATES}(省略時は既定値を使用)")
     private @Nullable String caseToken;
 
     @Option(names = "--delimiter", description = "入出力の区切り文字(省略時はタブ文字)")
     private String delimiter = "\t";
 
     @Value("${pnamegen.cli.default-case-style:camelCase}")
-    private String defaultCaseToken = "camelCase";
+    private String defaultCaseToken = CaseStyle.LOWER_CAMEL_CASE.token();
 
     private final LineConverter lineConverter = new LineConverter();
 
@@ -78,10 +77,9 @@ public class ConvertCommand implements Callable<Integer> {
     public Integer call() {
         try {
             CliArguments arguments = buildArguments();
-            List<DictionarySource> sources = new ArrayList<>();
-            for (Path path : arguments.dictionaryFiles()) {
-                sources.add(createSource(path));
-            }
+            List<DictionarySource> sources = arguments.dictionaryFiles().stream()
+                    .<DictionarySource>map(FileDictionarySource::of)
+                    .toList();
             PhysicalNameConverter converter = new PhysicalNameConverter(sources);
             lineConverter.convert(arguments, converter);
             return 0;
@@ -100,10 +98,19 @@ public class ConvertCommand implements Callable<Integer> {
         return 1;
     }
 
+    /**
+     * コマンドライン引数を検証し、{@link CliArguments}を組み立てる。
+     *
+     * @throws IllegalArgumentException 引数が不正な場合
+     */
     private CliArguments buildArguments() {
         for (Path path : dictionaryFiles) {
             if (!Files.exists(path)) {
                 throw new IllegalArgumentException("辞書ファイルが見つかりません: " + path);
+            }
+            if (DictionaryFormat.fromPath(path).isEmpty()) {
+                throw new IllegalArgumentException(
+                        "サポートされない辞書ファイル形式です(.properties/.csv/.tsvのみ対応): " + path);
             }
         }
         for (Path path : inputFiles) {
@@ -115,20 +122,19 @@ public class ConvertCommand implements Callable<Integer> {
         String token = (caseToken != null) ? caseToken : defaultCaseToken;
         CaseStyle style = CaseStyle.fromToken(token)
                 .orElseThrow(() -> new IllegalArgumentException(
-                        "不正な--case値です(" + validCaseTokens() + "のいずれかを指定してください): " + token));
+                        "不正な--case値です(" + String.join("/", new CaseTokens()) + "のいずれかを指定してください): "
+                                + token));
 
         return new CliArguments(inputFiles, dictionaryFiles, Optional.ofNullable(outputFile), style, delimiter);
     }
 
-    private static String validCaseTokens() {
-        return Arrays.stream(CaseStyle.values()).map(CaseStyle::token).collect(Collectors.joining("/"));
-    }
-
-    private DictionarySource createSource(Path path) {
-        try {
-            return FileDictionarySource.of(path);
-        } catch (PhysicalNameConversionException e) {
-            throw new IllegalArgumentException(e.getMessage(), e);
+    /**
+     * {@code --case}に指定可能なトークンの一覧(ヘルプ表示・エラーメッセージ用)。
+     */
+    static class CaseTokens implements Iterable<String> {
+        @Override
+        public Iterator<String> iterator() {
+            return Arrays.stream(CaseStyle.values()).map(CaseStyle::token).iterator();
         }
     }
 }

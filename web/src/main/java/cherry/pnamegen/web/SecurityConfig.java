@@ -32,9 +32,9 @@ public class SecurityConfig {
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http.authorizeHttpRequests(auth -> auth.anyRequest().permitAll())
-                // JSON API・管理系エンドポイントはブラウザセッションを前提としないため、
+                // JSON API・Actuatorエンドポイントはブラウザセッションを前提としないため、
                 // CSRF保護の対象から除外する(WEB UIのフォーム送信はCSRF保護の対象のまま)。
-                .csrf(csrf -> csrf.ignoringRequestMatchers("/api/**", "/admin/**", "/actuator/**"))
+                .csrf(csrf -> csrf.ignoringRequestMatchers("/api/**", "/actuator/**"))
                 .headers(headers -> headers
                         .contentSecurityPolicy(csp -> csp.policyDirectives("default-src 'self'"))
                         .httpStrictTransportSecurity(hsts -> hsts
