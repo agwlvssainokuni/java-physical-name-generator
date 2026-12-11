@@ -22,6 +22,7 @@ module cherry.pnamegen.web {
     requires spring.beans;
     requires spring.context;
     requires spring.web;
+    requires spring.boot.security;
     requires spring.security.config;
     requires spring.security.web;
     requires jakarta.validation;

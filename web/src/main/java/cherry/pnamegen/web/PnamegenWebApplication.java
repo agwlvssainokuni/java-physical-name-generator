@@ -18,8 +18,16 @@ package cherry.pnamegen.web;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.boot.security.autoconfigure.UserDetailsServiceAutoConfiguration;
 
-@SpringBootApplication
+/**
+ * webのエントリポイント。
+ * <p>
+ * 認証は行わない(Spring SecurityはHTTPセキュリティヘッダの付与のみに用いる、{@link SecurityConfig}参照)ため、
+ * 利用者情報の自動構成({@link UserDetailsServiceAutoConfiguration})を除外する。除外しない場合、使われない
+ * パスワードが自動生成され、起動時に警告が出力される。
+ */
+@SpringBootApplication(exclude = UserDetailsServiceAutoConfiguration.class)
 public class PnamegenWebApplication {
 
     public static void main(String[] args) {
