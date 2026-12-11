@@ -1,0 +1,32 @@
+[versions]
+java = "25"
+spring-boot = "4.2.0"
+kuromoji = "0.9.0"
+picocli = "4.7.7"
+jqwik = "1.10.2"
+
+[libraries]
+# BOM(Spring Bootが管理するライブラリのバージョンを全モジュールで揃えるために使用する)
+spring-boot-dependencies = { module = "org.springframework.boot:spring-boot-dependencies", version.ref = "spring-boot" }
+# build-logic(convention plugin)からSpring Bootプラグインを適用するために使用する
+spring-boot-gradle-plugin = { module = "org.springframework.boot:spring-boot-gradle-plugin", version.ref = "spring-boot" }
+
+# Spring Boot BOMの管理外
+kuromoji-ipadic = { module = "com.atilika.kuromoji:kuromoji-ipadic", version.ref = "kuromoji" }
+picocli-spring-boot-starter = { module = "info.picocli:picocli-spring-boot-starter", version.ref = "picocli" }
+jqwik = { module = "net.jqwik:jqwik", version.ref = "jqwik" }
+
+# Spring Boot BOMの管理下(バージョン指定なし)
+slf4j-api = { module = "org.slf4j:slf4j-api" }
+jspecify = { module = "org.jspecify:jspecify" }
+spring-boot-starter = { module = "org.springframework.boot:spring-boot-starter" }
+spring-boot-starter-web = { module = "org.springframework.boot:spring-boot-starter-web" }
+spring-boot-starter-thymeleaf = { module = "org.springframework.boot:spring-boot-starter-thymeleaf" }
+spring-boot-starter-validation = { module = "org.springframework.boot:spring-boot-starter-validation" }
+spring-boot-starter-security = { module = "org.springframework.boot:spring-boot-starter-security" }
+spring-boot-starter-actuator = { module = "org.springframework.boot:spring-boot-starter-actuator" }
+spring-boot-starter-test = { module = "org.springframework.boot:spring-boot-starter-test" }
+spring-boot-webmvc-test = { module = "org.springframework.boot:spring-boot-webmvc-test" }
+spring-security-test = { module = "org.springframework.security:spring-security-test" }
+junit-jupiter = { module = "org.junit.jupiter:junit-jupiter" }
+junit-platform-launcher = { module = "org.junit.platform:junit-platform-launcher" }
