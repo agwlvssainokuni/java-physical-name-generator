@@ -2,7 +2,7 @@
 
 - 対象クラス: `core/src/main/java/cherry/pnamegen/core/translate/AsciiTransliterator.java`
 - テストクラス: `core/src/test/java/cherry/pnamegen/core/translate/AsciiTransliteratorTest.java`
-- モード: JUNIT_TO_MATRIX(全列)
+- モード: JUNIT_TO_MATRIX(全列)、DIFF_SYNC(OU-3.2を追加)
 - 概要: 日本語以外の英数字の並びを、NFKC正規化・ギリシャ文字の名前への置換・ICU4Jの翻字(`Any-Latin; Latin-ASCII`)によりASCII英数字の単語列に変換する。翻字で生じた引用符は除去し、残った英数字以外は単語の区切りとする。
 
 ## 1. マトリクス型PCL
@@ -46,6 +46,7 @@
 | OU | OU-2.8 | └ `µ`はNFKC正規化でギリシャ文字`μ`となり`mu`になる |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |
 | OU | OU-3 | **[不変条件]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
 | OU | OU-3.1 | └ すべての単語が`[A-Za-z0-9]+`に一致 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |
+| OU | OU-3.2 | └ 単語列が空でない(`assertFalse(words.isEmpty())`) |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |
 
 ## 2. 列（チェック項目）とJUnitテストの対応表
 - C01: `AsciiTransliteratorTest#transliteratesToASingleAsciiWord`（`ID123`）— →`[ID123]`
@@ -71,11 +72,12 @@
 - C21: `AsciiTransliteratorTest#handlesGreekVariantsAccentsAndMicroSign`（`ς`）— →`[sigma]`
 - C22: `AsciiTransliteratorTest#handlesGreekVariantsAccentsAndMicroSign`（`ά`）— →`[alpha]`
 - C23: `AsciiTransliteratorTest#handlesGreekVariantsAccentsAndMicroSign`（`µm`）— →`[mu, m]`
-- C24: `AsciiTransliteratorTest#producesOnlyAsciiAlphanumericWords` — 混在文字列の全単語がASCII英数字
+- C24: `AsciiTransliteratorTest#producesOnlyAsciiAlphanumericWords` — 混在文字列の単語列が空でなく、全単語がASCII英数字
 
 ## 3. 変換メモ・抜け漏れ/要確認事項
-- 列分割: `@CsvSource`の各行(C01〜C13)、および入力ごとに独立した`assertEquals`を持つ`@Test`(C14〜C18, C19〜C23)は入力値ごとに列を分割した。C24はループ内の`assertEquals`だが入力は1つのためまとめて1列とした。
-- [要確認] C24は単語ごとに形式を確認するのみで、単語数・内容を検証していない。結果が空リストでもテストは成功する(アラビア文字`مرحبا`等の期待される翻字結果が未規定)。
+- 列分割: `@CsvSource`の各行(C01〜C13)、および入力ごとに独立した`assertEquals`を持つ`@Test`(C14〜C18, C19〜C23)は入力値ごとに列を分割した。C24は空でないことの確認とループ内の`assertEquals`から成るが、入力は1つのためまとめて1列とした。
+- C24が空リストでも成功してしまう点(従来の要確認事項)は、今回追加した`assertFalse(words.isEmpty())`(OU-3.2)で解消。ただし単語数・各単語の内容は引き続き検証しておらず、アラビア文字`مرحبا`等の期待される翻字結果は未規定。
 - 未網羅: 翻字後に残った英数字以外の文字(例: 空白・ハイフン等)で単語が分かれる分岐(`NON_ALPHANUMERIC`による分割)を直接検証するテストがない(上流の`WordSegmenter`で区切り文字は除去済みのため到達しにくいが、翻字結果に空白等が生じる場合に該当)。
 - 未網羅: 変種`ϵ`(→`epsilon`)、名前の表にないギリシャ文字(例: 古代文字`ϝ`)がICU翻字にフォールバックする挙動、空文字列入力(→空リスト)、ASCIIのみの入力でICU翻字器を生成しない(遅延初期化)ことのテストがない。
 - 未網羅: ICU4Jの翻字器の初期化失敗時に`PhysicalNameConversionException`を送出する経路、共有翻字器の排他(スレッドセーフ性)のテストがない。
+- DIFF_SYNC(差分反映): 列の追加・番号変更はなし。C24のテスト変更(空でないことの確認)に合わせてOU-3.2を追加した。

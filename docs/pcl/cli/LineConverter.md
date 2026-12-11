@@ -2,61 +2,67 @@
 
 - 対象クラス: `cli/src/main/java/cherry/pnamegen/cli/LineConverter.java`
 - テストクラス: `cli/src/test/java/cherry/pnamegen/cli/LineConverterTest.java`、`cli/src/test/java/cherry/pnamegen/cli/LineConverterPropertyTest.java`
-- モード: JUNIT_TO_MATRIX(全列)
+- モード: JUNIT_TO_MATRIX(C01〜C04)、DIFF_SYNC(C05〜C06を追加)
 - 概要: 入力(ファイル群または標準入力)から1行ずつ論理名を読み込み、`PhysicalNameConverter#convertLine`で「元の行 + 区切り文字 + 物理名」に変換して、出力(ファイルまたは標準出力)にUTF-8で書き出す。
 
 ## 1. マトリクス型PCL
-| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 |
-| :--- | :--- | :--- | :---: | :---: | :---: | :---: |
-| IN | IN-1 | **[入力元]** |  |  |  |  |
-| IN | IN-1.1 | └ 入力ファイル1件 | ◯ |  | ◯ | ◯ |
-| IN | IN-1.2 | └ 入力ファイル2件(in1, in2の順で指定) |  | ◯ |  |  |
-| IN | IN-1.3 | └ 入力ファイル0件(標準入力から読込む) |  |  |  |  |
-| IN | IN-1.4 | └ 存在しない・読込めない入力ファイル |  |  |  |  |
-| IN | IN-2 | **[入力行の内容]** |  |  |  |  |
-| IN | IN-2.1 | └ 辞書登録語 `顧客` の1行(各ファイル) | ◯ | ◯ |  |  |
-| IN | IN-2.2 | └ 空行1行のみ |  |  | ◯ |  |
-| IN | IN-2.3 | └ 文字集合 `顧客名検索abcABC123` から成る長さ1〜10のランダム文字列1行 |  |  |  | ◯ |
-| IN | IN-2.4 | └ 1ファイル内に複数行 |  |  |  |  |
-| IN | IN-2.5 | └ 最終行に改行がない / CRLF改行 |  |  |  |  |
-| IN | IN-3 | **[区切り文字(CliArguments.delimiter)]** |  |  |  |  |
-| IN | IN-3.1 | └ `,` | ◯ |  | ◯ |  |
-| IN | IN-3.2 | └ タブ |  | ◯ |  |  |
-| IN | IN-3.3 | └ `,` / タブ / `;` / `\|` のいずれか(ランダム) |  |  |  | ◯ |
-| IN | IN-3.4 | └ 2文字以上の区切り文字 |  |  |  |  |
-| IN | IN-4 | **[出力先(CliArguments.outputFile)]** |  |  |  |  |
-| IN | IN-4.1 | └ 出力ファイルを指定(新規作成) | ◯ | ◯ | ◯ | ◯ |
-| IN | IN-4.2 | └ 未指定(標準出力) |  |  |  |  |
-| IN | IN-4.3 | └ 既存ファイルを指定(上書き) |  |  |  |  |
-| IN | IN-4.4 | └ 書き込めないパス |  |  |  |  |
-| IN | IN-5 | **[変換条件]** |  |  |  |  |
-| IN | IN-5.1 | └ ケーススタイル `LOWER_CAMEL_CASE`、辞書 `顧客=customer` | ◯ | ◯ | ◯ | ◯ |
-| IN | IN-5.2 | └ `LOWER_CAMEL_CASE` 以外のケーススタイル |  |  |  |  |
-| OU | OU-1 | **[出力ファイルの内容]** |  |  |  |  |
-| OU | OU-1.1 | └ `顧客,customer` + 改行 | ◯ |  |  |  |
-| OU | OU-1.2 | └ `顧客<TAB>customer` + 改行 が入力ファイル順に2行連結される |  | ◯ |  |  |
-| OU | OU-1.3 | └ `,` + 改行(区切り文字のみの行) |  |  | ◯ |  |
-| OU | OU-1.4 | └ `元の行 + 区切り文字 + PhysicalNameConverter#convert(元の行, LOWER_CAMEL_CASE)` + 改行(不変条件) |  |  |  | ◯ |
-| OU | OU-1.5 | └ 行末は `System.lineSeparator()` | ◯ | ◯ | ◯ | ◯ |
-| OU | OU-1.6 | └ UTF-8で書き出される(UTF-8で読み戻して日本語が一致) | ◯ | ◯ |  | ◯ |
-| OU | OU-2 | **[標準出力]** |  |  |  |  |
-| OU | OU-2.1 | └ 変換結果が標準出力にUTF-8で書き出される |  |  |  |  |
-| OU | OU-3 | **[例外]** |  |  |  |  |
-| OU | OU-3.1 | └ 入出力失敗時に `IOException` を送出する |  |  |  |  |
-| OU | OU-4 | **[テスト後処理]** |  |  |  |  |
-| OU | OU-4.1 | └ 一時ファイル(in.txt / out.txt)と一時ディレクトリが削除される(finally) |  |  |  | ◯ |
+| 区分 | パターンID | 条件(IN) / 確認事項(OU) | C01 | C02 | C03 | C04 | C05 | C06 |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| IN | IN-1 | **[入力元]** |  |  |  |  |  |  |
+| IN | IN-1.1 | └ 入力ファイル1件 | ◯ |  | ◯ | ◯ | ◯ | ◯ |
+| IN | IN-1.2 | └ 入力ファイル2件(in1, in2の順で指定) |  | ◯ |  |  |  |  |
+| IN | IN-1.3 | └ 入力ファイル0件(標準入力から読込む) |  |  |  |  |  |  |
+| IN | IN-1.4 | └ 存在しない・読込めない入力ファイル |  |  |  |  |  |  |
+| IN | IN-2 | **[入力行の内容]** |  |  |  |  |  |  |
+| IN | IN-2.1 | └ 辞書登録語 `顧客` の1行(各ファイル) | ◯ | ◯ |  |  |  | ◯ |
+| IN | IN-2.2 | └ 空行1行のみ |  |  | ◯ |  |  |  |
+| IN | IN-2.3 | └ 文字集合 `顧客名検索abcABC123` から成る長さ1〜10のランダム文字列1行 |  |  |  | ◯ |  |  |
+| IN | IN-2.4 | └ 1ファイル内に複数行(`顧客` / `顧客名` / `検索` の3行) |  |  |  |  | ◯ |  |
+| IN | IN-2.5 | └ 最終行に改行がない / CRLF改行 |  |  |  |  | ◯ |  |
+| IN | IN-3 | **[区切り文字(CliArguments.delimiter)]** |  |  |  |  |  |  |
+| IN | IN-3.1 | └ `,` | ◯ |  | ◯ |  |  | ◯ |
+| IN | IN-3.2 | └ タブ |  | ◯ |  |  | ◯ |  |
+| IN | IN-3.3 | └ `,` / タブ / `;` / `\|` のいずれか(ランダム) |  |  |  | ◯ |  |  |
+| IN | IN-3.4 | └ 2文字以上の区切り文字 |  |  |  |  |  |  |
+| IN | IN-4 | **[出力先(CliArguments.outputFile)]** |  |  |  |  |  |  |
+| IN | IN-4.1 | └ 出力ファイルを指定(新規作成) | ◯ | ◯ | ◯ | ◯ |  |  |
+| IN | IN-4.2 | └ 未指定(標準出力) |  |  |  |  |  |  |
+| IN | IN-4.3 | └ 既存ファイルを指定(上書き) |  |  |  |  |  | ◯ |
+| IN | IN-4.4 | └ 書き込めないパス |  |  |  |  |  |  |
+| IN | IN-5 | **[変換条件]** |  |  |  |  |  |  |
+| IN | IN-5.1 | └ ケーススタイル `LOWER_CAMEL_CASE`、辞書 `顧客=customer` | ◯ | ◯ | ◯ | ◯ |  | ◯ |
+| IN | IN-5.2 | └ ケーススタイル `SNAKE_CASE`(`LOWER_CAMEL_CASE` 以外)、辞書 `顧客=customer` |  |  |  |  | ◯ |  |
+| OU | OU-1 | **[出力ファイルの内容]** |  |  |  |  |  |  |
+| OU | OU-1.1 | └ `顧客,customer` + 改行 | ◯ |  |  |  |  | ◯ |
+| OU | OU-1.2 | └ `顧客<TAB>customer` + 改行 が入力ファイル順に2行連結される |  | ◯ |  |  |  |  |
+| OU | OU-1.3 | └ `,` + 改行(区切り文字のみの行) |  |  | ◯ |  |  |  |
+| OU | OU-1.4 | └ `元の行 + 区切り文字 + PhysicalNameConverter#convert(元の行, LOWER_CAMEL_CASE)` + 改行(不変条件) |  |  |  | ◯ |  |  |
+| OU | OU-1.5 | └ 行末は `System.lineSeparator()` | ◯ | ◯ | ◯ | ◯ | ◯ | ◯ |
+| OU | OU-1.6 | └ UTF-8で書き出される(UTF-8で読み戻して日本語が一致) | ◯ | ◯ |  | ◯ | ◯ | ◯ |
+| OU | OU-1.7 | └ `顧客<TAB>customer`・`顧客名<TAB>customer_na`・`検索<TAB>kensaku` の3行がそれぞれ改行付きで出力される(CRは残らず、改行のない最終行にも改行が付く) |  |  |  |  | ◯ |  |
+| OU | OU-1.8 | └ 既存の内容(`古い内容` 2行)は残らず、変換結果のみで上書きされる |  |  |  |  |  | ◯ |
+| OU | OU-2 | **[標準出力]** |  |  |  |  |  |  |
+| OU | OU-2.1 | └ 変換結果が標準出力にUTF-8で書き出される |  |  |  |  |  |  |
+| OU | OU-3 | **[例外]** |  |  |  |  |  |  |
+| OU | OU-3.1 | └ 入出力失敗時に `IOException` を送出する |  |  |  |  |  |  |
+| OU | OU-4 | **[テスト後処理]** |  |  |  |  |  |  |
+| OU | OU-4.1 | └ 一時ファイル(in.txt / out.txt)と一時ディレクトリが削除される(finally) |  |  |  | ◯ |  |  |
 
 ## 2. 列（チェック項目）とJUnitテストの対応表
 - C01: `LineConverterTest#appendsPhysicalNameWithDelimiter` — 区切り文字`,`で物理名が追記される
 - C02: `LineConverterTest#concatenatesMultipleInputFilesInOrder` — 複数入力ファイルの結果が指定順に連結される
 - C03: `LineConverterTest#blankLineProducesDelimiterOnlyLine` — 空行は区切り文字のみの行になる
 - C04: `LineConverterPropertyTest#outputLineIsOriginalPlusDelimiterPlusPhysicalName` — 出力行が「元の行 + 区切り文字 + 物理名」になる不変条件(プロパティベーステスト)
+- C05: `LineConverterTest#convertsEveryLineAcceptingCrLfAndMissingFinalNewline` — CRLF改行・最終行改行なしの複数行をすべて変換する(`SNAKE_CASE`、区切り文字タブ)
+- C06: `LineConverterTest#overwritesExistingOutputFile` — 既存の出力ファイルを変換結果で上書きする
 
 ## 3. 変換メモ・抜け漏れ/要確認事項
-- 列分割: 各テストメソッドは単一の入力パターンのため1メソッド=1列とした。C04はjqwikの`@Property`(ランダム生成、既定1000回試行。`junit-platform.properties`等による試行回数の変更なし)で、ジェネレータの入力ドメイン(IN-2.3、IN-3.3)を1列にまとめ、不変条件をOU-1.4とした。
-- 未網羅: 入力ファイル0件時の標準入力からの読込み(IN-1.3)と、出力先未指定時の標準出力への書出し(IN-4.2 → OU-2.1)はテストがない。`ConvertCommandTest`でもエラー系のみで、この経路は到達しない。
-- 未網羅: 1ファイル内の複数行(IN-2.4)、最終行改行なし/CRLF(IN-2.5)、2文字以上の区切り文字(IN-3.4)、既存出力ファイルの上書き(IN-4.3)、入出力失敗時の`IOException`送出(IN-1.4、IN-4.4 → OU-3.1)、`LOWER_CAMEL_CASE`以外のケーススタイル(IN-5.2)。
+- 列分割: 各テストメソッドは単一の入力パターンのため1メソッド=1列とした。C05は3行(登録語・部分一致・未登録語)を1ファイルにまとめた1回の変換で、CRLF・最終行改行なしと不可分のため1列とした。C04はjqwikの`@Property`(ランダム生成、既定1000回試行。`junit-platform.properties`等による試行回数の変更なし)で、ジェネレータの入力ドメイン(IN-2.3、IN-3.3)を1列にまとめ、不変条件をOU-1.4とした。
+- 未網羅(本クラスのテストとして): 入力ファイル0件時の標準入力からの読込み(IN-1.3)と、出力先未指定時の標準出力への書出し(IN-4.2 → OU-2.1)は`LineConverterTest`にはない。ただし`CliProcessTest`(別プロセス起動)で標準入力→標準出力の変換が確認されている(`docs/pcl/cli/ConvertCommand.md`のC16〜C19)。
+- 今回追加したテストで解消: 1ファイル内の複数行(IN-2.4)、最終行改行なし/CRLF(IN-2.5)、`LOWER_CAMEL_CASE`以外のケーススタイル(IN-5.2、`SNAKE_CASE`)はC05、既存出力ファイルの上書き(IN-4.3)はC06。
+- 未網羅: 2文字以上の区切り文字(IN-3.4)、入出力失敗時の`IOException`送出(IN-1.4、IN-4.4 → OU-3.1)。
 - [要確認: 標準入力・標準出力を使う場合、try-with-resourcesにより`System.in`と`System.out`が`convert`終了時にクローズされる。CLIとしては直後に終了するため実害はないと思われるが、意図した仕様かどうか、また同一JVM内で再度`convert`を呼ぶ場合の挙動は未確認]
 - [要確認: C04の期待値は`PhysicalNameConverter#convert`で算出しているが、実装は`convertLine`を呼んでいる。両者が「元の行 + 区切り文字 + convert結果」で一致するという前提はcore側の仕様に依存しており、本テストでは`convertLine`の実装と同じ式による自己参照的な検証になっていないか確認が必要]
 - [要確認: 空行入力(C03)で物理名部分が空文字になるのはcoreの`convertLine`の仕様に依存する。空行をスキップせず区切り文字のみ出力する仕様(BR-cli-3相当)の根拠ドキュメントは未確認]
 - OU-4.1はテスト側の後処理(一時ファイルの削除)であり、プロダクションコードの振る舞いではないが、事後状態として記載した。
+- DIFF_SYNC(差分反映): 既存列C01〜C04は番号を維持し、`LineConverterTest`の追加2メソッドをC05・C06として追加した。行はOU-1.7・OU-1.8を追加し、IN-2.4・IN-5.2の文言を具体化した。
