@@ -53,6 +53,8 @@ python3 scripts/coverage_summary.py
 
 テストと[PCL(プログラムチェックリスト)](docs/pcl/README.md)の整合性は`python3 scripts/check_pcl.py`で検査します(CIでも実行します)。
 
+セキュリティの静的解析として、[CodeQL](https://codeql.github.com/)をmainへのpush・Pull Request・毎週の定期実行で行います(`.github/workflows/codeql.yml`)。結果はGitHubの「Security」→「Code scanning」に表示されます。依存ライブラリの更新は、Dependabotが週次でPull Requestを作成します(`.github/dependabot.yml`)。
+
 ## リリース
 
 バージョンのタグ(例: `v1.2.3`)をpushすると、GitHub Actionsがビルド・全テストを行い、GitHub Releaseを作成して次のファイルを添付します。

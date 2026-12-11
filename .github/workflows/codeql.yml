@@ -1,0 +1,48 @@
+name: CodeQL
+
+# CodeQLによるセキュリティの静的解析。結果はGitHubの「Security」→「Code scanning」に表示される。
+on:
+  push:
+    branches: [main]
+  pull_request:
+  # コードに変更がなくても、新たに追加された検査ルールで定期的に解析する(毎週月曜 9:00 JST)
+  schedule:
+    - cron: '0 0 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: codeql-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  analyze:
+    name: Analyze (Java)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      # 解析結果(SARIF)のアップロードに必要
+      security-events: write
+      contents: read
+      actions: read
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      # ビルドせずにソースを解析する(build-mode: none)。本プロジェクトはコンパイル時に--module-pathを独自に構成し、
+      # Error Proneも組み込んでいるため、ビルドを追跡する方式よりも確実に全ソースを解析できる
+      - name: Initialize CodeQL
+        uses: github/codeql-action/init@819595899d1cfe1cc8699600736abce75d59edb3 # v4.39.6
+        with:
+          languages: java-kotlin
+          build-mode: none
+          # 標準の検査に加え、より広範なセキュリティの検査を行う
+          queries: security-extended
+
+      - name: Perform CodeQL analysis
+        uses: github/codeql-action/analyze@819595899d1cfe1cc8699600736abce75d59edb3 # v4.39.6
+        with:
+          category: /language:java-kotlin
