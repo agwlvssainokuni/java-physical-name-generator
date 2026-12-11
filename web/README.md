@@ -20,8 +20,7 @@ java -jar web/build/libs/web.jar \
 | POST | `/convert` | フォーム送信、結果を画面表示 |
 | POST | `/convert/download` | フォームと同じ入力で変換し、結果をファイルダウンロード |
 | POST | `/api/convert` | JSON API。リクエスト例: `{"input":"顧客名","case":"camelCase"}` |
-| POST | `/admin/reload` | 辞書の再読み込み(実運用向け) |
-| POST | `/actuator/reload` | 辞書の再読み込み(Actuatorカスタムエンドポイントの参考実装) |
+| POST | `/actuator/reload` | 辞書の再読み込み(成功時は`204 No Content`) |
 
 いずれのエンドポイントも認証は不要です(社内利用ツールを想定)。
 
@@ -43,4 +42,4 @@ management:
 
 ## セキュリティ
 
-Spring Securityを、認証機能は無効化(`permitAll`)した上でHTTPセキュリティヘッダ(CSP、X-Frame-Options、X-Content-Type-Options、Referrer-Policy等)付与のためだけに使用しています。WEB UIフォームはCSRF保護の対象ですが、JSON API・管理系エンドポイント(`/api/**`, `/admin/**`, `/actuator/**`)はCSRF対象外です。
+Spring Securityを、認証機能は無効化(`permitAll`)した上でHTTPセキュリティヘッダ(CSP、X-Frame-Options、X-Content-Type-Options、Referrer-Policy等)付与のためだけに使用しています。WEB UIフォームはCSRF保護の対象ですが、JSON API・Actuatorエンドポイント(`/api/**`, `/actuator/**`)はCSRF対象外です。

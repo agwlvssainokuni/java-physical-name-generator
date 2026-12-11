@@ -13,6 +13,7 @@
 顧客名 -> customerName (camelCase)
 注文日時 -> OrderDateTime (CamelCase)
 検索 -> kensaku (ローマ字フォールバック)
+検索機能 -> kensaku_kinou (snake_case、形態素ごとに単語化)
 ```
 
 ## モジュール構成

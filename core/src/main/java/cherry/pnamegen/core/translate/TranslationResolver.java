@@ -24,7 +24,7 @@ import java.util.List;
 
 /**
  * {@link Segment}列を英単語列に変換する。辞書ヒットしたSegmentはその英訳を、辞書にない日本語の
- * Segmentは{@link RomajiConverter}によるローマ字を、辞書にない英数字のSegmentは半角に正規化した
+ * Segmentは{@link RomajiConverter}によって形態素に基づき分けたローマ字の単語列を、辞書にない英数字のSegmentは半角に正規化した
  * うえでそのままを、それぞれ単語として採用する。
  */
 public class TranslationResolver {
@@ -46,13 +46,7 @@ public class TranslationResolver {
                         }
                     }
                 }
-                case Segment.Japanese japanese -> {
-                    // 読みを推定できない文字のみからなる場合は空になるため、単語として採用しない
-                    String romaji = romajiConverter.toRomaji(japanese.text());
-                    if (!romaji.isEmpty()) {
-                        words.add(romaji);
-                    }
-                }
+                case Segment.Japanese japanese -> words.addAll(romajiConverter.toRomajiWords(japanese.text()));
                 case Segment.Other other -> words.add(Characters.toHalfWidth(other.text()));
             }
         }

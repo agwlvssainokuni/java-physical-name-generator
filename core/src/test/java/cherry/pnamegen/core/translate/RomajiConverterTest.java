@@ -20,20 +20,60 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
+import java.util.List;
+
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 class RomajiConverterTest {
 
     private final RomajiConverter converter = new RomajiConverter();
 
+    /** 単語に分けずに連結したローマ字(単語分割を検証対象としないテスト用)。 */
+    private String romaji(String text) {
+        return String.join("", converter.toRomajiWords(text));
+    }
+
+    @ParameterizedTest
+    @CsvSource(delimiter = '|', value = {
+            "検索機能 | kensaku kinou",
+            "社員番号 | shain bangou",
+            "最終更新日時 | saishuu koushin nichiji",
+            "ユーザー情報 | yuuzaa jouhou",
+            // 接尾辞は先行する語につなげる
+            "顧客名 | kokyakumei",
+            "取引先担当者 | torihikisaki tantousha",
+            "東京都 | toukyouto",
+            "処理済み | shorizumi",
+            // 接頭詞は後続の語につなげる
+            "未処理 | mishori",
+            "旧住所 | kyuujuusho",
+            // 連続する数詞は1語にまとめる
+            "第一営業部 | daiichi eigyoubu",
+            // 助詞は除去し、単語の区切りとする
+            "商品の価格 | shouhin kakaku",
+    })
+    void splitsIntoWordsByMorpheme(String text, String expectedWords) {
+        assertEquals(List.of(expectedWords.split(" ")), converter.toRomajiWords(text));
+    }
+
+    @Test
+    void particleOnlyTextProducesNoWords() {
+        assertEquals(List.of(), converter.toRomajiWords("の"));
+    }
+
+    @Test
+    void unreadableCharacterIsDroppedWithoutBreakingOtherWords() {
+        assertEquals(List.of("noya"), converter.toRomajiWords("𠮷野家"));
+    }
+
     @Test
     void convertsHiraganaToHepburnRomaji() {
-        assertEquals("satou", converter.toRomaji("さとう"));
+        assertEquals("satou", romaji("さとう"));
     }
 
     @Test
     void convertsKanjiViaEstimatedReading() {
-        assertEquals("kensaku", converter.toRomaji("検索"));
+        assertEquals("kensaku", romaji("検索"));
     }
 
     @ParameterizedTest
@@ -52,34 +92,34 @@ class RomajiConverterTest {
             "クォーツ, kwootsu",
     })
     void convertsForeignSoundsWrittenWithSmallKana(String katakana, String expected) {
-        assertEquals(expected, converter.toRomaji(katakana));
+        assertEquals(expected, romaji(katakana));
     }
 
     @Test
     void geminateConsonantBeforeChIsWrittenAsT() {
-        assertEquals("matchi", converter.toRomaji("マッチ"));
-        assertEquals("kitchin", converter.toRomaji("キッチン"));
+        assertEquals("matchi", romaji("マッチ"));
+        assertEquals("kitchin", romaji("キッチン"));
     }
 
     @Test
     void lonelySmallKanaIsNotDropped() {
-        assertEquals("a", converter.toRomaji("ァ"));
-        assertEquals("yu", converter.toRomaji("ュ"));
+        assertEquals("a", romaji("ァ"));
+        assertEquals("yu", romaji("ュ"));
     }
 
     @Test
     void normalizesHalfWidthKatakanaBeforeConversion() {
-        assertEquals("kana", converter.toRomaji("ｶﾅ"));
-        assertEquals("gaido", converter.toRomaji("ｶﾞｲﾄﾞ"));
+        assertEquals("kana", romaji("ｶﾅ"));
+        assertEquals("gaido", romaji("ｶﾞｲﾄﾞ"));
     }
 
     @Test
     void convertsKanjiWithIterationMark() {
-        assertEquals("sasaki", converter.toRomaji("佐々木"));
+        assertEquals("sasaki", romaji("佐々木"));
     }
 
     @Test
     void convertsMultiKanjiWordViaEstimatedReading() {
-        assertEquals("toukyouto", converter.toRomaji("東京都"));
+        assertEquals("toukyouto", romaji("東京都"));
     }
 }

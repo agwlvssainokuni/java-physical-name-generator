@@ -36,8 +36,9 @@ class RomajiConverterPropertyTest {
     }
 
     @Property
-    void outputContainsOnlyLowercaseAsciiLetters(@ForAll("japaneseText") String text) {
-        String romaji = converter.toRomaji(text);
-        assertTrue(romaji.matches("[a-z]*"));
+    void everyWordIsNonEmptyLowercaseAsciiLetters(@ForAll("japaneseText") String text) {
+        for (String word : converter.toRomajiWords(text)) {
+            assertTrue(word.matches("[a-z]+"), () -> text + " -> " + word);
+        }
     }
 }

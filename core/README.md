@@ -8,24 +8,33 @@
 import cherry.pnamegen.core.CaseStyle;
 import cherry.pnamegen.core.PhysicalNameConverter;
 import cherry.pnamegen.core.dictionary.DictionarySource;
-import cherry.pnamegen.core.dictionary.PropertiesDictionarySource;
+import cherry.pnamegen.core.dictionary.FileDictionarySource;
 
 import java.nio.file.Path;
 import java.util.List;
 
 List<DictionarySource> sources = List.of(
-        new PropertiesDictionarySource(Path.of("dictionary/basic.properties")));
+        FileDictionarySource.of(Path.of("dictionary/basic.properties")));
 
-// PhysicalNameConverterの初期化コストは大きいため、シングルトンとして生成し使い回してください。
+// PhysicalNameConverterは生成時に辞書を読み込むため、シングルトンとして生成し使い回してください(スレッドセーフです)。
 PhysicalNameConverter converter = new PhysicalNameConverter(sources);
 
 String physicalName = converter.convert("顧客名", CaseStyle.LOWER_CAMEL_CASE);
 // => "customerName"
 ```
 
+## 変換の規則
+
+1. 論理名を、辞書に対する最長一致で単語に分けます。辞書との照合は大文字小文字・全角半角を区別しません。
+2. 辞書にない部分は、文字種ごとに次のように扱います。
+   - 日本語(ひらがな・カタカナ・漢字。半角カナ・踊り字「々」・拡張漢字を含む): 形態素解析(Kuromoji)で読みを推定し、ヘボン式ローマ字に変換します。単語は形態素を単位とし、接頭辞・接尾辞は隣の語につなげ、助詞・助動詞は除きます(例: `検索機能`→`kensaku`,`kinou`、`取引先担当者`→`torihikisaki`,`tantousha`、`商品の価格`→`shouhin`,`kakaku`)。
+   - 英数字: 半角に揃えてそのまま1単語とします。
+   - 空白・記号・中黒「・」: 単語の区切りとして扱い、出力からは除きます(例: `単価(円)`→`tanka`,`en`)。記号を含む見出し語を辞書に登録した場合は、辞書との照合が優先されます。
+3. 得られた単語列を、指定したケーススタイルで連結します。
+
 ## 辞書ファイルの形式
 
-プロパティファイル形式(`sourceTerm=targetTerm`)、またはCSV形式(`sourceTerm,targetTerm`)で、UTF-8エンコーディングのファイルを用意してください。行の記載順が、複数候補時の優先順位になります(先に書かれたエントリほど優先されます)。
+プロパティファイル形式(`.properties`、`sourceTerm=targetTerm`)、CSV形式(`.csv`、`sourceTerm,targetTerm`)、またはTSV形式(`.tsv`、`sourceTerm<TAB>targetTerm`)で、UTF-8エンコーディングのファイルを用意してください。形式はファイルの拡張子で判定します。行の記載順が、複数候補時の優先順位になります(先に書かれたエントリほど優先されます)。
 
 ```properties
 顧客=customer

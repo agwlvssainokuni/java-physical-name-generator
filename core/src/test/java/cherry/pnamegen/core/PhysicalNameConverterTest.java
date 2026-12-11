@@ -64,6 +64,17 @@ class PhysicalNameConverterTest {
     }
 
     @Test
+    void splitsUnknownJapaneseIntoWordsByMorpheme() {
+        PhysicalNameConverter converter = converterWithSampleDictionary();
+
+        assertEquals("kensakuKinou", converter.convert("検索機能", CaseStyle.LOWER_CAMEL_CASE));
+        assertEquals("torihikisaki_tantousha", converter.convert("取引先担当者", CaseStyle.SNAKE_CASE));
+        assertEquals("shouhin_kakaku", converter.convert("商品の価格", CaseStyle.SNAKE_CASE));
+        // 辞書にヒットした語と、形態素で分けた語が混在する
+        assertEquals("customerSaishuuKoushinDateTime", converter.convert("顧客最終更新日時", CaseStyle.LOWER_CAMEL_CASE));
+    }
+
+    @Test
     void treatsSpacesAndSymbolsAsWordBoundaries() {
         PhysicalNameConverter converter = converterWithSampleDictionary();
 
