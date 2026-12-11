@@ -96,6 +96,32 @@ class DictionaryFormatTest {
     }
 
     @Test
+    void propertiesSkipsLinesWithoutSeparatorOrWithEmptyTerms() throws IOException {
+        String content = """
+                区切りなし
+                =english only
+                日本語のみ=
+                顧客=customer
+                """;
+
+        assertEquals(List.of(new DictionaryEntry("顧客", "customer")), parse(DictionaryFormat.PROPERTIES, content));
+    }
+
+    @Test
+    void tsvSkipsLinesWithoutSeparatorOrWithEmptyTerms() throws IOException {
+        // 前後の空白(タブを含む)を除去してから区切り文字を探すため、見出し語・英語表記の一方が空の行は区切りなしとなる
+        String content = "区切りなし\n\tenglish only\n日本語のみ\t\n顧客\tcustomer\n";
+
+        assertEquals(List.of(new DictionaryEntry("顧客", "customer")), parse(DictionaryFormat.TSV, content));
+    }
+
+    @Test
+    void stripsWhitespaceAroundTerms() throws IOException {
+        assertEquals(List.of(new DictionaryEntry("顧客", "customer name")),
+                parse(DictionaryFormat.CSV, "  顧客 ,  customer name  \n"));
+    }
+
+    @Test
     void commentCharacterIsSpecificToTheFormat() throws IOException {
         // "!"はプロパティ形式でのみコメント扱いとなる
         assertEquals(List.of(new DictionaryEntry("!注意", "caution")), parse(DictionaryFormat.CSV, "!注意,caution\n"));

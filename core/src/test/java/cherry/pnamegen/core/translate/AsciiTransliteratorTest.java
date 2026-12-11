@@ -23,6 +23,7 @@ import org.junit.jupiter.params.provider.CsvSource;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 
 class AsciiTransliteratorTest {
 
@@ -77,7 +78,10 @@ class AsciiTransliteratorTest {
 
     @Test
     void producesOnlyAsciiAlphanumericWords() {
-        for (String word : words("Ελλάδαمرحبا서울Ωmega")) {
+        List<String> words = words("Ελλάδαمرحبا서울Ωmega");
+        // 空のリストでも下のループは成立してしまうため、単語が得られていることを先に確かめる
+        assertFalse(words.isEmpty());
+        for (String word : words) {
             assertEquals(true, word.matches("[A-Za-z0-9]+"), word);
         }
     }

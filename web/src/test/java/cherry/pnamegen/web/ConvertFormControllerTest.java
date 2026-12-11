@@ -20,10 +20,12 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.http.MediaType;
 import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.web.servlet.MockMvc;
 
 import static org.hamcrest.Matchers.containsString;
+import static org.hamcrest.Matchers.not;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -83,6 +85,38 @@ class ConvertFormControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(header().string("Content-Disposition", containsString("attachment")))
                 .andExpect(content().string("顧客名\tcustomerName"));
+    }
+
+    @Test
+    void acceptsInputTextOfExactlyTheMaximumLength() throws Exception {
+        mockMvc.perform(post("/convert").with(csrf())
+                        .param("inputText", "a".repeat(ConvertFormModel.MAX_INPUT_TEXT_LENGTH))
+                        .param("caseToken", "camelCase")
+                        .param("delimiter", ","))
+                .andExpect(status().isOk())
+                .andExpect(content().string(not(containsString("文字以内で入力してください"))));
+    }
+
+    @Test
+    void bodySizeLimitOfJsonApiDoesNotApplyToTheForm() throws Exception {
+        // JSON API向けのボディの上限(64KB)を超えるフォーム送信も受け付ける
+        String inputText = "a".repeat((int) RequestBodySizeLimitFilter.MAX_BODY_BYTES + 1024);
+        mockMvc.perform(post("/convert").with(csrf())
+                        .contentType(MediaType.APPLICATION_FORM_URLENCODED)
+                        .content("caseToken=camelCase&delimiter=%2C&inputText=" + inputText))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("," + inputText)));
+    }
+
+    @Test
+    void keepsInputAndShowsErrorWhenValidationFails() throws Exception {
+        mockMvc.perform(post("/convert").with(csrf())
+                        .param("inputText", "入力内容を保持")
+                        .param("caseToken", "not-a-case")
+                        .param("delimiter", ","))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("入力内容を保持")))
+                .andExpect(content().string(containsString("class=\"error-message\"")));
     }
 
     @Test

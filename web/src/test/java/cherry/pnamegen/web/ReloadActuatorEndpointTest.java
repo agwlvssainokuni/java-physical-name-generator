@@ -80,10 +80,4 @@ class ReloadActuatorEndpointTest {
     void reloadIsNotAvailableOnApplicationPort() throws Exception {
         assertEquals(404, post(serverPort, "/actuator/reload"));
     }
-
-    @Test
-    void legacyAdminReloadEndpointIsRemoved() throws Exception {
-        // CSRFトークンなしのPOSTは、エンドポイントの有無を問わずCSRF保護により拒否される
-        assertEquals(403, post(serverPort, "/admin/reload"));
-    }
 }

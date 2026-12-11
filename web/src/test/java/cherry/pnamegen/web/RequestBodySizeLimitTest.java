@@ -28,6 +28,7 @@ import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
+import java.util.Arrays;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -54,8 +55,17 @@ class RequestBodySizeLimitTest {
 
     /** 上限を超える大きさのJSON(論理名に空白を詰めて大きくする)。 */
     private static byte[] oversizedJson() {
-        String padding = " ".repeat((int) RequestBodySizeLimitFilter.MAX_BODY_BYTES);
-        return ("{\"input\":\"顧客名\",\"case\":\"camelCase\"" + padding + "}").getBytes(StandardCharsets.UTF_8);
+        return jsonOfSize((int) RequestBodySizeLimitFilter.MAX_BODY_BYTES + 1024);
+    }
+
+    /** ちょうど指定バイト数のJSON(末尾の空白で大きさを調整する)。 */
+    private static byte[] jsonOfSize(int size) {
+        byte[] head = "{\"input\":\"顧客名\",\"case\":\"camelCase\"".getBytes(StandardCharsets.UTF_8);
+        byte[] json = new byte[size];
+        Arrays.fill(json, (byte) ' ');
+        System.arraycopy(head, 0, json, 0, head.length);
+        json[size - 1] = '}';
+        return json;
     }
 
     private HttpResponse<String> post(HttpRequest.BodyPublisher body) throws Exception {
@@ -72,6 +82,22 @@ class RequestBodySizeLimitTest {
 
         assertEquals(413, response.statusCode());
         assertEquals("{\"error\":\"" + RequestBodySizeLimitFilter.MESSAGE + "\"}", response.body());
+    }
+
+    @Test
+    void acceptsBodyOfExactlyTheLimit() throws Exception {
+        HttpResponse<String> response = post(HttpRequest.BodyPublishers.ofByteArray(
+                jsonOfSize((int) RequestBodySizeLimitFilter.MAX_BODY_BYTES)));
+
+        assertEquals(200, response.statusCode());
+    }
+
+    @Test
+    void rejectsBodyOfOneByteOverTheLimit() throws Exception {
+        HttpResponse<String> response = post(HttpRequest.BodyPublishers.ofByteArray(
+                jsonOfSize((int) RequestBodySizeLimitFilter.MAX_BODY_BYTES + 1)));
+
+        assertEquals(413, response.statusCode());
     }
 
     @Test

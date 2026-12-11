@@ -72,6 +72,56 @@ class ConvertCommandTest {
     }
 
     @Test
+    void acceptsCsvAndTsvDictionaries(@TempDir Path tempDir) throws IOException {
+        Path csv = tempDir.resolve("dict.csv");
+        Files.writeString(csv, "顧客,customer\n", StandardCharsets.UTF_8);
+        Path tsv = tempDir.resolve("dict.tsv");
+        Files.writeString(tsv, "名\tname\n", StandardCharsets.UTF_8);
+        Path input = tempDir.resolve("in.txt");
+        Files.writeString(input, "顧客名\n", StandardCharsets.UTF_8);
+        Path output = tempDir.resolve("out.txt");
+
+        int exitCode = execute("--dictionary", csv.toString(), "--dictionary", tsv.toString(),
+                "--output", output.toString(), input.toString());
+
+        assertEquals(0, exitCode);
+        assertEquals("顧客名\tcustomerName" + System.lineSeparator(), Files.readString(output, StandardCharsets.UTF_8));
+    }
+
+    @Test
+    void earlierDictionaryTakesPrecedenceForTheSameTerm(@TempDir Path tempDir) throws IOException {
+        Path first = tempDir.resolve("first.properties");
+        Files.writeString(first, "顧客=client\n", StandardCharsets.UTF_8);
+        Path second = tempDir.resolve("second.properties");
+        Files.writeString(second, "顧客=customer\n", StandardCharsets.UTF_8);
+        Path input = tempDir.resolve("in.txt");
+        Files.writeString(input, "顧客\n", StandardCharsets.UTF_8);
+        Path output = tempDir.resolve("out.txt");
+
+        int exitCode = execute("--dictionary", first.toString(), "--dictionary", second.toString(),
+                "--output", output.toString(), input.toString());
+
+        assertEquals(0, exitCode);
+        assertEquals("顧客\tclient" + System.lineSeparator(), Files.readString(output, StandardCharsets.UTF_8));
+    }
+
+    @Test
+    void concatenatesMultipleInputFilesWithCustomDelimiter(@TempDir Path tempDir) throws IOException {
+        Path input1 = tempDir.resolve("in1.txt");
+        Files.writeString(input1, "検索\n", StandardCharsets.UTF_8);
+        Path input2 = tempDir.resolve("in2.txt");
+        Files.writeString(input2, "機能\n", StandardCharsets.UTF_8);
+        Path output = tempDir.resolve("out.txt");
+
+        int exitCode = execute("--delimiter", ",", "--output", output.toString(),
+                input1.toString(), input2.toString());
+
+        assertEquals(0, exitCode);
+        assertEquals("検索,kensaku" + System.lineSeparator() + "機能,kinou" + System.lineSeparator(),
+                Files.readString(output, StandardCharsets.UTF_8));
+    }
+
+    @Test
     void defaultCaseStyleIsCamelCase(@TempDir Path tempDir) throws IOException {
         Path input = tempDir.resolve("in.txt");
         Files.writeString(input, "検索機能\n", StandardCharsets.UTF_8);

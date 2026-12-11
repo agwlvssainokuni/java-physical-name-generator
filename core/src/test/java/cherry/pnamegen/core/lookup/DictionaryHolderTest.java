@@ -16,16 +16,20 @@
 
 package cherry.pnamegen.core.lookup;
 
+import cherry.pnamegen.core.PhysicalNameConversionException;
 import cherry.pnamegen.core.dictionary.DictionaryEntry;
 import cherry.pnamegen.core.dictionary.DictionarySource;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicReference;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotSame;
 import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class DictionaryHolderTest {
@@ -54,5 +58,36 @@ class DictionaryHolderTest {
         Optional<DictionaryEntry> match = after.longestMatch("顧客", 0);
         assertTrue(match.isPresent());
         assertEquals("customer", match.get().targetTerm());
+    }
+
+    @Test
+    void reloadReflectsChangedSourceContent() {
+        AtomicReference<List<DictionaryEntry>> entries =
+                new AtomicReference<>(List.of(new DictionaryEntry("顧客", "customer")));
+        DictionaryHolder holder = new DictionaryHolder(List.of(entries::get));
+
+        entries.set(List.of(new DictionaryEntry("顧客", "client")));
+        holder.reload();
+
+        assertEquals("client", holder.current().longestMatch("顧客", 0).orElseThrow().targetTerm());
+    }
+
+    @Test
+    void failedReloadKeepsThePreviousDictionary() {
+        AtomicBoolean failing = new AtomicBoolean(false);
+        DictionarySource source = () -> {
+            if (failing.get()) {
+                throw new PhysicalNameConversionException("読み込みに失敗しました");
+            }
+            return List.of(new DictionaryEntry("顧客", "customer"));
+        };
+        DictionaryHolder holder = new DictionaryHolder(List.of(source));
+        Dictionary before = holder.current();
+
+        failing.set(true);
+        assertThrows(PhysicalNameConversionException.class, holder::reload);
+
+        assertSame(before, holder.current());
+        assertEquals("customer", holder.current().longestMatch("顧客", 0).orElseThrow().targetTerm());
     }
 }
