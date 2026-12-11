@@ -23,14 +23,14 @@ import cherry.pnamegen.core.segment.Segment;
 import cherry.pnamegen.core.segment.WordSegmenter;
 import cherry.pnamegen.core.translate.RomajiConverter;
 import cherry.pnamegen.core.translate.TranslationResolver;
-import org.jspecify.annotations.Nullable;
 
 import java.util.List;
+import java.util.stream.Stream;
 
 /**
  * 日本語論理名から物理名を生成する、coreモジュールの唯一の公開API。
  * スレッドセーフであり、シングルトンとして初期化し再利用されることを想定している
- * (Kuromojiトークナイザの初期化コストが大きいため)。
+ * (生成時に辞書を読み込んで索引を構築するため)。
  */
 public class PhysicalNameConverter {
 
@@ -49,20 +49,42 @@ public class PhysicalNameConverter {
     /**
      * 日本語論理名を、指定されたケーススタイルの物理名に変換する。
      *
-     * @param input 変換対象の論理名。{@code null}の場合は{@code null}を、空文字列の場合は空文字列を返す
-     * @param style 出力する物理名のケーススタイル({@code null}は許容しない)
+     * @param input 変換対象の論理名。空文字列の場合は空文字列を返す
+     * @param style 出力する物理名のケーススタイル
      * @return 変換後の物理名
      */
-    public @Nullable String convert(@Nullable String input, CaseStyle style) {
-        if (input == null) {
-            return null;
-        }
+    public String convert(String input, CaseStyle style) {
         if (input.isEmpty()) {
             return "";
         }
         List<Segment> segments = wordSegmenter.segment(input);
         List<String> words = translationResolver.resolve(segments);
         return caseFormatter.format(words, style);
+    }
+
+    /**
+     * 論理名1つを変換し、{@code 論理名 + 区切り文字 + 物理名}の形式の1行(改行文字を含まない)にする。
+     * CLI・WEB UIの一括変換の出力形式。
+     *
+     * @param logicalName 変換対象の論理名(改行文字を含まない1行)
+     * @param style       出力する物理名のケーススタイル
+     * @param delimiter   論理名と物理名の区切り文字
+     * @return 変換結果の1行
+     */
+    public String convertLine(String logicalName, CaseStyle style, String delimiter) {
+        return logicalName + delimiter + convert(logicalName, style);
+    }
+
+    /**
+     * 論理名の列を、{@link #convertLine}の形式の行の列に変換する(遅延評価)。
+     *
+     * @param logicalNames 変換対象の論理名の列(各要素は改行文字を含まない1行)
+     * @param style        出力する物理名のケーススタイル
+     * @param delimiter    論理名と物理名の区切り文字
+     * @return 変換結果の行の列(入力と同じ順序・同じ要素数)
+     */
+    public Stream<String> convertLines(Stream<String> logicalNames, CaseStyle style, String delimiter) {
+        return logicalNames.map(logicalName -> convertLine(logicalName, style, delimiter));
     }
 
     /**

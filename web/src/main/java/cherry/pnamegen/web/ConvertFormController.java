@@ -29,6 +29,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 
 import java.nio.charset.StandardCharsets;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 /**
  * WEB UIフォーム画面({@code /convert})を提供する。GET/POSTと、ステートレスな
@@ -79,16 +80,7 @@ public class ConvertFormController {
     }
 
     String convertAll(String inputText, String delimiter, CaseStyle style) {
-        String[] lines = inputText.split("\r\n|\r|\n", -1);
-        StringBuilder result = new StringBuilder();
-        for (int i = 0; i < lines.length; i++) {
-            if (i > 0) {
-                result.append(System.lineSeparator());
-            }
-            String line = lines[i];
-            String physicalName = converter.convert(line, style);
-            result.append(line).append(delimiter).append(physicalName);
-        }
-        return result.toString();
+        return converter.convertLines(inputText.lines(), style, delimiter)
+                .collect(Collectors.joining(System.lineSeparator()));
     }
 }

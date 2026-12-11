@@ -55,10 +55,7 @@ public class LineConverter {
                                PhysicalNameConverter converter) throws IOException {
         String line;
         while ((line = reader.readLine()) != null) {
-            String physicalName = converter.convert(line, arguments.caseStyle());
-            writer.write(line);
-            writer.write(arguments.delimiter());
-            writer.write(physicalName);
+            writer.write(converter.convertLine(line, arguments.caseStyle(), arguments.delimiter()));
             writer.newLine();
         }
     }

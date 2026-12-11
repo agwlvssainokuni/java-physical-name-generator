@@ -21,9 +21,9 @@ import cherry.pnamegen.core.dictionary.DictionarySource;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
+import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNull;
 
 class PhysicalNameConverterTest {
 
@@ -64,10 +64,27 @@ class PhysicalNameConverterTest {
     }
 
     @Test
-    void nullInputReturnsNull() {
+    void convertLineAppendsPhysicalNameAfterDelimiter() {
         PhysicalNameConverter converter = converterWithSampleDictionary();
 
-        assertNull(converter.convert(null, CaseStyle.LOWER_CAMEL_CASE));
+        assertEquals("顧客名,customerName", converter.convertLine("顧客名", CaseStyle.LOWER_CAMEL_CASE, ","));
+    }
+
+    @Test
+    void convertLineOfEmptyNameIsDelimiterOnly() {
+        PhysicalNameConverter converter = converterWithSampleDictionary();
+
+        assertEquals("\t", converter.convertLine("", CaseStyle.LOWER_CAMEL_CASE, "\t"));
+    }
+
+    @Test
+    void convertLinesKeepsOrderAndCount() {
+        PhysicalNameConverter converter = converterWithSampleDictionary();
+
+        List<String> lines = converter.convertLines(
+                Stream.of("顧客名", "", "注文日時"), CaseStyle.SNAKE_CASE, "\t").toList();
+
+        assertEquals(List.of("顧客名\tcustomer_name", "\t", "注文日時\torder_date_time"), lines);
     }
 
     @Test
