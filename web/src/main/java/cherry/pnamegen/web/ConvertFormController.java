@@ -25,6 +25,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
+import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -32,6 +33,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Objects;
 import java.util.stream.Collectors;
 
 /**
@@ -66,7 +68,7 @@ public class ConvertFormController {
                                Model model) {
         if (bindingResult.hasErrors()) {
             // 入力検証エラーは画面上にメッセージとして表示する(フォームの入力内容は保持する)
-            form.setErrorMessage(bindingResult.getAllErrors().getFirst().getDefaultMessage());
+            form.setErrorMessage(firstErrorMessage(bindingResult));
             form.setResultText(null);
         } else {
             form.setErrorMessage(null);
@@ -78,16 +80,57 @@ public class ConvertFormController {
     }
 
     /**
-     * 入力検証エラーの場合は、{@code BindingResult}を受け取らないため、Springの既定の処理により400で応答する。
+     * 変換結果をファイルとしてダウンロードさせる。入力検証エラーの場合はファイルを返さず、
+     * {@code POST /convert}と同じく、入力内容を保持したフォーム画面にエラーメッセージを表示する。
      */
     @PostMapping("/convert/download")
-    public ResponseEntity<byte[]> download(@Valid @ModelAttribute("form") ConvertFormModel form) {
+    public ResponseEntity<byte[]> download(@Valid @ModelAttribute("form") ConvertFormModel form,
+                                           BindingResult bindingResult) {
+        if (bindingResult.hasErrors()) {
+            // 戻り値の型(ファイル)ではフォーム画面を返せないため、例外ハンドラ(showFormWithError)で画面を返す
+            throw new InvalidFormException(form, firstErrorMessage(bindingResult));
+        }
         String result = convertAll(form.getInputText(), resolveDelimiter(form.getDelimiter()), caseStyleOf(form));
         byte[] body = result.getBytes(StandardCharsets.UTF_8);
         return ResponseEntity.ok()
                 .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"result.txt\"")
                 .contentType(new MediaType("text", "plain", StandardCharsets.UTF_8))
                 .body(body);
+    }
+
+    /**
+     * ダウンロード時の入力検証エラーを、フォーム画面にエラーメッセージとして表示する。
+     */
+    @ExceptionHandler(InvalidFormException.class)
+    public String showFormWithError(InvalidFormException e, Model model) {
+        ConvertFormModel form = e.form();
+        form.setErrorMessage(e.getMessage());
+        form.setResultText(null);
+        model.addAttribute("form", form);
+        // 例外ハンドラでは@ModelAttributeメソッドが呼ばれないため、選択肢を明示的に設定する
+        model.addAttribute("caseTokens", caseTokens());
+        return "convert";
+    }
+
+    private static String firstErrorMessage(BindingResult bindingResult) {
+        return Objects.requireNonNullElse(bindingResult.getAllErrors().getFirst().getDefaultMessage(), "入力内容が不正です");
+    }
+
+    /**
+     * フォームの入力検証エラー(ダウンロード時)。
+     */
+    static class InvalidFormException extends RuntimeException {
+
+        private final transient ConvertFormModel form;
+
+        InvalidFormException(ConvertFormModel form, String message) {
+            super(message);
+            this.form = form;
+        }
+
+        ConvertFormModel form() {
+            return form;
+        }
     }
 
     /**
@@ -102,8 +145,11 @@ public class ConvertFormController {
         return (delimiter == null || delimiter.isEmpty()) ? "\t" : delimiter;
     }
 
+    /**
+     * 入力の各行を変換し、改行(LF)で連結する。改行コードはサーバのOSに依存せずLFに固定する。
+     */
     String convertAll(String inputText, String delimiter, CaseStyle style) {
         return converter.convertLines(inputText.lines(), style, delimiter)
-                .collect(Collectors.joining(System.lineSeparator()));
+                .collect(Collectors.joining("\n"));
     }
 }

@@ -103,6 +103,7 @@ class CaseStyleTokenValidatorTest {
         // 入力値がメッセージテンプレートとして評価されないこと(式言語インジェクションの防止)
         Set<ConstraintViolation<ConvertRequest>> violations = validate("${1+1}");
 
+        assertEquals(1, violations.size());
         String message = violations.iterator().next().getMessage();
         assertEquals(CaseStyleTokenValidator.MESSAGE, message);
         assertFalse(message.contains("${"));

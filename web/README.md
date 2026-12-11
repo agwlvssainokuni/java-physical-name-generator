@@ -61,6 +61,11 @@ curl -X POST http://localhost:8081/actuator/reload
 | JSON APIのリクエストボディ | 64KB(チャンク転送の場合も含む) |
 | WEB UIフォームの入力欄 | 全体で100,000文字 |
 
+- 文字数はJavaの`char`(UTF-16のコード単位)で数えます。絵文字や一部の拡張漢字(`𠮷`等)は1文字で2と数えます。上限は処理量を抑えるための目安です。
+- WEB UIフォームの送信全体の大きさには、Tomcatの既定の上限(2MB)が適用されます(100,000文字の上限のほうが先に作用します)。
+- WEB UIの入力欄の空行は、区切り文字のみの行になります(入力と出力の行を1対1に対応させるため)。変換結果(画面表示・ダウンロード)の改行コードは、サーバのOSに関わらずLFです。
+- WEB UIで「ダウンロード」を押した際に入力エラーがある場合は、ファイルを返さず、入力内容を保持したフォーム画面にエラーメッセージを表示します。
+
 クライアント側の誤り(4xx)はdebugレベル、サーバ側の障害(5xx)はerrorレベル(スタックトレース付き)でログに出力します。
 
 ## `application.yml`設定例
@@ -84,4 +89,6 @@ management:
 
 ## セキュリティ
 
-Spring Securityを、認証機能は無効化(`permitAll`)した上でHTTPセキュリティヘッダ(CSP、X-Frame-Options、X-Content-Type-Options、Referrer-Policy等)付与のためだけに使用しています。WEB UIフォームはCSRF保護の対象ですが、JSON API・Actuatorエンドポイント(`/api/**`, `/actuator/**`)はCSRF対象外です。
+Spring Securityを、認証機能は無効化(`permitAll`)した上でHTTPセキュリティヘッダ(CSP、X-Frame-Options、X-Content-Type-Options、Referrer-Policy等)付与のためだけに使用しています。WEB UIフォームはCSRF保護の対象ですが、JSON API・Actuatorエンドポイント(`/api/**`, `/actuator/**`)はCSRF対象外です。これらの設定は管理用ポートにも適用されます。
+
+HSTS(`Strict-Transport-Security`)はHTTPSのリクエストにのみ付与されます。TLSをリバースプロキシで終端する構成では、プロキシが`X-Forwarded-Proto`を付与し、アプリケーション側で`server.forward-headers-strategy: native`(または`framework`)を設定してください。HTTPのみで運用する場合、HSTSは送出されません。

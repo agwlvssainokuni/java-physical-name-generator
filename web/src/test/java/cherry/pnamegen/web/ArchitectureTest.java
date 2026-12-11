@@ -21,7 +21,15 @@ import com.tngtech.archunit.core.importer.ClassFileImporter;
 import com.tngtech.archunit.core.importer.ImportOption;
 import org.junit.jupiter.api.Test;
 
+import java.io.IOException;
+import java.lang.module.ModuleDescriptor;
+
+import static com.tngtech.archunit.base.DescribedPredicate.not;
+import static com.tngtech.archunit.core.domain.JavaClass.Predicates.resideInAPackage;
+import static com.tngtech.archunit.core.domain.JavaClass.Predicates.resideInAnyPackage;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * webモジュールの依存関係の規約を検証する。
@@ -34,11 +42,20 @@ class ArchitectureTest {
 
     @Test
     void usesOnlyThePublicApiOfCore() {
-        noClasses().should().dependOnClassesThat()
-                .resideInAnyPackage("cherry.pnamegen.core.lookup..", "cherry.pnamegen.core.segment..",
-                        "cherry.pnamegen.core.translate..", "cherry.pnamegen.core.format..",
-                        "cherry.pnamegen.core.text..")
+        // coreのパッケージのうち、利用してよいものを列挙する(許可リスト)。coreに内部パッケージが追加されても検出できる
+        noClasses().should().dependOnClassesThat(
+                        resideInAPackage("cherry.pnamegen.core..")
+                                .and(not(resideInAnyPackage("cherry.pnamegen.core", "cherry.pnamegen.core.dictionary"))))
                 .because("coreの内部実装には依存せず、公開API(core、core.dictionary)のみを利用する")
                 .check(WEB);
+    }
+
+    @Test
+    void moduleDescriptorExportsNothingAndRequiresOnlyThePublicApiOfCore() throws IOException {
+        ModuleDescriptor descriptor = ModuleDescriptors.of(PnamegenWebApplication.class);
+
+        assertEquals("cherry.pnamegen.web", descriptor.name());
+        assertTrue(descriptor.exports().isEmpty(), () -> "exports: " + descriptor.exports());
+        assertTrue(descriptor.requires().stream().anyMatch(r -> r.name().equals("cherry.pnamegen.core")));
     }
 }

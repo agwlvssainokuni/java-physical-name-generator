@@ -80,4 +80,20 @@ class ReloadActuatorEndpointTest {
     void reloadIsNotAvailableOnApplicationPort() throws Exception {
         assertEquals(404, post(serverPort, "/actuator/reload"));
     }
+
+    @Test
+    void securityFilterChainAlsoAppliesToTheManagementPort() throws Exception {
+        // 管理用ポート(子コンテキスト)の応答にもSecurityConfigのヘッダが付く
+        // = CSRF対象外の設定により受理されている(フィルタが適用されていないのではない)
+        HttpRequest request = HttpRequest.newBuilder(
+                        URI.create("http://127.0.0.1:" + managementPort + "/actuator/reload"))
+                .POST(HttpRequest.BodyPublishers.noBody())
+                .build();
+        HttpResponse<Void> response = CLIENT.send(request, HttpResponse.BodyHandlers.discarding());
+
+        assertEquals(204, response.statusCode());
+        assertEquals("default-src 'self'", response.headers().firstValue("Content-Security-Policy").orElse(null));
+        assertEquals("DENY", response.headers().firstValue("X-Frame-Options").orElse(null));
+        assertEquals("nosniff", response.headers().firstValue("X-Content-Type-Options").orElse(null));
+    }
 }

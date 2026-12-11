@@ -85,6 +85,15 @@ class GlobalApiExceptionHandlerTest {
     }
 
     @Test
+    void payloadTooLargeIsReportedAs413EvenWhenWrappedInAnUnexpectedException() {
+        ResponseEntity<ErrorResponse> response = handler.handleOther(
+                new IllegalStateException(new RequestBodySizeLimitFilter.PayloadTooLargeException()));
+
+        assertEquals(HttpStatus.CONTENT_TOO_LARGE, response.getStatusCode());
+        assertEquals(RequestBodySizeLimitFilter.MESSAGE, response.getBody().error());
+    }
+
+    @Test
     void exceptionWithSpringDefinedStatusKeepsThatStatus() {
         ResponseEntity<ErrorResponse> response = handler.handleOther(
                 new ResponseStatusException(HttpStatus.CONFLICT, "競合しています"));

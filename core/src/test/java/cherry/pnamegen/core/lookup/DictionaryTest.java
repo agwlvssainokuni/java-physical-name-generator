@@ -24,6 +24,7 @@ import java.util.List;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class DictionaryTest {
@@ -121,5 +122,20 @@ class DictionaryTest {
 
         assertTrue(dictionary.longestMatch("顧客", 0).isEmpty());
         assertTrue(dictionary.longestMatch("顧客番号", 0).isEmpty());
+    }
+
+    @Test
+    void searchingFromTheEndOfTextFindsNothing() {
+        Dictionary dictionary = new Dictionary(List.of(fixed(List.of(new DictionaryEntry("顧客", "customer")))));
+
+        assertTrue(dictionary.longestMatch("顧客", 2).isEmpty());
+    }
+
+    @Test
+    void rejectsSearchPositionOutOfRange() {
+        Dictionary dictionary = new Dictionary(List.of(fixed(List.of(new DictionaryEntry("顧客", "customer")))));
+
+        assertThrows(IndexOutOfBoundsException.class, () -> dictionary.longestMatch("顧客", -1));
+        assertThrows(IndexOutOfBoundsException.class, () -> dictionary.longestMatch("顧客", 3));
     }
 }

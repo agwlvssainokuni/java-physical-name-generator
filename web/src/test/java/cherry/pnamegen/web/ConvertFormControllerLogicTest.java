@@ -55,14 +55,14 @@ class ConvertFormControllerLogicTest {
     @Test
     void convertsMultipleLinesJoinedByLineSeparator() {
         String result = controller().convertAll("顧客\n検索", ",", CaseStyle.LOWER_CAMEL_CASE);
-        assertEquals("顧客,customer" + System.lineSeparator() + "検索,kensaku", result);
+        assertEquals("顧客,customer\n検索,kensaku", result);
     }
 
     @Test
     void acceptsAnyLineTerminatorAndIgnoresTrailingOne() {
         // CLI(BufferedReader#readLine)と同じく、末尾の改行の後ろには空行があるとはみなさない
         String result = controller().convertAll("顧客\r\n\r検索\n", ",", CaseStyle.LOWER_CAMEL_CASE);
-        String sep = System.lineSeparator();
+        String sep = "\n";
         assertEquals("顧客,customer" + sep + "," + sep + "検索,kensaku", result);
     }
 }

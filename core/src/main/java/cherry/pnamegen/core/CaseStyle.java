@@ -50,8 +50,9 @@ public enum CaseStyle {
     }
 
     /**
-     * トークン文字列(大文字小文字を区別する)を{@link CaseStyle}に解決する。
+     * トークン文字列(大文字小文字を区別する)を{@link CaseStyle}に解決する。前後の空白は除去しない。
      *
+     * @param token トークン文字列({@code null}は不可。パッケージが{@code @NullMarked}であり、NullAwayで検査される)
      * @return 解決できた場合はその{@link CaseStyle}、不正なトークンの場合は空
      */
     public static Optional<CaseStyle> fromToken(String token) {

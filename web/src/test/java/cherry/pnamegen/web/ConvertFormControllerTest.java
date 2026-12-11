@@ -105,6 +105,16 @@ class ConvertFormControllerTest {
     }
 
     @Test
+    void downloadJoinsLinesWithLfRegardlessOfServerOs() throws Exception {
+        mockMvc.perform(post("/convert/download").with(csrf())
+                        .param("inputText", "顧客名\r\n検索")
+                        .param("caseToken", "camelCase")
+                        .param("delimiter", "\t"))
+                .andExpect(status().isOk())
+                .andExpect(content().string("顧客名\tcustomerName\n検索\tkensaku"));
+    }
+
+    @Test
     void acceptsInputTextOfExactlyTheMaximumLength() throws Exception {
         mockMvc.perform(post("/convert").with(csrf())
                         .param("inputText", "a".repeat(ConvertFormModel.MAX_INPUT_TEXT_LENGTH))
@@ -147,12 +157,15 @@ class ConvertFormControllerTest {
     }
 
     @Test
-    void downloadReturns400ForBlankCaseToken() throws Exception {
+    void downloadShowsFormWithErrorForBlankCaseToken() throws Exception {
         mockMvc.perform(post("/convert/download").with(csrf())
                         .param("inputText", "顧客名")
                         .param("caseToken", "")
                         .param("delimiter", ","))
-                .andExpect(status().isBadRequest());
+                .andExpect(status().isOk())
+                .andExpect(header().doesNotExist("Content-Disposition"))
+                .andExpect(content().string(containsString("ケーススタイルを指定してください")))
+                .andExpect(content().string(containsString("顧客名")));
     }
 
     @Test
@@ -166,20 +179,27 @@ class ConvertFormControllerTest {
     }
 
     @Test
-    void downloadReturns400ForTooLongInputText() throws Exception {
+    void downloadShowsFormWithErrorForTooLongInputText() throws Exception {
         mockMvc.perform(post("/convert/download").with(csrf())
                         .param("inputText", "a".repeat(ConvertFormModel.MAX_INPUT_TEXT_LENGTH + 1))
                         .param("caseToken", "camelCase")
                         .param("delimiter", ","))
-                .andExpect(status().isBadRequest());
+                .andExpect(status().isOk())
+                .andExpect(header().doesNotExist("Content-Disposition"))
+                .andExpect(content().string(containsString("論理名は全体で100000文字以内で入力してください")));
     }
 
     @Test
-    void downloadReturns400ForInvalidCaseToken() throws Exception {
+    void downloadShowsFormWithErrorForInvalidCaseToken() throws Exception {
+        // 入力内容を保持したフォーム画面にエラーを表示する(選択肢も表示される)
         mockMvc.perform(post("/convert/download").with(csrf())
-                        .param("inputText", "顧客名")
+                        .param("inputText", "入力内容を保持")
                         .param("caseToken", "not-a-case")
                         .param("delimiter", "\t"))
-                .andExpect(status().isBadRequest());
+                .andExpect(status().isOk())
+                .andExpect(header().doesNotExist("Content-Disposition"))
+                .andExpect(content().string(containsString("不正なケーススタイルです")))
+                .andExpect(content().string(containsString("入力内容を保持")))
+                .andExpect(content().string(containsString("<option value=\"KEBAB-CASE\">KEBAB-CASE</option>")));
     }
 }

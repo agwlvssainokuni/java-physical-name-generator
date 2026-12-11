@@ -106,7 +106,9 @@ class FileDictionarySourceTest {
         PhysicalNameConversionException e = assertThrows(PhysicalNameConversionException.class,
                 () -> FileDictionarySource.of(file).load());
 
-        assertTrue(e.getMessage().contains("(2行目)"), e.getMessage());
+        // 末尾で切れた場合も、不正なバイト列の場合と同じ形式のメッセージ(行番号・パスを含む)となる
+        assertEquals("辞書ファイル(CSV形式)にUTF-8として解釈できないバイト列があります(2行目)。文字コードをUTF-8にしてください: "
+                + file, e.getMessage());
     }
 
     @Test

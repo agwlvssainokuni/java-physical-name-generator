@@ -108,6 +108,12 @@ public class GlobalApiExceptionHandler {
      */
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ErrorResponse> handleOther(Exception e) {
+        if (hasCause(e, RequestBodySizeLimitFilter.PayloadTooLargeException.class)) {
+            // リクエストボディを@RequestBody以外の方法で読んだ場合も、上限超過は413とする
+            log.debug("リクエストボディが大きすぎます", e);
+            return ResponseEntity.status(HttpStatus.CONTENT_TOO_LARGE)
+                    .body(new ErrorResponse(RequestBodySizeLimitFilter.MESSAGE));
+        }
         if (e instanceof org.springframework.web.ErrorResponse springError) {
             HttpStatusCode status = springError.getStatusCode();
             String detail = springError.getBody().getDetail();

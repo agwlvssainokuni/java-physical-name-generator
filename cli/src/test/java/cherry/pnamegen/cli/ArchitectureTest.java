@@ -21,8 +21,14 @@ import com.tngtech.archunit.core.importer.ClassFileImporter;
 import com.tngtech.archunit.core.importer.ImportOption;
 import org.junit.jupiter.api.Test;
 
+import java.io.IOException;
+import java.lang.module.ModuleDescriptor;
+import java.util.Set;
+
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.classes;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * cliモジュールの依存関係の規約を検証する。
@@ -47,5 +53,20 @@ class ArchitectureTest {
         noClasses().should().dependOnClassesThat().resideInAPackage("org.springframework..")
                 .because("cliは起動の速さと依存の少なさのため、Springを使わずpicocliのみで動作させる")
                 .check(CLI);
+    }
+
+    @Test
+    void moduleDescriptorOpensThePackageOnlyToPicocliAndDoesNotRequireSpring() throws IOException {
+        ModuleDescriptor descriptor = ModuleDescriptors.of(ConvertCommand.class);
+
+        assertEquals("cherry.pnamegen.cli", descriptor.name());
+        assertTrue(descriptor.exports().isEmpty(), () -> "exports: " + descriptor.exports());
+        // picocliがオプションのフィールドへリフレクションで値を設定するため、picocliにのみopensする
+        assertEquals(1, descriptor.opens().size());
+        ModuleDescriptor.Opens opens = descriptor.opens().iterator().next();
+        assertEquals("cherry.pnamegen.cli", opens.source());
+        assertEquals(Set.of("info.picocli"), opens.targets());
+        assertTrue(descriptor.requires().stream().noneMatch(r -> r.name().startsWith("spring")),
+                () -> "requires: " + descriptor.requires());
     }
 }

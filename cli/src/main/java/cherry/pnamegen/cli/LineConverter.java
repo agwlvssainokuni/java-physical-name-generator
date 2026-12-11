@@ -30,23 +30,36 @@ import java.util.Optional;
 
 /**
  * 入力(ファイル群またはstdin)から1行ずつ論理名を読み込み、{@link PhysicalNameConverter}で変換した
- * 物理名を追記して、出力(ファイルまたはstdout)に書き出す。
+ * 物理名を追記して、出力(ファイルまたはstdout)に書き出す。空行も1行として扱い、区切り文字のみの行を出力する
+ * (入力と出力の行を1対1に対応させるため)。
+ * <p>
+ * 開いたファイルは閉じるが、標準入力・標準出力は閉じない(出力はフラッシュのみ行う)。
  */
 public class LineConverter {
 
     public void convert(CliArguments arguments, PhysicalNameConverter converter) throws IOException {
-        try (BufferedWriter writer = openWriter(arguments.outputFile())) {
-            if (arguments.inputFiles().isEmpty()) {
-                try (BufferedReader reader = new BufferedReader(
-                        new InputStreamReader(System.in, StandardCharsets.UTF_8))) {
-                    convertLines(reader, writer, arguments, converter);
-                }
-            } else {
-                for (Path inputFile : arguments.inputFiles()) {
-                    try (BufferedReader reader = Files.newBufferedReader(inputFile, StandardCharsets.UTF_8)) {
-                        convertLines(reader, writer, arguments, converter);
-                    }
-                }
+        Optional<Path> outputFile = arguments.outputFile();
+        if (outputFile.isPresent()) {
+            try (BufferedWriter writer = Files.newBufferedWriter(outputFile.get(), StandardCharsets.UTF_8)) {
+                convertInputs(writer, arguments, converter);
+            }
+        } else {
+            BufferedWriter writer = new BufferedWriter(new OutputStreamWriter(System.out, StandardCharsets.UTF_8));
+            convertInputs(writer, arguments, converter);
+            writer.flush();
+        }
+    }
+
+    private void convertInputs(BufferedWriter writer, CliArguments arguments, PhysicalNameConverter converter)
+            throws IOException {
+        if (arguments.inputFiles().isEmpty()) {
+            BufferedReader reader = new BufferedReader(new InputStreamReader(System.in, StandardCharsets.UTF_8));
+            convertLines(reader, writer, arguments, converter);
+            return;
+        }
+        for (Path inputFile : arguments.inputFiles()) {
+            try (BufferedReader reader = Files.newBufferedReader(inputFile, StandardCharsets.UTF_8)) {
+                convertLines(reader, writer, arguments, converter);
             }
         }
     }
@@ -58,12 +71,5 @@ public class LineConverter {
             writer.write(converter.convertLine(line, arguments.caseStyle(), arguments.delimiter()));
             writer.newLine();
         }
-    }
-
-    private BufferedWriter openWriter(Optional<Path> outputFile) throws IOException {
-        if (outputFile.isPresent()) {
-            return Files.newBufferedWriter(outputFile.get(), StandardCharsets.UTF_8);
-        }
-        return new BufferedWriter(new OutputStreamWriter(System.out, StandardCharsets.UTF_8));
     }
 }

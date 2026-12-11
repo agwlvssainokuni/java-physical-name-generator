@@ -38,6 +38,7 @@ import java.util.regex.Pattern;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
 /**
  * picocliの{@link CommandLine}経由で{@link ConvertCommand}を統合的に検証する。
@@ -46,6 +47,14 @@ class ConvertCommandTest {
 
     private final ByteArrayOutputStream errContent = new ByteArrayOutputStream();
     private PrintStream originalErr;
+
+    @BeforeEach
+    void requireDefaultCaseStyleNotConfiguredByEnvironment() {
+        // 一部のテストは既定のケーススタイル(camelCase)を前提とする。環境変数はこのJVMの中では変更できないため、
+        // 設定されている環境ではテストを実行しない(環境変数による既定値はCliProcessTestで子プロセスを使って検証する)
+        assumeTrue(System.getenv(ConvertCommand.DEFAULT_CASE_ENV) == null,
+                ConvertCommand.DEFAULT_CASE_ENV + "が設定されている環境では実行しない");
+    }
 
     @BeforeEach
     void redirectStderr() {
@@ -192,7 +201,8 @@ class ConvertCommandTest {
         assertEquals(1, exitCode);
         String err = errContent.toString(StandardCharsets.UTF_8);
         assertEquals(1, err.lines().count(), err);
-        assertTrue(err.startsWith("エラー: FileSystemException: "), err);
+        // 例外の種類はOS・JDKの実装に依存する(macOS/LinuxではFileSystemException、WindowsではAccessDeniedException等)
+        assertTrue(err.matches("(?s)エラー: \\w+Exception: .+"), err);
     }
 
     @Test

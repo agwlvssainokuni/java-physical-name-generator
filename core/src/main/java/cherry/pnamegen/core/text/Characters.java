@@ -70,7 +70,8 @@ public class Characters {
     }
 
     /**
-     * 全角ASCII文字(英数字・記号)と全角スペースを半角に変換する。それ以外の文字はそのまま返す。
+     * 全角ASCII文字(英数字・記号)と全角スペースを半角に変換する。それ以外の文字はそのまま返す
+     * (サロゲートペアの各{@code char}は変換の範囲外のため、そのまま返す)。
      */
     public static char toHalfWidth(char c) {
         if (c >= '！' && c <= '～') {
@@ -83,7 +84,8 @@ public class Characters {
     }
 
     /**
-     * 文字列中のひらがなをカタカナに変換する。それ以外の文字はそのまま返す。
+     * 文字列中のひらがなをカタカナに変換する。それ以外の文字はそのまま返す。{@code char}単位で処理するが、
+     * サロゲートペア(拡張漢字等)は変換の範囲外のため、分断されずにそのまま残る。
      */
     public static String toKatakana(String text) {
         StringBuilder sb = new StringBuilder(text.length());

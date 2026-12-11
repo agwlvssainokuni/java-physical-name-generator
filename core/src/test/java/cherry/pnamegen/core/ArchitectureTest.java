@@ -27,12 +27,18 @@ import com.tngtech.archunit.lang.ConditionEvents;
 import com.tngtech.archunit.lang.SimpleConditionEvent;
 import org.junit.jupiter.api.Test;
 
+import java.io.IOException;
+import java.lang.module.ModuleDescriptor;
+import java.util.Set;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 import static com.tngtech.archunit.core.domain.JavaClass.Predicates.resideInAnyPackage;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.classes;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.codeUnits;
 import static com.tngtech.archunit.library.dependencies.SlicesRuleDefinition.slices;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * coreモジュールのパッケージ構成と依存関係の規約を検証する。
@@ -115,6 +121,12 @@ class ArchitectureTest {
                 .check(CORE);
     }
 
+    /**
+     * サブパッケージ間に循環依存がない。ルートパッケージ({@code cherry.pnamegen.core})は対象外とする:
+     * ルートは公開APIとして、変換処理の入口({@code PhysicalNameConverter})と、内部実装が共通に用いる型
+     * ({@code CaseStyle}、{@code PhysicalNameConversionException})を併せ持つ。そのため、入口→内部実装と
+     * 内部実装→共通の型の相互依存は設計上許容する(各パッケージの依存先は個別のルールで制限している)。
+     */
     @Test
     void subpackagesAreFreeOfCycles() {
         slices().matching("cherry.pnamegen.core.(*)..")
@@ -148,5 +160,17 @@ class ArchitectureTest {
                                 codeUnit.getFullName() + " exposes internal type " + type.getName())));
             }
         };
+    }
+
+    @Test
+    void moduleDescriptorExportsOnlyThePublicApiPackages() throws IOException {
+        ModuleDescriptor descriptor = ModuleDescriptors.of(PhysicalNameConverter.class);
+
+        assertEquals("cherry.pnamegen.core", descriptor.name());
+        assertEquals(Set.of(ROOT, "cherry.pnamegen.core.dictionary"),
+                descriptor.exports().stream().map(ModuleDescriptor.Exports::source).collect(Collectors.toSet()));
+        // 公開範囲を限定しないexports(特定のモジュールへのexportsではない)であること
+        assertTrue(descriptor.exports().stream().noneMatch(ModuleDescriptor.Exports::isQualified));
+        assertTrue(descriptor.opens().isEmpty(), () -> "opens: " + descriptor.opens());
     }
 }

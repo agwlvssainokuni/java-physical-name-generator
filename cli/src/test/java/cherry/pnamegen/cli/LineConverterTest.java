@@ -23,14 +23,20 @@ import cherry.pnamegen.core.dictionary.DictionarySource;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
 import java.io.IOException;
+import java.io.InputStream;
+import java.io.PrintStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Optional;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 
 class LineConverterTest {
 
@@ -129,5 +135,40 @@ class LineConverterTest {
         lineConverter.convert(arguments, sampleConverter());
 
         assertEquals("顧客 => customer" + System.lineSeparator(), Files.readString(output, StandardCharsets.UTF_8));
+    }
+
+    @Test
+    void doesNotCloseStandardInputAndOutput() throws IOException {
+        // 標準入力・標準出力はプロセス全体で共有されるため、変換の後も閉じずに使える状態を保つ
+        InputStream originalIn = System.in;
+        PrintStream originalOut = System.out;
+        AtomicBoolean inClosed = new AtomicBoolean();
+        AtomicBoolean outClosed = new AtomicBoolean();
+        ByteArrayOutputStream outContent = new ByteArrayOutputStream() {
+            @Override
+            public void close() {
+                outClosed.set(true);
+            }
+        };
+        try {
+            System.setIn(new ByteArrayInputStream("顧客\n".getBytes(StandardCharsets.UTF_8)) {
+                @Override
+                public void close() {
+                    inClosed.set(true);
+                }
+            });
+            System.setOut(new PrintStream(outContent, false, StandardCharsets.UTF_8));
+
+            lineConverter.convert(new CliArguments(List.of(), List.of(), Optional.empty(), CaseStyle.LOWER_CAMEL_CASE, ","),
+                    sampleConverter());
+            System.out.flush();
+        } finally {
+            System.setIn(originalIn);
+            System.setOut(originalOut);
+        }
+
+        assertEquals("顧客,customer" + System.lineSeparator(), outContent.toString(StandardCharsets.UTF_8));
+        assertFalse(inClosed.get(), "標準入力が閉じられた");
+        assertFalse(outClosed.get(), "標準出力が閉じられた");
     }
 }

@@ -128,4 +128,13 @@ class CharactersTest {
         assertEquals("ゟ", Characters.toKatakana("ゟ")); // U+309F(より)は対象外
         assertEquals("", Characters.toKatakana(""));
     }
+
+    @Test
+    void conversionsLeaveSurrogatePairsIntact() {
+        // 変換はchar単位だが、サロゲートペア(拡張漢字・絵文字)は変換の範囲外のため、分断されずにそのまま残る
+        assertEquals("𠮷野家", Characters.toKatakana("𠮷野家"));
+        String kichi = "𠮷";
+        assertEquals(kichi.charAt(0), Characters.toHalfWidth(kichi.charAt(0)));
+        assertEquals(kichi.charAt(1), Characters.toHalfWidth(kichi.charAt(1)));
+    }
 }

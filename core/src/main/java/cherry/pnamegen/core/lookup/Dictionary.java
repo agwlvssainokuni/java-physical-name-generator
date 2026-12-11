@@ -23,6 +23,7 @@ import org.slf4j.LoggerFactory;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 
 /**
@@ -49,10 +50,12 @@ public class Dictionary {
      * 指定位置から始まる最長一致エントリを返す。
      *
      * @param text      検索対象の文字列
-     * @param fromIndex 検索を開始する位置
+     * @param fromIndex 検索を開始する位置({@code 0}以上{@code text.length()}以下。{@code text.length()}の場合は空を返す)
      * @return 最長一致したエントリ(見つからない場合は空)
+     * @throws IndexOutOfBoundsException {@code fromIndex}が範囲外の場合
      */
     public Optional<DictionaryEntry> longestMatch(String text, int fromIndex) {
+        Objects.checkFromToIndex(fromIndex, text.length(), text.length());
         return index.longestMatch(text, fromIndex);
     }
 }
