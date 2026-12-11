@@ -16,6 +16,7 @@
 
 package cherry.pnamegen.cli;
 
+import cherry.pnamegen.core.PhysicalNameConversionException;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -111,6 +112,45 @@ class ConvertCommandTest {
 
         // ヘルプは端末幅で折り返されるため、空白を除去してから検証する
         assertTrue(usage.replaceAll("\\s+", "").contains("既定値:camelCase"), usage);
+    }
+
+    @Test
+    void argumentErrorIsReportedAsSingleLineWithoutStackTrace() {
+        int exitCode = execute("--case", "not-a-case");
+
+        assertEquals(1, exitCode);
+        String err = errContent.toString(StandardCharsets.UTF_8);
+        assertEquals(1, err.lines().count(), err);
+        assertTrue(err.startsWith("エラー: 不正な--case値です"), err);
+    }
+
+    @Test
+    void ioErrorIsReportedWithExceptionTypeAndWithoutStackTrace(@TempDir Path tempDir) throws IOException {
+        Path input = tempDir.resolve("in.txt");
+        Files.writeString(input, "顧客\n", StandardCharsets.UTF_8);
+        // 出力先にディレクトリを指定し、書き込みを失敗させる
+        Path output = Files.createDirectory(tempDir.resolve("out"));
+
+        int exitCode = execute("--output", output.toString(), input.toString());
+
+        assertEquals(1, exitCode);
+        String err = errContent.toString(StandardCharsets.UTF_8);
+        assertEquals(1, err.lines().count(), err);
+        assertTrue(err.startsWith("エラー: FileSystemException: "), err);
+    }
+
+    @Test
+    void describeIncludesTheCauseChain() {
+        Exception e = new PhysicalNameConversionException("辞書ファイル(CSV形式)の読み込みに失敗しました: a.csv",
+                new java.nio.file.AccessDeniedException("a.csv"));
+
+        assertEquals("辞書ファイル(CSV形式)の読み込みに失敗しました: a.csv (原因: AccessDeniedException: a.csv)",
+                ConvertCommand.describe(e));
+    }
+
+    @Test
+    void describeFallsBackToExceptionTypeWhenMessageIsMissing() {
+        assertEquals("IOException", ConvertCommand.describe(new IOException()));
     }
 
     @Test

@@ -36,6 +36,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.concurrent.Callable;
 
@@ -97,10 +98,46 @@ public class ConvertCommand implements Callable<Integer> {
         }
     }
 
+    /**
+     * 想定内のエラー(引数・入出力・変換)を報告する。利用者向けには原因を含むメッセージを1行で標準エラー出力に出し、
+     * スタックトレースはdebugレベルのログにのみ出力する
+     * ({@code -Dorg.slf4j.simpleLogger.defaultLogLevel=debug}で表示できる)。
+     * 想定外の例外はここでは扱わず、picocliの既定の処理(スタックトレースの表示)に委ねる。
+     */
     private Integer reportError(String category, Exception e) {
-        System.err.println("エラー: " + e.getMessage());
-        log.error(category, e);
+        System.err.println("エラー: " + describe(e));
+        log.debug(category, e);
         return 1;
+    }
+
+    /** 原因の連鎖をたどる上限(循環参照への備え)。 */
+    private static final int MAX_CAUSE_DEPTH = 10;
+
+    /**
+     * 例外を、原因の連鎖を含めて1行のメッセージにする(例: {@code 辞書ファイルの読み込みに失敗しました: a.csv
+     * (原因: AccessDeniedException: a.csv)})。
+     */
+    static String describe(Throwable e) {
+        StringBuilder sb = new StringBuilder(messageOf(e));
+        Throwable cause = e.getCause();
+        for (int depth = 0; cause != null && depth < MAX_CAUSE_DEPTH; depth++, cause = cause.getCause()) {
+            sb.append(" (原因: ").append(messageOf(cause)).append(')');
+        }
+        return sb.toString();
+    }
+
+    /**
+     * 例外のメッセージ。本アプリケーションが利用者向けのメッセージを設定する例外はそのメッセージを、
+     * それ以外(JDKの入出力例外等、メッセージがファイルパスのみの場合がある)は例外の種類を添えたメッセージを返す。
+     */
+    private static String messageOf(Throwable e) {
+        String message = Objects.toString(e.getMessage(), "");
+        boolean userFacing = e instanceof IllegalArgumentException || e instanceof PhysicalNameConversionException;
+        if (userFacing && !message.isEmpty()) {
+            return message;
+        }
+        String type = e.getClass().getSimpleName();
+        return message.isEmpty() ? type : type + ": " + message;
     }
 
     /**
