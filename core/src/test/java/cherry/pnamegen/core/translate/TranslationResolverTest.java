@@ -21,7 +21,6 @@ import cherry.pnamegen.core.segment.Segment;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
-import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
@@ -31,7 +30,7 @@ class TranslationResolverTest {
 
     @Test
     void splitsMultiWordTargetTermIntoSeparateWords() {
-        Segment segment = new Segment("日時", Optional.of(new DictionaryEntry("日時", "date time")), true);
+        Segment segment = new Segment.Matched("日時", new DictionaryEntry("日時", "date time"));
 
         List<String> words = resolver.resolve(List.of(segment));
 
@@ -40,7 +39,7 @@ class TranslationResolverTest {
 
     @Test
     void fallsBackToRomajiForUnmatchedJapaneseSegment() {
-        Segment segment = new Segment("さとう", Optional.empty(), true);
+        Segment segment = new Segment.Japanese("さとう");
 
         List<String> words = resolver.resolve(List.of(segment));
 
@@ -49,7 +48,7 @@ class TranslationResolverTest {
 
     @Test
     void normalizesFullWidthAlphanumericPassthroughToHalfWidth() {
-        Segment segment = new Segment("ＩＤ", Optional.empty(), false);
+        Segment segment = new Segment.Other("ＩＤ");
 
         List<String> words = resolver.resolve(List.of(segment));
 

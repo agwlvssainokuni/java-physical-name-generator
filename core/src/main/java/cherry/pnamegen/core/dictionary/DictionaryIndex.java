@@ -16,6 +16,8 @@
 
 package cherry.pnamegen.core.dictionary;
 
+import cherry.pnamegen.core.text.Characters;
+
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -73,14 +75,8 @@ class DictionaryIndex {
         return Optional.ofNullable(lastMatch);
     }
 
-    static char normalize(char c) {
-        char halfWidth = c;
-        if (c >= '！' && c <= '～') {
-            halfWidth = (char) (c - 0xFEE0);
-        } else if (c == '　') {
-            halfWidth = ' ';
-        }
-        return Character.toLowerCase(halfWidth);
+    private static char normalize(char c) {
+        return Character.toLowerCase(Characters.toHalfWidth(c));
     }
 
     private static class Node {

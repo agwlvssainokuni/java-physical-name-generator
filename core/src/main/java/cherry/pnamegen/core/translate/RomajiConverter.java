@@ -17,6 +17,7 @@
 package cherry.pnamegen.core.translate;
 
 import cherry.pnamegen.core.PhysicalNameConversionException;
+import cherry.pnamegen.core.text.Characters;
 import com.atilika.kuromoji.ipadic.Token;
 import com.atilika.kuromoji.ipadic.Tokenizer;
 
@@ -47,24 +48,11 @@ public class RomajiConverter {
         for (Token token : tokens) {
             String reading = token.getReading();
             if (reading == null || reading.equals("*")) {
-                katakanaReading.append(toKatakana(token.getSurface()));
+                katakanaReading.append(Characters.toKatakana(token.getSurface()));
             } else {
                 katakanaReading.append(reading);
             }
         }
         return KanaRomajiTable.toHepburn(katakanaReading.toString());
-    }
-
-    private static String toKatakana(String text) {
-        StringBuilder sb = new StringBuilder(text.length());
-        for (int i = 0; i < text.length(); i++) {
-            char c = text.charAt(i);
-            if (c >= 'ぁ' && c <= 'ゖ') {
-                sb.append((char) (c + 0x60));
-            } else {
-                sb.append(c);
-            }
-        }
-        return sb.toString();
     }
 }

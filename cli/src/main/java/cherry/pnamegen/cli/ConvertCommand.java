@@ -17,7 +17,6 @@
 package cherry.pnamegen.cli;
 
 import cherry.pnamegen.core.CaseStyle;
-import cherry.pnamegen.core.CaseStyleTokens;
 import cherry.pnamegen.core.PhysicalNameConversionException;
 import cherry.pnamegen.core.PhysicalNameConverter;
 import cherry.pnamegen.core.dictionary.DictionarySource;
@@ -35,9 +34,11 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
 import java.util.concurrent.Callable;
+import java.util.stream.Collectors;
 
 /**
  * cliの唯一のエントリポイント。オプション/位置引数の定義、{@link CliArguments}の組み立て、
@@ -112,12 +113,15 @@ public class ConvertCommand implements Callable<Integer> {
         }
 
         String token = (caseToken != null) ? caseToken : defaultCaseToken;
-        CaseStyle style = CaseStyleTokens.resolve(token)
+        CaseStyle style = CaseStyle.fromToken(token)
                 .orElseThrow(() -> new IllegalArgumentException(
-                        "不正な--case値です(camelCase/CamelCase/snake_case/SNAKE_CASE/kebab-case/KEBAB-CASEのいずれかを指定してください): "
-                                + token));
+                        "不正な--case値です(" + validCaseTokens() + "のいずれかを指定してください): " + token));
 
         return new CliArguments(inputFiles, dictionaryFiles, Optional.ofNullable(outputFile), style, delimiter);
+    }
+
+    private static String validCaseTokens() {
+        return Arrays.stream(CaseStyle.values()).map(CaseStyle::token).collect(Collectors.joining("/"));
     }
 
     private DictionarySource createSource(Path path) {

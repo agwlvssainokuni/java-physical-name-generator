@@ -16,8 +16,8 @@
 
 package cherry.pnamegen.core.translate;
 
-import cherry.pnamegen.core.dictionary.DictionaryEntry;
 import cherry.pnamegen.core.segment.Segment;
+import cherry.pnamegen.core.text.Characters;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -38,34 +38,18 @@ public class TranslationResolver {
     public List<String> resolve(List<Segment> segments) {
         List<String> words = new ArrayList<>();
         for (Segment segment : segments) {
-            if (segment.matchedEntry().isPresent()) {
-                DictionaryEntry entry = segment.matchedEntry().get();
-                for (String word : entry.targetTerm().split(" ")) {
-                    if (!word.isEmpty()) {
-                        words.add(word);
+            switch (segment) {
+                case Segment.Matched matched -> {
+                    for (String word : matched.entry().targetTerm().split(" ")) {
+                        if (!word.isEmpty()) {
+                            words.add(word);
+                        }
                     }
                 }
-            } else if (segment.japanese()) {
-                words.add(romajiConverter.toRomaji(segment.text()));
-            } else {
-                words.add(toHalfWidth(segment.text()));
+                case Segment.Japanese japanese -> words.add(romajiConverter.toRomaji(japanese.text()));
+                case Segment.Other other -> words.add(Characters.toHalfWidth(other.text()));
             }
         }
         return words;
-    }
-
-    private static String toHalfWidth(String text) {
-        StringBuilder sb = new StringBuilder(text.length());
-        for (int i = 0; i < text.length(); i++) {
-            char c = text.charAt(i);
-            if (c >= '！' && c <= '～') {
-                sb.append((char) (c - 0xFEE0));
-            } else if (c == '　') {
-                sb.append(' ');
-            } else {
-                sb.append(c);
-            }
-        }
-        return sb.toString();
     }
 }

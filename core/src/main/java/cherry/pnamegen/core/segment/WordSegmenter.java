@@ -19,6 +19,7 @@ package cherry.pnamegen.core.segment;
 import cherry.pnamegen.core.dictionary.Dictionary;
 import cherry.pnamegen.core.dictionary.DictionaryEntry;
 import cherry.pnamegen.core.dictionary.DictionaryHolder;
+import cherry.pnamegen.core.text.Characters;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -46,28 +47,21 @@ public class WordSegmenter {
             Optional<DictionaryEntry> match = dictionary.longestMatch(input, index);
             if (match.isPresent()) {
                 int matchedLength = match.get().sourceTerm().length();
-                String text = input.substring(index, index + matchedLength);
-                result.add(new Segment(text, match, isJapanese(text.charAt(0))));
+                result.add(new Segment.Matched(input.substring(index, index + matchedLength), match.get()));
                 index += matchedLength;
             } else {
-                boolean japaneseRun = isJapanese(input.charAt(index));
+                boolean japaneseRun = Characters.isJapanese(input.charAt(index));
                 int start = index;
                 index++;
                 while (index < length
-                        && isJapanese(input.charAt(index)) == japaneseRun
+                        && Characters.isJapanese(input.charAt(index)) == japaneseRun
                         && dictionary.longestMatch(input, index).isEmpty()) {
                     index++;
                 }
-                result.add(new Segment(input.substring(start, index), Optional.empty(), japaneseRun));
+                String text = input.substring(start, index);
+                result.add(japaneseRun ? new Segment.Japanese(text) : new Segment.Other(text));
             }
         }
         return result;
-    }
-
-    static boolean isJapanese(char c) {
-        Character.UnicodeBlock block = Character.UnicodeBlock.of(c);
-        return block == Character.UnicodeBlock.HIRAGANA
-                || block == Character.UnicodeBlock.KATAKANA
-                || block == Character.UnicodeBlock.CJK_UNIFIED_IDEOGRAPHS;
     }
 }

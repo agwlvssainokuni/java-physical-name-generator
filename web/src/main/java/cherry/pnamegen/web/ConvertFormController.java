@@ -17,7 +17,6 @@
 package cherry.pnamegen.web;
 
 import cherry.pnamegen.core.CaseStyle;
-import cherry.pnamegen.core.CaseStyleTokens;
 import cherry.pnamegen.core.PhysicalNameConverter;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
@@ -52,7 +51,7 @@ public class ConvertFormController {
 
     @PostMapping("/convert")
     public String handleSubmit(@ModelAttribute("form") ConvertFormModel form, Model model) {
-        Optional<CaseStyle> style = CaseStyleTokens.resolve(form.getCaseToken());
+        Optional<CaseStyle> style = CaseStyle.fromToken(form.getCaseToken());
         if (style.isEmpty()) {
             form.setErrorMessage("不正なケーススタイルです: " + form.getCaseToken());
         } else {
@@ -65,7 +64,7 @@ public class ConvertFormController {
 
     @PostMapping("/convert/download")
     public ResponseEntity<byte[]> download(@ModelAttribute("form") ConvertFormModel form) {
-        CaseStyle style = CaseStyleTokens.resolve(form.getCaseToken())
+        CaseStyle style = CaseStyle.fromToken(form.getCaseToken())
                 .orElseThrow(() -> new IllegalArgumentException("不正なケーススタイルです: " + form.getCaseToken()));
         String result = convertAll(form.getInputText(), resolveDelimiter(form.getDelimiter()), style);
         byte[] body = result.getBytes(StandardCharsets.UTF_8);

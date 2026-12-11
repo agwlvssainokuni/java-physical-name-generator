@@ -16,7 +16,6 @@
 
 package cherry.pnamegen.core.segment;
 
-import cherry.pnamegen.core.dictionary.Dictionary;
 import cherry.pnamegen.core.dictionary.DictionaryEntry;
 import cherry.pnamegen.core.dictionary.DictionaryHolder;
 import cherry.pnamegen.core.dictionary.DictionarySource;
@@ -25,8 +24,6 @@ import org.junit.jupiter.api.Test;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class WordSegmenterTest {
 
@@ -44,10 +41,8 @@ class WordSegmenterTest {
         List<Segment> segments = segmenter.segment("顧客名");
 
         assertEquals(2, segments.size());
-        assertEquals("顧客", segments.get(0).text());
-        assertTrue(segments.get(0).matchedEntry().isPresent());
-        assertEquals("名", segments.get(1).text());
-        assertTrue(segments.get(1).matchedEntry().isPresent());
+        assertEquals(new Segment.Matched("顧客", new DictionaryEntry("顧客", "customer")), segments.get(0));
+        assertEquals(new Segment.Matched("名", new DictionaryEntry("名", "name")), segments.get(1));
     }
 
     @Test
@@ -56,10 +51,7 @@ class WordSegmenterTest {
 
         List<Segment> segments = segmenter.segment("検索機能");
 
-        assertEquals(1, segments.size());
-        assertEquals("検索機能", segments.get(0).text());
-        assertTrue(segments.get(0).matchedEntry().isEmpty());
-        assertTrue(segments.get(0).japanese());
+        assertEquals(List.of(new Segment.Japanese("検索機能")), segments);
     }
 
     @Test
@@ -68,10 +60,7 @@ class WordSegmenterTest {
 
         List<Segment> segments = segmenter.segment("ABC123");
 
-        assertEquals(1, segments.size());
-        assertEquals("ABC123", segments.get(0).text());
-        assertTrue(segments.get(0).matchedEntry().isEmpty());
-        assertFalse(segments.get(0).japanese());
+        assertEquals(List.of(new Segment.Other("ABC123")), segments);
     }
 
     @Test
@@ -80,9 +69,9 @@ class WordSegmenterTest {
 
         List<Segment> segments = segmenter.segment("顧客ABC");
 
-        assertEquals(2, segments.size());
-        assertEquals("顧客", segments.get(0).text());
-        assertEquals("ABC", segments.get(1).text());
+        assertEquals(List.of(
+                new Segment.Matched("顧客", new DictionaryEntry("顧客", "customer")),
+                new Segment.Other("ABC")), segments);
     }
 
     @Test

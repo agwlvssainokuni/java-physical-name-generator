@@ -18,14 +18,38 @@ package cherry.pnamegen.core.segment;
 
 import cherry.pnamegen.core.dictionary.DictionaryEntry;
 
-import java.util.Optional;
-
 /**
- * 入力文字列から分割された1つの部分。
- *
- * @param text         分割された部分文字列(元の表記のまま)
- * @param matchedEntry 辞書にヒットした場合のエントリ
- * @param japanese     {@code text}が日本語(漢字・ひらがな・カタカナ)かどうか
+ * 入力文字列から分割された1つの部分。辞書との照合結果と文字種によって3種類に分かれる。
  */
-public record Segment(String text, Optional<DictionaryEntry> matchedEntry, boolean japanese) {
+public sealed interface Segment {
+
+    /**
+     * 分割された部分文字列(元の表記のまま)。
+     */
+    String text();
+
+    /**
+     * 辞書にヒットした部分。
+     *
+     * @param text  分割された部分文字列(元の表記のまま)
+     * @param entry ヒットした辞書エントリ
+     */
+    record Matched(String text, DictionaryEntry entry) implements Segment {
+    }
+
+    /**
+     * 辞書にヒットしなかった、日本語(ひらがな・カタカナ・漢字)の連続。
+     *
+     * @param text 分割された部分文字列(元の表記のまま)
+     */
+    record Japanese(String text) implements Segment {
+    }
+
+    /**
+     * 辞書にヒットしなかった、日本語以外(英数字・記号等)の連続。
+     *
+     * @param text 分割された部分文字列(元の表記のまま)
+     */
+    record Other(String text) implements Segment {
+    }
 }
