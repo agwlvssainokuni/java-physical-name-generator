@@ -1,5 +1,6 @@
 [versions]
 java = "25"
+jacoco = "0.8.16"
 spring-boot = "4.2.0"
 kuromoji = "0.9.0"
 icu4j = "79.1"

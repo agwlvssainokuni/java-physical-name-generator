@@ -44,6 +44,17 @@ jobs:
       - name: Check PCL consistency
         run: python3 scripts/check_pcl.py
 
+      # テストカバレッジ(JaCoCo)をジョブのサマリーに表示し、HTMLのレポートを保存する
+      - name: Summarize test coverage
+        run: python3 scripts/coverage_summary.py >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload coverage reports
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: coverage-reports
+          path: '*/build/reports/jacoco/test/html/'
+          retention-days: 14
+
       - name: Upload test reports
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

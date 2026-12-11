@@ -5,6 +5,7 @@ import net.ltgt.gradle.errorprone.errorprone
 
 plugins {
     java
+    jacoco
     id("net.ltgt.errorprone")
 }
 
@@ -37,6 +38,8 @@ dependencies {
 
 tasks.withType<JavaCompile>().configureEach {
     options.encoding = "UTF-8"
+    // 警告(Error Proneの警告を含む)をエラーとして扱い、警告のない状態を保つ
+    options.compilerArgs.add("-Werror")
     options.errorprone {
         // JSpecify注釈(@NullMarked/@Nullable)に基づくnull安全性をNullAwayでコンパイル時に検査する。
         // 検査対象は@NullMarkedを付与したコード(mainの全パッケージ)のみとし、違反はコンパイルエラーとする。
@@ -71,4 +74,21 @@ tasks.withType<Jar>().configureEach {
 
 tasks.withType<Test>().configureEach {
     useJUnitPlatform()
+}
+
+// テストカバレッジ(JaCoCo)。テストの実行後にレポート(HTML・XML)を build/reports/jacoco/test/ に出力する
+jacoco {
+    toolVersion = libs.findVersion("jacoco").get().requiredVersion
+}
+
+tasks.named<Test>("test") {
+    finalizedBy(tasks.named("jacocoTestReport"))
+}
+
+tasks.named<JacocoReport>("jacocoTestReport") {
+    dependsOn(tasks.named("test"))
+    reports {
+        xml.required = true
+        html.required = true
+    }
 }
