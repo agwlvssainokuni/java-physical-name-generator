@@ -1,0 +1,49 @@
+# 依存関係の更新PRを自動で作成する。
+# 各PRではCI(.github/workflows/ci.yml)が走り、ビルド・全テスト・静的解析で更新の影響を検証する。
+version: 2
+
+updates:
+  # GitHub Actions(ワークフロー内のアクションはコミットSHAで固定しており、SHAとバージョンのコメントをまとめて更新する)
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: "09:00"
+      timezone: Asia/Tokyo
+    groups:
+      github-actions:
+        patterns: ["*"]
+    commit-message:
+      prefix: ci
+
+  # Gradle(バージョンカタログ gradle/libs.versions.toml、Gradle Wrapper)
+  - package-ecosystem: gradle
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: "09:00"
+      timezone: Asia/Tokyo
+    open-pull-requests-limit: 10
+    groups:
+      # Spring Boot(BOM・Gradleプラグイン・スターター群)は同じバージョンで揃えて更新する
+      spring-boot:
+        patterns:
+          - "org.springframework.boot*"
+          - "org.springframework.security*"
+      # 静的解析(Error Prone・NullAway・そのGradleプラグイン)
+      static-analysis:
+        patterns:
+          - "com.google.errorprone*"
+          - "com.uber.nullaway*"
+          - "net.ltgt.gradle*"
+          - "net.ltgt.errorprone*"
+      # テスト用ライブラリ
+      test-libraries:
+        patterns:
+          - "org.junit*"
+          - "net.jqwik*"
+          - "com.tngtech.archunit*"
+    commit-message:
+      prefix: build
