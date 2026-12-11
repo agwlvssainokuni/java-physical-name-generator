@@ -25,51 +25,54 @@
 | モジュール | 対象 | テストクラス | 列数 | IN詳細行 | OU詳細行 | 要確認 |
 |---|---|---|---:|---:|---:|---:|
 | core | [Architecture](core/Architecture.md) | ArchitectureTest | 9 | 12 | 18 | 2 |
-| core | [AsciiTransliterator](core/AsciiTransliterator.md) | AsciiTransliteratorTest | 24 | 17 | 13 | 0 |
-| core | [CaseFormatter](core/CaseFormatter.md) | CaseFormatterTest、CaseFormatterPropertyTest | 13 | 9 | 13 | 1 |
-| core | [CaseStyle](core/CaseStyle.md) | CaseStyleTest、CaseStylePropertyTest | 16 | 19 | 7 | 1 |
-| core | [Characters](core/Characters.md) | CharactersTest | 37 | 36 | 9 | 1 |
-| core | [Dictionary](core/Dictionary.md) | DictionaryTest、DictionaryPropertyTest | 8 | 15 | 6 | 1 |
-| core | [DictionaryFormat](core/DictionaryFormat.md) | DictionaryFormatTest | 22 | 27 | 12 | 1 |
-| core | [DictionaryHolder](core/DictionaryHolder.md) | DictionaryHolderTest | 4 | 7 | 7 | 0 |
-| core | [FileDictionarySource](core/FileDictionarySource.md) | FileDictionarySourceTest | 11 | 14 | 12 | 1 |
-| core | [PhysicalNameConverter](core/PhysicalNameConverter.md) | PhysicalNameConverterTest、PhysicalNameConverterPropertyTest | 30 | 36 | 23 | 2 |
-| core | [RomajiConverter](core/RomajiConverter.md) | RomajiConverterTest、RomajiConverterPropertyTest | 37 | 20 | 16 | 1 |
-| core | [TranslationResolver](core/TranslationResolver.md) | TranslationResolverTest、TranslationResolverPropertyTest | 5 | 9 | 7 | 0 |
-| core | [WordSegmenter](core/WordSegmenter.md) | WordSegmenterTest、WordSegmenterPropertyTest | 18 | 27 | 12 | 0 |
+| core | [AsciiTransliterator](core/AsciiTransliterator.md) | AsciiTransliteratorTest | 28 | 21 | 16 | 1 |
+| core | [CaseFormatter](core/CaseFormatter.md) | CaseFormatterTest、CaseFormatterPropertyTest | 31 | 11 | 25 | 0 |
+| core | [CaseStyle](core/CaseStyle.md) | CaseStyleTest、CaseStylePropertyTest | 19 | 22 | 7 | 1 |
+| core | [Characters](core/Characters.md) | CharactersTest | 51 | 47 | 12 | 1 |
+| core | [Dictionary](core/Dictionary.md) | DictionaryTest、DictionaryPropertyTest | 13 | 22 | 7 | 1 |
+| core | [DictionaryFormat](core/DictionaryFormat.md) | DictionaryFormatTest | 30 | 32 | 15 | 1 |
+| core | [DictionaryHolder](core/DictionaryHolder.md) | DictionaryHolderTest | 5 | 9 | 8 | 0 |
+| core | [FileDictionarySource](core/FileDictionarySource.md) | FileDictionarySourceTest | 17 | 19 | 17 | 1 |
+| core | [PhysicalNameConverter](core/PhysicalNameConverter.md) | PhysicalNameConverterTest、PhysicalNameConverterPropertyTest | 37 | 39 | 28 | 2 |
+| core | [RomajiConverter](core/RomajiConverter.md) | RomajiConverterTest、RomajiConverterPropertyTest | 51 | 33 | 24 | 1 |
+| core | [TranslationResolver](core/TranslationResolver.md) | TranslationResolverTest、TranslationResolverPropertyTest | 8 | 12 | 10 | 0 |
+| core | [WordSegmenter](core/WordSegmenter.md) | WordSegmenterTest、WordSegmenterPropertyTest | 27 | 39 | 16 | 0 |
 | cli | [Architecture](cli/Architecture.md) | ArchitectureTest | 2 | 12 | 3 | 1 |
-| cli | [ConvertCommand](cli/ConvertCommand.md) | ConvertCommandTest、CliProcessTest | 21 | 42 | 29 | 2 |
-| cli | [LineConverter](cli/LineConverter.md) | LineConverterTest、LineConverterPropertyTest | 6 | 19 | 11 | 3 |
+| cli | [ConvertCommand](cli/ConvertCommand.md) | ConvertCommandTest、CliProcessTest | 33 | 49 | 37 | 3 |
+| cli | [LineConverter](cli/LineConverter.md) | LineConverterTest、LineConverterPropertyTest | 7 | 19 | 12 | 3 |
 | web | [Architecture](web/Architecture.md) | ArchitectureTest | 1 | 8 | 1 | 1 |
-| web | [CaseStyleTokenValidator](web/CaseStyleTokenValidator.md) | CaseStyleTokenValidatorTest | 8 | 14 | 5 | 1 |
-| web | [ConvertApiController](web/ConvertApiController.md) | ConvertApiControllerTest | 8 | 17 | 12 | 3 |
-| web | [ConvertFormController](web/ConvertFormController.md) | ConvertFormControllerTest、ConvertFormControllerLogicTest、ConvertFormControllerPropertyTest | 16 | 25 | 21 | 2 |
-| web | [GlobalApiExceptionHandler](web/GlobalApiExceptionHandler.md) | GlobalApiExceptionHandlerTest | 6 | 12 | 17 | 1 |
-| web | [ReloadActuatorEndpoint](web/ReloadActuatorEndpoint.md) | ReloadActuatorEndpointTest | 3 | 9 | 6 | 2 |
-| web | [RequestBodySizeLimitFilter](web/RequestBodySizeLimitFilter.md) | RequestBodySizeLimitTest、ConvertFormControllerTest | 6 | 9 | 7 | 2 |
-| web | [SecurityConfig](web/SecurityConfig.md) | SecurityConfigTest(ほかに間接的な検証を含む) | 14 | 13 | 17 | 2 |
-| **合計** | **24ファイル** | **テストメソッド185件(すべて対応表に記載)** | **325** | **428** | **284** | **31** |
+| web | [CaseStyleTokenValidator](web/CaseStyleTokenValidator.md) | CaseStyleTokenValidatorTest | 12 | 17 | 5 | 2 |
+| web | [ConvertApiController](web/ConvertApiController.md) | ConvertApiControllerTest | 10 | 18 | 13 | 3 |
+| web | [ConvertFormController](web/ConvertFormController.md) | ConvertFormControllerTest、ConvertFormControllerLogicTest、ConvertFormControllerPropertyTest | 18 | 25 | 23 | 2 |
+| web | [GlobalApiExceptionHandler](web/GlobalApiExceptionHandler.md) | GlobalApiExceptionHandlerTest | 9 | 12 | 18 | 0 |
+| web | [ReloadActuatorEndpoint](web/ReloadActuatorEndpoint.md) | ReloadActuatorEndpointTest、ReloadActuatorEndpointDictionaryTest | 6 | 11 | 9 | 3 |
+| web | [RequestBodySizeLimitFilter](web/RequestBodySizeLimitFilter.md) | RequestBodySizeLimitTest、ConvertFormControllerTest | 9 | 9 | 7 | 2 |
+| web | [SecurityConfig](web/SecurityConfig.md) | SecurityConfigTest(ほかに間接的な検証を含む) | 16 | 13 | 17 | 2 |
+| **合計** | **24ファイル** | **テストメソッド261件(すべて対応表に記載)** | **449** | **511** | **348** | **33** |
 
 ## 横断的な所見
 
 各PCLの「3. 変換メモ」のうち、複数のPCLにまたがるもの・影響の大きいものを抜粋します。
 
-### 既知の不具合(テストなし)
+### 既知の不具合(テストなし・仕様の決定待ち)
 - **ひらがなのみの語が助詞の除去で壊れる**(`てがみ`→`mi`、`にもつ`→`motsu`、`ほんや`→`hon`)。プロパティテストは出力の形式のみを検証しているため検出できない。→ [RomajiConverter](core/RomajiConverter.md)、[PhysicalNameConverter](core/PhysicalNameConverter.md)
 - **数字で始まる物理名**(`3月`→`3Tsuki`)と**予約語**(`class`等)がそのまま出力される。プロパティテストの正規表現も先頭の数字を許容している。→ [PhysicalNameConverter](core/PhysicalNameConverter.md)
+- **名前の対応表にない古いギリシャ文字が消える**(`ϝ`・`ϙ`・`ϡ`。例: `ϝ係数`→`keisuu`)。ICU4Jの翻字でも変換されず、英数字以外の文字として除去される。Javadocの「ギリシャ文字は名前に置き換える」と食い違う。なお、対応表の変種`ϵ`・`ϕ`はNFKC正規化で基本形に変わるため、表の該当項目は使われない。→ [AsciiTransliterator](core/AsciiTransliterator.md)
 
-### テストが未作成の主な振る舞い
-- **cli**: `-h`/`-V`、変換エラー(`PhysicalNameConversionException`)の分岐、スタックトレースのdebugログ出力。→ [ConvertCommand](cli/ConvertCommand.md)
-- **web**: CSRFトークンなしの`/convert/download`・`/admin/reload`の拒否、チャンク転送でのボディ上限の境界値、リロード失敗時の応答。→ [SecurityConfig](web/SecurityConfig.md)、[RequestBodySizeLimitFilter](web/RequestBodySizeLimitFilter.md)、[ReloadActuatorEndpoint](web/ReloadActuatorEndpoint.md)
-- **辞書**: 前後の空白の除去はCSV形式でのみ検証(プロパティ・TSV形式は未検証)。→ [DictionaryFormat](core/DictionaryFormat.md)
+### 仕様が未定義のため、テストしていない振る舞い
+- **cli**: `-V`(コマンドのバージョンが定義されていない)。→ [ConvertCommand](cli/ConvertCommand.md)
+- **web**: `case`が空のとき、必須チェックとトークン検証のどちらのメッセージを返すか。リロード失敗時の応答(現状は500、READMEに記載なし)。→ [ConvertApiController](web/ConvertApiController.md)、[ReloadActuatorEndpoint](web/ReloadActuatorEndpoint.md)
+
+### テストで再現しにくいため、テストしていない振る舞い
+- スレッドセーフ性(辞書のリロードのアトミック性、トークナイザ・翻字器の共有)、Kuromoji・ICU4Jの初期化失敗、管理用ポートに外部のアドレスから接続できないこと、ログレベルの使い分け。各PCLの「3. 変換メモ」に理由を記載。
 
 ### 検証の弱いテスト
 - プロパティテストの一部は、入力の生成範囲に依存して成り立つ(`WordSegmenter`の「分割結果の連結=入力」は区切り文字を含まない入力のみ、`TranslationResolver`の「単語数≥セグメント数」は助詞・読めない文字を含まない入力のみ)。→ [WordSegmenter](core/WordSegmenter.md)、[TranslationResolver](core/TranslationResolver.md)
 
 ### 初版以降に解消したもの
-- **WEB UIのエラーメッセージの赤字が表示されない不具合**: インラインスタイルをCSPが無効化していたため、外部CSS(`static/css/convert.css`)に移動して修正。`SecurityConfigTest`でインラインスタイルがないことを検証。→ [SecurityConfig](web/SecurityConfig.md)
-- **テストの追加**: セキュリティヘッダ・HSTS・CSRF(`SecurityConfigTest`を新設)、上限の境界値(64KB・100,000文字ちょうど)、`/api/**`以外にボディ上限が掛からないこと、cliの標準入出力・環境変数による既定値・優先順位(別プロセスで起動する`CliProcessTest`を新設)、`.csv`/`.tsv`辞書・辞書の複数指定・複数の入力ファイル、プロパティ・TSV形式の不正行の読み飛ばし、`DictionaryHolder`のリロード後の反映とリロード失敗時の旧辞書の保持。
-- **検証の強化**: `AsciiTransliteratorTest`で結果が空でないことを確認。旧エンドポイント`/admin/reload`の不在を、CSRF保護による403ではなく404で確認するよう変更。
+- **WEB UIのエラーメッセージの赤字が表示されない不具合**: インラインスタイルをCSPが無効化していたため、外部CSS(`static/css/convert.css`)に移動して修正。
+- **テストの追加(1回目)**: セキュリティヘッダ・HSTS・CSRF(`SecurityConfigTest`を新設)、上限の境界値、cliの標準入出力・環境変数による既定値(別プロセスで起動する`CliProcessTest`を新設)、辞書の各形式・複数指定、`DictionaryHolder`のリロード。
+- **テストの追加(2回目)**: PCLの「テストなし」の項目のうち、仕様が明確で決定的に検証できるものを網羅(テストメソッド185件→261件、チェック項目325件→449件)。主なもの: 辞書のリロードが実際に反映されることとリロード失敗時に旧辞書が保持されること(`ReloadActuatorEndpointDictionaryTest`を新設、実サーバで検証)、cliの`--help`・変換エラー・debugログのスタックトレース・引数エラーの優先順位、チャンク転送のボディ上限の境界値、各クラスの境界値・分岐(BOMのみのファイル、辞書側の全角の見出し語、最長一致、拗音・促音、`convertLines`の遅延評価等)。
 
 ## 更新方法
 
