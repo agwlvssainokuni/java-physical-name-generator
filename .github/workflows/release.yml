@@ -1,0 +1,75 @@
+name: Release
+
+# バージョンのタグ(例: v1.2.3)をpushすると、ビルド・全テストを行い、GitHub Releaseを作成してjarを添付する。
+# バージョンはタグから取り、Gradleに -Pversion で渡す(gradle.propertiesのversionより優先される)。
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    name: Build and publish release
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      # GitHub Releaseの作成に必要
+      contents: write
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Determine version from tag
+        id: version
+        run: |
+          tag="${GITHUB_REF_NAME}"
+          if [[ ! "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+([-.][0-9A-Za-z.-]+)?$ ]]; then
+            echo "タグ '$tag' はバージョンの形式(例: v1.2.3)ではありません" >&2
+            exit 1
+          fi
+          echo "version=${tag#v}" >> "$GITHUB_OUTPUT"
+
+      - name: Set up JDK 25
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '25'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+
+      - name: Build
+        run: ./gradlew build --console=plain -Pversion=${{ steps.version.outputs.version }}
+
+      - name: Check PCL consistency
+        run: python3 scripts/check_pcl.py
+
+      - name: Verify version of the CLI
+        run: |
+          actual="$(java -jar cli/build/libs/cli.jar -V)"
+          expected="pnamegen ${{ steps.version.outputs.version }}"
+          if [[ "$actual" != "$expected" ]]; then
+            echo "cliのバージョン表示が不一致: '$actual'(期待値: '$expected')" >&2
+            exit 1
+          fi
+
+      - name: Prepare release assets
+        run: |
+          version="${{ steps.version.outputs.version }}"
+          mkdir -p dist
+          cp cli/build/libs/cli.jar "dist/pnamegen-cli-${version}.jar"
+          cp web/build/libs/web.jar "dist/pnamegen-web-${version}.jar"
+          cp core/build/libs/core.jar "dist/pnamegen-core-${version}.jar"
+          (cd dist && sha256sum *.jar > SHA256SUMS)
+
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "${GITHUB_REF_NAME}" dist/* \
+            --title "pnamegen ${{ steps.version.outputs.version }}" \
+            --generate-notes \
+            --verify-tag
