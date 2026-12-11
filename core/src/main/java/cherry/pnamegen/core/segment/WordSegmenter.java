@@ -16,9 +16,9 @@
 
 package cherry.pnamegen.core.segment;
 
-import cherry.pnamegen.core.dictionary.Dictionary;
 import cherry.pnamegen.core.dictionary.DictionaryEntry;
-import cherry.pnamegen.core.dictionary.DictionaryHolder;
+import cherry.pnamegen.core.lookup.Dictionary;
+import cherry.pnamegen.core.lookup.DictionaryHolder;
 import cherry.pnamegen.core.text.Characters;
 
 import java.util.ArrayList;

@@ -17,8 +17,8 @@
 package cherry.pnamegen.core.segment;
 
 import cherry.pnamegen.core.dictionary.DictionaryEntry;
-import cherry.pnamegen.core.dictionary.DictionaryHolder;
 import cherry.pnamegen.core.dictionary.DictionarySource;
+import cherry.pnamegen.core.lookup.DictionaryHolder;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;

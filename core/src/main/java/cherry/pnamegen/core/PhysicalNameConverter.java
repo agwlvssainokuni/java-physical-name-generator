@@ -16,9 +16,9 @@
 
 package cherry.pnamegen.core;
 
-import cherry.pnamegen.core.dictionary.DictionaryHolder;
 import cherry.pnamegen.core.dictionary.DictionarySource;
 import cherry.pnamegen.core.format.CaseFormatter;
+import cherry.pnamegen.core.lookup.DictionaryHolder;
 import cherry.pnamegen.core.segment.Segment;
 import cherry.pnamegen.core.segment.WordSegmenter;
 import cherry.pnamegen.core.translate.RomajiConverter;
@@ -28,7 +28,7 @@ import java.util.List;
 import java.util.stream.Stream;
 
 /**
- * 日本語論理名から物理名を生成する、coreモジュールの唯一の公開API。
+ * 日本語論理名から物理名を生成する、coreモジュールの変換処理の入口。辞書は{@link DictionarySource}で与える。
  * スレッドセーフであり、シングルトンとして初期化し再利用されることを想定している
  * (生成時に辞書を読み込んで索引を構築するため)。
  */

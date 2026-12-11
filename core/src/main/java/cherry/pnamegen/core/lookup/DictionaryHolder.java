@@ -14,8 +14,9 @@
  * limitations under the License.
  */
 
-package cherry.pnamegen.core.dictionary;
+package cherry.pnamegen.core.lookup;
 
+import cherry.pnamegen.core.dictionary.DictionarySource;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 

@@ -17,8 +17,8 @@
 package cherry.pnamegen.core.segment;
 
 import cherry.pnamegen.core.dictionary.DictionaryEntry;
-import cherry.pnamegen.core.dictionary.DictionaryHolder;
 import cherry.pnamegen.core.dictionary.DictionarySource;
+import cherry.pnamegen.core.lookup.DictionaryHolder;
 import net.jqwik.api.Arbitraries;
 import net.jqwik.api.Arbitrary;
 import net.jqwik.api.ForAll;

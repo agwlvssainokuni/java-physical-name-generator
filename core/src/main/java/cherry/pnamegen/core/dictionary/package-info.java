@@ -15,7 +15,9 @@
  */
 
 /**
- * 辞書の読み込みと最長一致検索を担うパッケージ(core内部実装、非公開)。
+ * 辞書のデータ形式と読み込みを担うパッケージ(coreモジュールの公開API)。
+ * 辞書エントリ({@link cherry.pnamegen.core.dictionary.DictionaryEntry})、その読み込み元の抽象
+ * ({@link cherry.pnamegen.core.dictionary.DictionarySource})、および辞書ファイルの形式と読み込みの実装を提供する。
  */
 @NullMarked
 package cherry.pnamegen.core.dictionary;

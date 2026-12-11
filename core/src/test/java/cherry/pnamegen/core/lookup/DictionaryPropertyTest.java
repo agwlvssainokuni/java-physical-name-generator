@@ -14,8 +14,9 @@
  * limitations under the License.
  */
 
-package cherry.pnamegen.core.dictionary;
+package cherry.pnamegen.core.lookup;
 
+import cherry.pnamegen.core.dictionary.DictionaryEntry;
 import net.jqwik.api.Arbitraries;
 import net.jqwik.api.Arbitrary;
 import net.jqwik.api.ForAll;
