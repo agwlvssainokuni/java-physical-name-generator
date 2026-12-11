@@ -21,7 +21,7 @@ import cherry.pnamegen.core.CaseStyleTokens;
 import cherry.pnamegen.core.PhysicalNameConversionException;
 import cherry.pnamegen.core.PhysicalNameConverter;
 import cherry.pnamegen.core.dictionary.DictionarySource;
-import cherry.pnamegen.core.dictionary.DictionarySources;
+import cherry.pnamegen.core.dictionary.FileDictionarySource;
 import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -122,7 +122,7 @@ public class ConvertCommand implements Callable<Integer> {
 
     private DictionarySource createSource(Path path) {
         try {
-            return DictionarySources.fromPath(path);
+            return FileDictionarySource.of(path);
         } catch (PhysicalNameConversionException e) {
             throw new IllegalArgumentException(e.getMessage(), e);
         }

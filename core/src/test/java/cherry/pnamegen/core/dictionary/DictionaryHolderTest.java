@@ -30,7 +30,7 @@ class DictionaryHolderTest {
 
     @Test
     void currentReturnsSameSnapshotUntilReloaded() {
-        DictionarySource source = () -> List.of(new DictionaryEntry("顧客", "customer", 0));
+        DictionarySource source = () -> List.of(new DictionaryEntry("顧客", "customer"));
         DictionaryHolder holder = new DictionaryHolder(List.of(source));
 
         Dictionary first = holder.current();
@@ -41,7 +41,7 @@ class DictionaryHolderTest {
 
     @Test
     void reloadReplacesTheSnapshotWithANewInstance() {
-        DictionarySource source = () -> List.of(new DictionaryEntry("顧客", "customer", 0));
+        DictionarySource source = () -> List.of(new DictionaryEntry("顧客", "customer"));
         DictionaryHolder holder = new DictionaryHolder(List.of(source));
         Dictionary before = holder.current();
 

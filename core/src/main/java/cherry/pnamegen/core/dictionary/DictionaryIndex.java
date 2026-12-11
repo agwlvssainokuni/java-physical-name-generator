@@ -47,7 +47,8 @@ class DictionaryIndex {
             char normalized = normalize(term.charAt(i));
             node = node.children.computeIfAbsent(normalized, c -> new Node());
         }
-        if (node.entry == null || entry.priority() < node.entry.priority()) {
+        // 先に登録されたエントリを優先する(後から来た重複は無視する)
+        if (node.entry == null) {
             node.entry = entry;
         }
     }

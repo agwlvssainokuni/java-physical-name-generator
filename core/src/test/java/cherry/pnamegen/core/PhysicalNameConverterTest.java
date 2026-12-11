@@ -29,11 +29,11 @@ class PhysicalNameConverterTest {
 
     private static PhysicalNameConverter converterWithSampleDictionary() {
         DictionarySource source = () -> List.of(
-                new DictionaryEntry("顧客", "customer", 0),
-                new DictionaryEntry("名", "name", 1),
-                new DictionaryEntry("注文", "order", 2),
-                new DictionaryEntry("日時", "date time", 3),
-                new DictionaryEntry("ID", "ID", 4));
+                new DictionaryEntry("顧客", "customer"),
+                new DictionaryEntry("名", "name"),
+                new DictionaryEntry("注文", "order"),
+                new DictionaryEntry("日時", "date time"),
+                new DictionaryEntry("ID", "ID"));
         return new PhysicalNameConverter(List.of(source));
     }
 
@@ -86,7 +86,7 @@ class PhysicalNameConverterTest {
 
         assertEquals("kensaku", converter.convert("検索", CaseStyle.LOWER_CAMEL_CASE));
 
-        entries.set(List.of(new DictionaryEntry("検索", "search", 0)));
+        entries.set(List.of(new DictionaryEntry("検索", "search")));
         converter.reload();
 
         assertEquals("search", converter.convert("検索", CaseStyle.LOWER_CAMEL_CASE));

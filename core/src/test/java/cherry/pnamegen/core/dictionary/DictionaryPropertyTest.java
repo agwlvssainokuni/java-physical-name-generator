@@ -36,11 +36,11 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 class DictionaryPropertyTest {
 
     private static final List<DictionaryEntry> FIXED_ENTRIES = List.of(
-            new DictionaryEntry("顧客", "customer", 0),
-            new DictionaryEntry("顧客名", "customer name", 1),
-            new DictionaryEntry("名", "name", 2),
-            new DictionaryEntry("ID", "ID", 3),
-            new DictionaryEntry("id", "identifier", 4));
+            new DictionaryEntry("顧客", "customer"),
+            new DictionaryEntry("顧客名", "customer name"),
+            new DictionaryEntry("名", "name"),
+            new DictionaryEntry("ID", "ID"),
+            new DictionaryEntry("id", "identifier"));
 
     private final Dictionary dictionary = new Dictionary(List.of(() -> FIXED_ENTRIES));
 
@@ -73,14 +73,14 @@ class DictionaryPropertyTest {
                 candidates.add(entry);
             }
         }
-        return candidates.stream()
-                .max((a, b) -> {
-                    int lengthCompare = Integer.compare(a.sourceTerm().length(), b.sourceTerm().length());
-                    if (lengthCompare != 0) {
-                        return lengthCompare;
-                    }
-                    return Integer.compare(b.priority(), a.priority());
-                });
+        // 最長のものを採用し、同じ長さ同士ではリスト上で先に現れたものを優先する
+        Optional<DictionaryEntry> best = Optional.empty();
+        for (DictionaryEntry candidate : candidates) {
+            if (best.isEmpty() || candidate.sourceTerm().length() > best.get().sourceTerm().length()) {
+                best = Optional.of(candidate);
+            }
+        }
+        return best;
     }
 
     private static String normalize(String text) {

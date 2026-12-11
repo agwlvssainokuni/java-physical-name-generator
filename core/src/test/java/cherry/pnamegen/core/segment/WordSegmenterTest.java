@@ -38,8 +38,8 @@ class WordSegmenterTest {
     @Test
     void splitsIntoDictionaryMatchedSegments() {
         WordSegmenter segmenter = segmenterWith(
-                new DictionaryEntry("顧客", "customer", 0),
-                new DictionaryEntry("名", "name", 1));
+                new DictionaryEntry("顧客", "customer"),
+                new DictionaryEntry("名", "name"));
 
         List<Segment> segments = segmenter.segment("顧客名");
 
@@ -52,7 +52,7 @@ class WordSegmenterTest {
 
     @Test
     void groupsConsecutiveUnmatchedJapaneseCharactersIntoOneSegment() {
-        WordSegmenter segmenter = segmenterWith(new DictionaryEntry("顧客", "customer", 0));
+        WordSegmenter segmenter = segmenterWith(new DictionaryEntry("顧客", "customer"));
 
         List<Segment> segments = segmenter.segment("検索機能");
 
@@ -64,7 +64,7 @@ class WordSegmenterTest {
 
     @Test
     void groupsConsecutiveUnmatchedAlphanumericCharactersIntoOneSegment() {
-        WordSegmenter segmenter = segmenterWith(new DictionaryEntry("顧客", "customer", 0));
+        WordSegmenter segmenter = segmenterWith(new DictionaryEntry("顧客", "customer"));
 
         List<Segment> segments = segmenter.segment("ABC123");
 
@@ -76,7 +76,7 @@ class WordSegmenterTest {
 
     @Test
     void splitsAtBoundaryBetweenDifferentCharacterClasses() {
-        WordSegmenter segmenter = segmenterWith(new DictionaryEntry("顧客", "customer", 0));
+        WordSegmenter segmenter = segmenterWith(new DictionaryEntry("顧客", "customer"));
 
         List<Segment> segments = segmenter.segment("顧客ABC");
 
@@ -87,7 +87,7 @@ class WordSegmenterTest {
 
     @Test
     void concatenationOfSegmentsEqualsOriginalInput() {
-        WordSegmenter segmenter = segmenterWith(new DictionaryEntry("顧客", "customer", 0));
+        WordSegmenter segmenter = segmenterWith(new DictionaryEntry("顧客", "customer"));
         String input = "顧客ABC検索123";
 
         List<Segment> segments = segmenter.segment(input);

@@ -31,7 +31,7 @@ class TranslationResolverTest {
 
     @Test
     void splitsMultiWordTargetTermIntoSeparateWords() {
-        Segment segment = new Segment("日時", Optional.of(new DictionaryEntry("日時", "date time", 0)), true);
+        Segment segment = new Segment("日時", Optional.of(new DictionaryEntry("日時", "date time")), true);
 
         List<String> words = resolver.resolve(List.of(segment));
 

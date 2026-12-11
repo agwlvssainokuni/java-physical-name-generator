@@ -76,7 +76,7 @@ curl -X POST http://localhost:8080/api/convert \
 
 ```java
 List<DictionarySource> sources = List.of(
-        new PropertiesDictionarySource(Path.of("dictionary/basic.properties")));
+        FileDictionarySource.of(Path.of("dictionary/basic.properties")));
 PhysicalNameConverter converter = new PhysicalNameConverter(sources);
 String physicalName = converter.convert("顧客名", CaseStyle.LOWER_CAMEL_CASE);
 ```

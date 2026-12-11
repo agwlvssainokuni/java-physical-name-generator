@@ -43,7 +43,7 @@ class LineConverterPropertyTest {
     private final LineConverter lineConverter = new LineConverter();
 
     private static PhysicalNameConverter converter() {
-        DictionarySource source = () -> List.of(new DictionaryEntry("顧客", "customer", 0));
+        DictionarySource source = () -> List.of(new DictionaryEntry("顧客", "customer"));
         return new PhysicalNameConverter(List.of(source));
     }
 

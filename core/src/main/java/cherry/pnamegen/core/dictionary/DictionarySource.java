@@ -26,7 +26,7 @@ public interface DictionarySource {
     /**
      * 辞書エントリ群を読み込んで返す。
      *
-     * @return 読み込んだ辞書エントリのリスト(読み込み順を保持する)
+     * @return 読み込んだ辞書エントリのリスト。並び順が優先順位を表す(先のエントリほど優先度が高い)
      */
     List<DictionaryEntry> load();
 }

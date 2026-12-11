@@ -33,7 +33,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 class ConvertFormControllerLogicTest {
 
     private static ConvertFormController controller() {
-        DictionarySource source = () -> List.of(new DictionaryEntry("顧客", "customer", 0));
+        DictionarySource source = () -> List.of(new DictionaryEntry("顧客", "customer"));
         return new ConvertFormController(new PhysicalNameConverter(List.of(source)));
     }
 

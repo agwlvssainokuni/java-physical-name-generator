@@ -18,7 +18,7 @@ package cherry.pnamegen.web;
 
 import cherry.pnamegen.core.PhysicalNameConverter;
 import cherry.pnamegen.core.dictionary.DictionarySource;
-import cherry.pnamegen.core.dictionary.DictionarySources;
+import cherry.pnamegen.core.dictionary.FileDictionarySource;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -40,7 +40,7 @@ public class WebDictionaryConfig {
     public PhysicalNameConverter physicalNameConverter(WebProperties properties) {
         List<DictionarySource> sources = new ArrayList<>();
         for (String path : properties.dictionaryFiles()) {
-            sources.add(DictionarySources.fromPath(Path.of(path)));
+            sources.add(FileDictionarySource.of(Path.of(path)));
         }
         return new PhysicalNameConverter(sources);
     }

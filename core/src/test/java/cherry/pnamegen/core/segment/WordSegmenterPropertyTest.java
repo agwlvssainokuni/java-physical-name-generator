@@ -36,9 +36,9 @@ class WordSegmenterPropertyTest {
 
     private static DictionarySource fixedDictionary() {
         return () -> List.of(
-                new DictionaryEntry("顧客", "customer", 0),
-                new DictionaryEntry("名", "name", 1),
-                new DictionaryEntry("ID", "ID", 2));
+                new DictionaryEntry("顧客", "customer"),
+                new DictionaryEntry("名", "name"),
+                new DictionaryEntry("ID", "ID"));
     }
 
     @Provide

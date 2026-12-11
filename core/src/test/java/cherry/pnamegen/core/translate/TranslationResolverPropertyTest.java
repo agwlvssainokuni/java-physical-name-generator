@@ -37,9 +37,9 @@ class TranslationResolverPropertyTest {
     @Provide
     Arbitrary<List<Segment>> segment() {
         Arbitrary<Segment> matchedSingleWord = Arbitraries.of("customer", "name", "order")
-                .map(word -> new Segment("x", Optional.of(new DictionaryEntry("x", word, 0)), false));
+                .map(word -> new Segment("x", Optional.of(new DictionaryEntry("x", word)), false));
         Arbitrary<Segment> matchedMultiWord = Arbitraries.of("date time", "unit price")
-                .map(phrase -> new Segment("x", Optional.of(new DictionaryEntry("x", phrase, 0)), false));
+                .map(phrase -> new Segment("x", Optional.of(new DictionaryEntry("x", phrase)), false));
         Arbitrary<Segment> unmatchedJapanese = Arbitraries.of("さとう", "けんさく", "とうきょう")
                 .map(text -> new Segment(text, Optional.empty(), true));
         Arbitrary<Segment> unmatchedAlphanumeric = Arbitraries.of("ABC", "123", "XY9")

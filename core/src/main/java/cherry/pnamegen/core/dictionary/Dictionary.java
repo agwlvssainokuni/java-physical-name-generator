@@ -25,6 +25,7 @@ import java.util.Optional;
 
 /**
  * 辞書エントリの集合。指定位置から始まる最長一致検索を提供する。
+ * 正規化後の見出し語が重複する場合は、先に現れたエントリ(ソースの指定順、ソース内の並び順)を優先する。
  * イミュータブルであり、構築後に内容が変わることはない(リロードは{@link DictionaryHolder}が担う)。
  */
 public class Dictionary {
@@ -35,11 +36,8 @@ public class Dictionary {
 
     public Dictionary(List<DictionarySource> sources) {
         List<DictionaryEntry> allEntries = new ArrayList<>();
-        int priority = 0;
         for (DictionarySource source : sources) {
-            for (DictionaryEntry entry : source.load()) {
-                allEntries.add(new DictionaryEntry(entry.sourceTerm(), entry.targetTerm(), priority++));
-            }
+            allEntries.addAll(source.load());
         }
         this.index = DictionaryIndex.build(allEntries);
         log.debug("辞書を構築しました。エントリ数={}", allEntries.size());

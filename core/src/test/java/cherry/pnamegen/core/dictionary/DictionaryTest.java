@@ -33,8 +33,8 @@ class DictionaryTest {
     @Test
     void prefersLongestMatchOverShorterMatch() {
         Dictionary dictionary = new Dictionary(List.of(fixed(List.of(
-                new DictionaryEntry("顧客", "customer", 0),
-                new DictionaryEntry("顧客名", "customer name", 1)))));
+                new DictionaryEntry("顧客", "customer"),
+                new DictionaryEntry("顧客名", "customer name")))));
 
         Optional<DictionaryEntry> match = dictionary.longestMatch("顧客名", 0);
 
@@ -45,7 +45,7 @@ class DictionaryTest {
     @Test
     void matchingIsCaseAndWidthInsensitive() {
         Dictionary dictionary = new Dictionary(List.of(fixed(List.of(
-                new DictionaryEntry("ID", "id", 0)))));
+                new DictionaryEntry("ID", "id")))));
 
         assertTrue(dictionary.longestMatch("id", 0).isPresent());
         assertTrue(dictionary.longestMatch("ID", 0).isPresent());
@@ -55,8 +55,8 @@ class DictionaryTest {
     @Test
     void firstEntryByPriorityWinsOnDuplicateNormalizedKey() {
         Dictionary dictionary = new Dictionary(List.of(fixed(List.of(
-                new DictionaryEntry("名", "name", 0),
-                new DictionaryEntry("名", "title", 1)))));
+                new DictionaryEntry("名", "name"),
+                new DictionaryEntry("名", "title")))));
 
         Optional<DictionaryEntry> match = dictionary.longestMatch("名", 0);
 
@@ -67,7 +67,7 @@ class DictionaryTest {
     @Test
     void returnsEmptyWhenNoEntryMatches() {
         Dictionary dictionary = new Dictionary(List.of(fixed(List.of(
-                new DictionaryEntry("顧客", "customer", 0)))));
+                new DictionaryEntry("顧客", "customer")))));
 
         assertTrue(dictionary.longestMatch("注文", 0).isEmpty());
     }
@@ -75,8 +75,8 @@ class DictionaryTest {
     @Test
     void combinesMultipleSourcesInGivenOrderForPriority() {
         Dictionary dictionary = new Dictionary(List.of(
-                fixed(List.of(new DictionaryEntry("名", "title", 0))),
-                fixed(List.of(new DictionaryEntry("名", "name", 0)))));
+                fixed(List.of(new DictionaryEntry("名", "title"))),
+                fixed(List.of(new DictionaryEntry("名", "name")))));
 
         Optional<DictionaryEntry> match = dictionary.longestMatch("名", 0);
 
