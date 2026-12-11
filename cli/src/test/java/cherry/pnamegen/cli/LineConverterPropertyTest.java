@@ -73,7 +73,7 @@ class LineConverterPropertyTest {
             lineConverter.convert(arguments, converter);
 
             String expectedPhysicalName = converter.convert(logicalName, CaseStyle.LOWER_CAMEL_CASE);
-            String expectedLine = logicalName + delimiter + expectedPhysicalName + System.lineSeparator();
+            String expectedLine = logicalName + delimiter + expectedPhysicalName + "\n";
             assertEquals(expectedLine, Files.readString(output, StandardCharsets.UTF_8));
         } finally {
             Files.deleteIfExists(tempDir.resolve("in.txt"));

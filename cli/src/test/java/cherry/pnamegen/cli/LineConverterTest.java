@@ -28,15 +28,18 @@ import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.PrintStream;
+import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 class LineConverterTest {
 
@@ -58,7 +61,7 @@ class LineConverterTest {
 
         lineConverter.convert(arguments, sampleConverter());
 
-        assertEquals("顧客,customer" + System.lineSeparator(), Files.readString(output, StandardCharsets.UTF_8));
+        assertEquals("顧客,customer" + "\n", Files.readString(output, StandardCharsets.UTF_8));
     }
 
     @Test
@@ -74,7 +77,7 @@ class LineConverterTest {
 
         lineConverter.convert(arguments, sampleConverter());
 
-        String expected = "顧客\tcustomer" + System.lineSeparator() + "顧客\tcustomer" + System.lineSeparator();
+        String expected = "顧客\tcustomer" + "\n" + "顧客\tcustomer" + "\n";
         assertEquals(expected, Files.readString(output, StandardCharsets.UTF_8));
     }
 
@@ -89,7 +92,7 @@ class LineConverterTest {
 
         lineConverter.convert(arguments, sampleConverter());
 
-        String sep = System.lineSeparator();
+        String sep = "\n";
         assertEquals("顧客\tcustomer" + sep + "顧客名\tcustomer_na" + sep + "検索\tkensaku" + sep,
                 Files.readString(output, StandardCharsets.UTF_8));
     }
@@ -106,7 +109,7 @@ class LineConverterTest {
 
         lineConverter.convert(arguments, sampleConverter());
 
-        assertEquals("顧客,customer" + System.lineSeparator(), Files.readString(output, StandardCharsets.UTF_8));
+        assertEquals("顧客,customer" + "\n", Files.readString(output, StandardCharsets.UTF_8));
     }
 
     @Test
@@ -120,7 +123,7 @@ class LineConverterTest {
 
         lineConverter.convert(arguments, sampleConverter());
 
-        assertEquals("," + System.lineSeparator(), Files.readString(output, StandardCharsets.UTF_8));
+        assertEquals("," + "\n", Files.readString(output, StandardCharsets.UTF_8));
     }
 
     @Test
@@ -134,7 +137,7 @@ class LineConverterTest {
 
         lineConverter.convert(arguments, sampleConverter());
 
-        assertEquals("顧客 => customer" + System.lineSeparator(), Files.readString(output, StandardCharsets.UTF_8));
+        assertEquals("顧客 => customer" + "\n", Files.readString(output, StandardCharsets.UTF_8));
     }
 
     @Test
@@ -167,8 +170,52 @@ class LineConverterTest {
             System.setOut(originalOut);
         }
 
-        assertEquals("顧客,customer" + System.lineSeparator(), outContent.toString(StandardCharsets.UTF_8));
+        assertEquals("顧客,customer" + "\n", outContent.toString(StandardCharsets.UTF_8));
         assertFalse(inClosed.get(), "標準入力が閉じられた");
         assertFalse(outClosed.get(), "標準出力が閉じられた");
+    }
+
+    @Test
+    void writesLfLineEndingsRegardlessOfOs(@TempDir Path tempDir) throws IOException {
+        Path input = tempDir.resolve("in.txt");
+        Files.writeString(input, "顧客\r\n顧客\r\n", StandardCharsets.UTF_8);
+        Path output = tempDir.resolve("out.txt");
+
+        lineConverter.convert(new CliArguments(List.of(input), List.of(), Optional.of(output),
+                CaseStyle.LOWER_CAMEL_CASE, ","), sampleConverter());
+
+        assertEquals("顧客,customer\n顧客,customer\n", Files.readString(output, StandardCharsets.UTF_8));
+    }
+
+    @Test
+    void skipsLeadingByteOrderMarkOfInputFile(@TempDir Path tempDir) throws IOException {
+        Path input = tempDir.resolve("in.txt");
+        Files.writeString(input, "\uFEFF顧客\n", StandardCharsets.UTF_8);
+        Path output = tempDir.resolve("out.txt");
+
+        lineConverter.convert(new CliArguments(List.of(input), List.of(), Optional.of(output),
+                CaseStyle.LOWER_CAMEL_CASE, ","), sampleConverter());
+
+        // BOMは論理名の一部として扱わない(出力に残らない)
+        assertEquals("顧客,customer\n", Files.readString(output, StandardCharsets.UTF_8));
+    }
+
+    @Test
+    void rejectsNonUtf8InputFileWithFileNameAndLineNumber(@TempDir Path tempDir) throws IOException {
+        Path input = tempDir.resolve("in.txt");
+        // 2行目のみShift_JISで書き込む(UTF-8として不正なバイト列になる)
+        byte[] line1 = "顧客\n".getBytes(StandardCharsets.UTF_8);
+        byte[] line2 = "検索\n".getBytes(Charset.forName("Shift_JIS"));
+        byte[] content = Arrays.copyOf(line1, line1.length + line2.length);
+        System.arraycopy(line2, 0, content, line1.length, line2.length);
+        Files.write(input, content);
+        Path output = tempDir.resolve("out.txt");
+
+        InvalidInputException e = assertThrows(InvalidInputException.class, () -> lineConverter.convert(
+                new CliArguments(List.of(input), List.of(), Optional.of(output), CaseStyle.LOWER_CAMEL_CASE, ","),
+                sampleConverter()));
+
+        assertEquals("入力ファイル(" + input + ")にUTF-8として解釈できないバイト列があります(2行目)。文字コードをUTF-8にしてください",
+                e.getMessage());
     }
 }

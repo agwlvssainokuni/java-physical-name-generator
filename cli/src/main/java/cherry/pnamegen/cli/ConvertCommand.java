@@ -132,7 +132,8 @@ public class ConvertCommand implements Callable<Integer> {
      */
     private static String messageOf(Throwable e) {
         String message = Objects.toString(e.getMessage(), "");
-        boolean userFacing = e instanceof IllegalArgumentException || e instanceof PhysicalNameConversionException;
+        boolean userFacing = e instanceof IllegalArgumentException || e instanceof PhysicalNameConversionException
+                || e instanceof InvalidInputException;
         if (userFacing && !message.isEmpty()) {
             return message;
         }

@@ -18,10 +18,8 @@ package cherry.pnamegen.cli;
 
 import cherry.pnamegen.core.PhysicalNameConverter;
 
-import java.io.BufferedReader;
 import java.io.BufferedWriter;
 import java.io.IOException;
-import java.io.InputStreamReader;
 import java.io.OutputStreamWriter;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -32,8 +30,13 @@ import java.util.Optional;
  * 入力(ファイル群またはstdin)から1行ずつ論理名を読み込み、{@link PhysicalNameConverter}で変換した
  * 物理名を追記して、出力(ファイルまたはstdout)に書き出す。空行も1行として扱い、区切り文字のみの行を出力する
  * (入力と出力の行を1対1に対応させるため)。
- * <p>
- * 開いたファイルは閉じるが、標準入力・標準出力は閉じない(出力はフラッシュのみ行う)。
+ * <ul>
+ * <li>入力はUTF-8として厳密に読む。先頭のBOMは読み飛ばし、不正なバイト列を含む場合は入力元と行番号を示して
+ * {@link InvalidInputException}を送出する(文字化けしたまま変換を続けることはしない)。行番号を正確に示すため、
+ * 入力は1つずつ全体を読み込んでから変換する。</li>
+ * <li>入力の改行はLF・CRLF・CRのいずれも受け付け、出力の改行はOSに関わらずLFとする。</li>
+ * <li>開いたファイルは閉じるが、標準入力・標準出力は閉じない(出力はフラッシュのみ行う)。</li>
+ * </ul>
  */
 public class LineConverter {
 
@@ -53,23 +56,20 @@ public class LineConverter {
     private void convertInputs(BufferedWriter writer, CliArguments arguments, PhysicalNameConverter converter)
             throws IOException {
         if (arguments.inputFiles().isEmpty()) {
-            BufferedReader reader = new BufferedReader(new InputStreamReader(System.in, StandardCharsets.UTF_8));
-            convertLines(reader, writer, arguments, converter);
+            convertText(StrictUtf8.decode(System.in.readAllBytes(), "標準入力"), writer, arguments, converter);
             return;
         }
         for (Path inputFile : arguments.inputFiles()) {
-            try (BufferedReader reader = Files.newBufferedReader(inputFile, StandardCharsets.UTF_8)) {
-                convertLines(reader, writer, arguments, converter);
-            }
+            String text = StrictUtf8.decode(Files.readAllBytes(inputFile), "入力ファイル(" + inputFile + ")");
+            convertText(text, writer, arguments, converter);
         }
     }
 
-    private void convertLines(BufferedReader reader, BufferedWriter writer, CliArguments arguments,
-                               PhysicalNameConverter converter) throws IOException {
-        String line;
-        while ((line = reader.readLine()) != null) {
+    private void convertText(String text, BufferedWriter writer, CliArguments arguments,
+                             PhysicalNameConverter converter) throws IOException {
+        for (String line : (Iterable<String>) text.lines()::iterator) {
             writer.write(converter.convertLine(line, arguments.caseStyle(), arguments.delimiter()));
-            writer.newLine();
+            writer.write('\n');
         }
     }
 }

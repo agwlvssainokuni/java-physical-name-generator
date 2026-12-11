@@ -20,6 +20,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 import java.io.IOException;
+import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -42,6 +43,11 @@ class CliProcessTest {
 
     private static Result run(String stdin, Map<String, String> env, List<String> jvmOptions, String... args)
             throws IOException, InterruptedException {
+        return run(stdin.getBytes(StandardCharsets.UTF_8), env, jvmOptions, args);
+    }
+
+    private static Result run(byte[] stdin, Map<String, String> env, List<String> jvmOptions, String... args)
+            throws IOException, InterruptedException {
         List<String> command = new ArrayList<>();
         command.add(Path.of(System.getProperty("java.home"), "bin", "java").toString());
         command.addAll(jvmOptions);
@@ -55,7 +61,7 @@ class CliProcessTest {
         builder.environment().putAll(env);
         Process process = builder.start();
         try (var in = process.getOutputStream()) {
-            in.write(stdin.getBytes(StandardCharsets.UTF_8));
+            in.write(stdin);
         }
         String stdout = new String(process.getInputStream().readAllBytes(), StandardCharsets.UTF_8);
         String stderr = new String(process.getErrorStream().readAllBytes(), StandardCharsets.UTF_8);
@@ -68,8 +74,8 @@ class CliProcessTest {
         Result result = run("顧客名\n検索機能\n", Map.of(), List.of());
 
         assertEquals(0, result.exitCode());
-        assertEquals("顧客名\tkokyakumei" + System.lineSeparator()
-                + "検索機能\tkensakuKinou" + System.lineSeparator(), result.stdout());
+        assertEquals("顧客名\tkokyakumei" + "\n"
+                + "検索機能\tkensakuKinou" + "\n", result.stdout());
         assertEquals("", result.stderr());
     }
 
@@ -78,7 +84,7 @@ class CliProcessTest {
         Result result = run("検索機能\n", Map.of(ConvertCommand.DEFAULT_CASE_ENV, "snake_case"), List.of());
 
         assertEquals(0, result.exitCode());
-        assertEquals("検索機能\tkensaku_kinou" + System.lineSeparator(), result.stdout());
+        assertEquals("検索機能\tkensaku_kinou" + "\n", result.stdout());
     }
 
     @Test
@@ -87,7 +93,7 @@ class CliProcessTest {
                 List.of("-D" + ConvertCommand.DEFAULT_CASE_PROPERTY + "=kebab-case"));
 
         assertEquals(0, result.exitCode());
-        assertEquals("検索機能\tkensaku-kinou" + System.lineSeparator(), result.stdout());
+        assertEquals("検索機能\tkensaku-kinou" + "\n", result.stdout());
     }
 
     @Test
@@ -96,7 +102,7 @@ class CliProcessTest {
                 "--case", "CamelCase");
 
         assertEquals(0, result.exitCode());
-        assertEquals("検索機能\tKensakuKinou" + System.lineSeparator(), result.stdout());
+        assertEquals("検索機能\tKensakuKinou" + "\n", result.stdout());
     }
 
     @Test
@@ -117,7 +123,7 @@ class CliProcessTest {
 
         assertEquals(0, result.exitCode());
         assertEquals("", result.stdout());
-        assertEquals("検索機能\tkensakuKinou" + System.lineSeparator(), Files.readString(output, StandardCharsets.UTF_8));
+        assertEquals("検索機能\tkensakuKinou" + "\n", Files.readString(output, StandardCharsets.UTF_8));
     }
 
     @Test
@@ -150,5 +156,24 @@ class CliProcessTest {
         assertEquals(0, result.exitCode());
         assertTrue(result.stdout().strip().matches("pnamegen \\d+\\.\\d+\\.\\d+.*"), result.stdout());
         assertEquals("", result.stderr());
+    }
+
+    @Test
+    void rejectsNonUtf8StandardInputInsteadOfConvertingGarbledText() throws Exception {
+        // Shift_JISの標準入力を文字化けしたまま変換せず、エラーとする
+        Result result = run("顧客名\n検索\n".getBytes(Charset.forName("Shift_JIS")), Map.of(), List.of());
+
+        assertEquals(1, result.exitCode());
+        assertEquals("", result.stdout());
+        assertEquals("エラー: 標準入力にUTF-8として解釈できないバイト列があります(1行目)。文字コードをUTF-8にしてください",
+                result.stderr().strip());
+    }
+
+    @Test
+    void skipsLeadingByteOrderMarkOfStandardInput() throws Exception {
+        Result result = run("\uFEFF検索\n", Map.of(), List.of());
+
+        assertEquals(0, result.exitCode());
+        assertEquals("検索\tkensaku\n", result.stdout());
     }
 }

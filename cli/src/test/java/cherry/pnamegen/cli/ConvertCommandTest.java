@@ -83,7 +83,7 @@ class ConvertCommandTest {
                 "--output", output.toString(), input.toString());
 
         assertEquals(0, exitCode);
-        assertEquals("顧客\tcustomer" + System.lineSeparator(), Files.readString(output, StandardCharsets.UTF_8));
+        assertEquals("顧客\tcustomer" + "\n", Files.readString(output, StandardCharsets.UTF_8));
     }
 
     @Test
@@ -100,7 +100,7 @@ class ConvertCommandTest {
                 "--output", output.toString(), input.toString());
 
         assertEquals(0, exitCode);
-        assertEquals("顧客名\tcustomerName" + System.lineSeparator(), Files.readString(output, StandardCharsets.UTF_8));
+        assertEquals("顧客名\tcustomerName" + "\n", Files.readString(output, StandardCharsets.UTF_8));
     }
 
     @Test
@@ -117,7 +117,7 @@ class ConvertCommandTest {
                 "--output", output.toString(), input.toString());
 
         assertEquals(0, exitCode);
-        assertEquals("顧客\tclient" + System.lineSeparator(), Files.readString(output, StandardCharsets.UTF_8));
+        assertEquals("顧客\tclient" + "\n", Files.readString(output, StandardCharsets.UTF_8));
     }
 
     @Test
@@ -132,7 +132,7 @@ class ConvertCommandTest {
                 input1.toString(), input2.toString());
 
         assertEquals(0, exitCode);
-        assertEquals("検索,kensaku" + System.lineSeparator() + "機能,kinou" + System.lineSeparator(),
+        assertEquals("検索,kensaku" + "\n" + "機能,kinou" + "\n",
                 Files.readString(output, StandardCharsets.UTF_8));
     }
 
@@ -145,7 +145,7 @@ class ConvertCommandTest {
         int exitCode = execute("--output", output.toString(), input.toString());
 
         assertEquals(0, exitCode);
-        assertEquals("検索機能\tkensakuKinou" + System.lineSeparator(), Files.readString(output, StandardCharsets.UTF_8));
+        assertEquals("検索機能\tkensakuKinou" + "\n", Files.readString(output, StandardCharsets.UTF_8));
     }
 
     @Test
@@ -160,7 +160,7 @@ class ConvertCommandTest {
             int exitCode = execute("--output", output.toString(), input.toString());
 
             assertEquals(0, exitCode);
-            assertEquals("検索機能\tKENSAKU_KINOU" + System.lineSeparator(),
+            assertEquals("検索機能\tKENSAKU_KINOU" + "\n",
                     Files.readString(output, StandardCharsets.UTF_8));
         } finally {
             if (original == null) {
@@ -272,7 +272,7 @@ class ConvertCommandTest {
         int exitCode = execute("--dictionary", csv.toString(), "--output", output.toString(), input.toString());
 
         assertEquals(0, exitCode);
-        assertEquals("顧客\tcustomer" + System.lineSeparator(), Files.readString(output, StandardCharsets.UTF_8));
+        assertEquals("顧客\tcustomer" + "\n", Files.readString(output, StandardCharsets.UTF_8));
     }
 
     @Test
@@ -286,7 +286,7 @@ class ConvertCommandTest {
         int exitCode = execute("--dictionary", tsv.toString(), "--output", output.toString(), input.toString());
 
         assertEquals(0, exitCode);
-        assertEquals("顧客\tcustomer" + System.lineSeparator(), Files.readString(output, StandardCharsets.UTF_8));
+        assertEquals("顧客\tcustomer" + "\n", Files.readString(output, StandardCharsets.UTF_8));
     }
 
     @Test
