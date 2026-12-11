@@ -26,7 +26,6 @@ import net.jqwik.api.Provide;
 
 import java.util.List;
 
-import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class TranslationResolverPropertyTest {
@@ -39,19 +38,29 @@ class TranslationResolverPropertyTest {
                 .map(word -> new Segment.Matched("x", new DictionaryEntry("x", word)));
         Arbitrary<Segment> matchedMultiWord = Arbitraries.of("date time", "unit price")
                 .map(phrase -> new Segment.Matched("x", new DictionaryEntry("x", phrase)));
-        Arbitrary<Segment> unmatchedJapanese = Arbitraries.of("さとう", "けんさく", "とうきょう")
+        // 助詞のみ(の)・読みを推定できない文字(𠮷)のように、単語を生まない日本語も含める
+        Arbitrary<Segment> unmatchedJapanese = Arbitraries.of("さとう", "けんさく", "とうきょう", "検索機能", "の", "𠮷")
                 .map(Segment.Japanese::new);
-        Arbitrary<Segment> unmatchedAlphanumeric = Arbitraries.of("ABC", "123", "XY9")
+        // ギリシャ文字のように、1つの部分から複数の単語を生む英数字も含める
+        Arbitrary<Segment> unmatchedAlphanumeric = Arbitraries.of("ABC", "123", "XY9", "ＩＤ", "café", "ΔT", "αβ")
                 .map(Segment.Other::new);
         return Arbitraries.oneOf(matchedSingleWord, matchedMultiWord, unmatchedJapanese, unmatchedAlphanumeric)
                 .list().ofMinSize(1).ofMaxSize(5);
     }
 
+    /**
+     * どの単語も空でないASCII英数字であり、辞書にヒットした部分・英数字の部分はそれぞれ1語以上を必ず生む
+     * (日本語の部分は、助詞のみ・読みを推定できない文字のみの場合に0語となり得る)。
+     */
     @Property
-    void nonEmptySegmentListProducesNonEmptyWordList(
+    void everyWordIsAsciiAndMatchedOrAlphanumericSegmentsAlwaysProduceWords(
             @ForAll("segment") List<Segment> segments) {
         List<String> words = resolver.resolve(segments);
-        assertFalse(words.isEmpty());
-        assertTrue(words.size() >= segments.size());
+
+        words.forEach(word -> assertTrue(word.matches("[A-Za-z0-9]+"), word));
+        long wordProducingSegments = segments.stream()
+                .filter(s -> s instanceof Segment.Matched || s instanceof Segment.Other)
+                .count();
+        assertTrue(words.size() >= wordProducingSegments, () -> segments + " -> " + words);
     }
 }

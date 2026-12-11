@@ -186,6 +186,18 @@ class RomajiConverterTest {
         assertEquals("kao", romaji("カッオ")); // 母音の前
     }
 
+    @ParameterizedTest
+    @CsvSource({
+            // 「ン」の後に母音・ヤ行が続いてもアポストロフィで区別しない(識別子に使えないため)。読みが曖昧になるのは仕様
+            "金融, kinyuu",
+            "千円, senen",
+            "原因, genin",
+            "単位, tani",
+    })
+    void syllabicNBeforeVowelOrYIsWrittenAsPlainN(String text, String expected) {
+        assertEquals(expected, romaji(text));
+    }
+
     @Test
     void longVowelMarkAfterSyllabicNAddsNothing() {
         assertEquals("an", romaji("アンー"));
