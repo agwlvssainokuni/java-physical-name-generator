@@ -117,10 +117,6 @@ String physicalName = converter.convert("顧客名", CaseStyle.LOWER_CAMEL_CASE)
 
 詳細は[core/README.md](core/README.md)を参照してください。
 
-## 開発ドキュメント
-
-本プロジェクトはAI-DLC(AI-Driven Development Lifecycle)ワークフローに沿って開発されています。要件定義・設計・実装の各成果物は [`aidlc-docs/`](aidlc-docs/) 配下にあります。
-
 ## ライセンス
 
 [Apache License 2.0](LICENSE)
