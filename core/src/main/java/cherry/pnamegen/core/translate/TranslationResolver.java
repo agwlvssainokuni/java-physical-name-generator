@@ -46,7 +46,13 @@ public class TranslationResolver {
                         }
                     }
                 }
-                case Segment.Japanese japanese -> words.add(romajiConverter.toRomaji(japanese.text()));
+                case Segment.Japanese japanese -> {
+                    // 読みを推定できない文字のみからなる場合は空になるため、単語として採用しない
+                    String romaji = romajiConverter.toRomaji(japanese.text());
+                    if (!romaji.isEmpty()) {
+                        words.add(romaji);
+                    }
+                }
                 case Segment.Other other -> words.add(Characters.toHalfWidth(other.text()));
             }
         }

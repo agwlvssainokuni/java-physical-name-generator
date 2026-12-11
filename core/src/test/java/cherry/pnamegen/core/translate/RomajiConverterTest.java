@@ -17,6 +17,8 @@
 package cherry.pnamegen.core.translate;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
@@ -32,6 +34,48 @@ class RomajiConverterTest {
     @Test
     void convertsKanjiViaEstimatedReading() {
         assertEquals("kensaku", converter.toRomaji("検索"));
+    }
+
+    @ParameterizedTest
+    @CsvSource({
+            "ファイル, fairu",
+            "フォーム, foomu",
+            "ウィンドウ, windou",
+            "ウェブ, webu",
+            "ヴァイオリン, vaiorin",
+            "ディスク, disuku",
+            "パーティー, paatii",
+            "チェック, chekku",
+            "シェア, shea",
+            "ジェット, jetto",
+            "ツァー, tsaa",
+            "クォーツ, kwootsu",
+    })
+    void convertsForeignSoundsWrittenWithSmallKana(String katakana, String expected) {
+        assertEquals(expected, converter.toRomaji(katakana));
+    }
+
+    @Test
+    void geminateConsonantBeforeChIsWrittenAsT() {
+        assertEquals("matchi", converter.toRomaji("マッチ"));
+        assertEquals("kitchin", converter.toRomaji("キッチン"));
+    }
+
+    @Test
+    void lonelySmallKanaIsNotDropped() {
+        assertEquals("a", converter.toRomaji("ァ"));
+        assertEquals("yu", converter.toRomaji("ュ"));
+    }
+
+    @Test
+    void normalizesHalfWidthKatakanaBeforeConversion() {
+        assertEquals("kana", converter.toRomaji("ｶﾅ"));
+        assertEquals("gaido", converter.toRomaji("ｶﾞｲﾄﾞ"));
+    }
+
+    @Test
+    void convertsKanjiWithIterationMark() {
+        assertEquals("sasaki", converter.toRomaji("佐々木"));
     }
 
     @Test

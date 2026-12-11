@@ -21,6 +21,7 @@ import cherry.pnamegen.core.text.Characters;
 import com.atilika.kuromoji.ipadic.Token;
 import com.atilika.kuromoji.ipadic.Tokenizer;
 
+import java.text.Normalizer;
 import java.util.List;
 
 /**
@@ -57,7 +58,9 @@ public class RomajiConverter {
      */
     public String toRomaji(String japaneseText) {
         StringBuilder katakanaReading = new StringBuilder();
-        List<Token> tokens = tokenizer.tokenize(japaneseText);
+        // 半角カタカナ→全角カタカナ、互換漢字→統合漢字等の表記揺れを正規化してから形態素解析する
+        String normalized = Normalizer.normalize(japaneseText, Normalizer.Form.NFKC);
+        List<Token> tokens = tokenizer.tokenize(normalized);
         for (Token token : tokens) {
             String reading = token.getReading();
             if (reading == null || reading.equals("*")) {

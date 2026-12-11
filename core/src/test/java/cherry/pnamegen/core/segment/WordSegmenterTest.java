@@ -64,6 +64,22 @@ class WordSegmenterTest {
     }
 
     @Test
+    void keepsIterationMarkAndSurrogatePairKanjiInsideJapaneseRun() {
+        WordSegmenter segmenter = segmenterWith(new DictionaryEntry("顧客", "customer"));
+
+        assertEquals(List.of(new Segment.Japanese("佐々木")), segmenter.segment("佐々木"));
+        assertEquals(List.of(new Segment.Japanese("𠮷野家")), segmenter.segment("𠮷野家"));
+        assertEquals(List.of(new Segment.Japanese("ｶﾅﾒｲ")), segmenter.segment("ｶﾅﾒｲ"));
+    }
+
+    @Test
+    void neverSplitsASurrogatePair() {
+        WordSegmenter segmenter = segmenterWith(new DictionaryEntry("顧客", "customer"));
+
+        assertEquals(List.of(new Segment.Other("AB"), new Segment.Japanese("𠮷")), segmenter.segment("AB𠮷"));
+    }
+
+    @Test
     void splitsAtBoundaryBetweenDifferentCharacterClasses() {
         WordSegmenter segmenter = segmenterWith(new DictionaryEntry("顧客", "customer"));
 

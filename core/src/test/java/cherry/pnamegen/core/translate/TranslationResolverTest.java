@@ -47,6 +47,14 @@ class TranslationResolverTest {
     }
 
     @Test
+    void dropsJapaneseSegmentWhoseReadingCannotBeEstimated() {
+        // 「𠮷」は形態素解析辞書に読みがないため、ローマ字が空になる
+        List<String> words = resolver.resolve(List.of(new Segment.Japanese("𠮷"), new Segment.Other("ID")));
+
+        assertEquals(List.of("ID"), words);
+    }
+
+    @Test
     void normalizesFullWidthAlphanumericPassthroughToHalfWidth() {
         Segment segment = new Segment.Other("ＩＤ");
 

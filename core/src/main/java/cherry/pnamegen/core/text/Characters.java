@@ -20,6 +20,7 @@ import java.util.Set;
 
 /**
  * 文字種の判定と文字表記の変換を行うユーティリティ。
+ * 文字種の判定は、サロゲートペアで表される文字(CJK統合漢字拡張B以降等)も扱えるよう、コードポイント単位で行う。
  */
 public class Characters {
 
@@ -29,21 +30,35 @@ public class Characters {
     /** ひらがな(U+3041〜U+3096)とカタカナ(U+30A1〜U+30F6)とのコードポイント差。 */
     private static final int KATAKANA_OFFSET = 0x60;
 
-    /** 日本語の文字とみなすUnicodeブロック。 */
-    private static final Set<Character.UnicodeBlock> JAPANESE_BLOCKS = Set.of(
-            Character.UnicodeBlock.HIRAGANA,
-            Character.UnicodeBlock.KATAKANA,
-            Character.UnicodeBlock.CJK_UNIFIED_IDEOGRAPHS);
+    /** 日本語の文字とみなす用字(Unicode Script)。半角カタカナ・CJK統合漢字の拡張領域・互換漢字・「々」等を含む。 */
+    private static final Set<Character.UnicodeScript> JAPANESE_SCRIPTS = Set.of(
+            Character.UnicodeScript.HIRAGANA,
+            Character.UnicodeScript.KATAKANA,
+            Character.UnicodeScript.HAN);
+
+    /**
+     * 用字が{@link Character.UnicodeScript#COMMON}(ひらがな・カタカナ・漢字のいずれにも属さない)だが、
+     * 日本語の語の一部として現れる文字。
+     */
+    private static final Set<Integer> JAPANESE_COMMON_CHARS = Set.of(
+            (int) 'ー', // 長音記号
+            (int) 'ｰ', // 半角長音記号
+            (int) '゛', (int) '゜', // 濁点・半濁点
+            (int) 'ﾞ', (int) 'ﾟ', // 半角濁点・半濁点
+            (int) '〆', // しめ
+            (int) '・'); // 中黒
 
     private Characters() {
     }
 
     /**
-     * 日本語の文字(ひらがな・カタカナ・漢字)かどうかを判定する。
+     * 日本語の文字(ひらがな・カタカナ・漢字、およびそれらと共に用いられる長音記号等)かどうかを判定する。
+     *
+     * @param codePoint 判定対象のコードポイント
      */
-    public static boolean isJapanese(char c) {
-        Character.UnicodeBlock block = Character.UnicodeBlock.of(c);
-        return block != null && JAPANESE_BLOCKS.contains(block);
+    public static boolean isJapanese(int codePoint) {
+        return JAPANESE_SCRIPTS.contains(Character.UnicodeScript.of(codePoint))
+                || JAPANESE_COMMON_CHARS.contains(codePoint);
     }
 
     /**

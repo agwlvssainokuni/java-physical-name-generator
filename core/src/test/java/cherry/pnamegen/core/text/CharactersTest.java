@@ -33,11 +33,33 @@ class CharactersTest {
     }
 
     @Test
+    void isJapaneseAcceptsIterationMarksAndKanjiOutsideTheBasicBlock() {
+        assertTrue(Characters.isJapanese('々'));
+        assertTrue(Characters.isJapanese('〆'));
+        assertTrue(Characters.isJapanese('〇'));
+        assertTrue(Characters.isJapanese('㐂')); // CJK統合漢字拡張A
+        assertTrue(Characters.isJapanese("𠮷".codePointAt(0))); // CJK統合漢字拡張B(サロゲートペア)
+        assertTrue(Characters.isJapanese('﨑')); // CJK互換漢字
+    }
+
+    @Test
+    void isJapaneseAcceptsHalfWidthKatakanaAndSoundMarks() {
+        assertTrue(Characters.isJapanese('ｶ'));
+        assertTrue(Characters.isJapanese('ｰ'));
+        assertTrue(Characters.isJapanese('ﾞ'));
+        assertTrue(Characters.isJapanese('ﾟ'));
+        assertTrue(Characters.isJapanese('ㇰ')); // カタカナ拡張(小書き)
+    }
+
+    @Test
     void isJapaneseRejectsAsciiAndFullWidthAlphanumerics() {
         assertFalse(Characters.isJapanese('A'));
         assertFalse(Characters.isJapanese('1'));
         assertFalse(Characters.isJapanese('Ａ'));
         assertFalse(Characters.isJapanese('_'));
+        assertFalse(Characters.isJapanese(' '));
+        assertFalse(Characters.isJapanese('('));
+        assertFalse(Characters.isJapanese('、'));
     }
 
     @Test

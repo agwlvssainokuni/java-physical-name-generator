@@ -45,6 +45,18 @@ class KanaRomajiTable {
         put(DIGRAPHS, "ビャ", "bya"); put(DIGRAPHS, "ビュ", "byu"); put(DIGRAPHS, "ビョ", "byo");
         put(DIGRAPHS, "ピャ", "pya"); put(DIGRAPHS, "ピュ", "pyu"); put(DIGRAPHS, "ピョ", "pyo");
 
+        // 外来語音(小書きの母音字等との組み合わせ)
+        put(DIGRAPHS, "ファ", "fa"); put(DIGRAPHS, "フィ", "fi"); put(DIGRAPHS, "フェ", "fe"); put(DIGRAPHS, "フォ", "fo"); put(DIGRAPHS, "フュ", "fyu");
+        put(DIGRAPHS, "ティ", "ti"); put(DIGRAPHS, "ディ", "di"); put(DIGRAPHS, "テュ", "tyu"); put(DIGRAPHS, "デュ", "dyu");
+        put(DIGRAPHS, "トゥ", "tu"); put(DIGRAPHS, "ドゥ", "du");
+        put(DIGRAPHS, "ウィ", "wi"); put(DIGRAPHS, "ウェ", "we"); put(DIGRAPHS, "ウォ", "wo");
+        put(DIGRAPHS, "ヴァ", "va"); put(DIGRAPHS, "ヴィ", "vi"); put(DIGRAPHS, "ヴェ", "ve"); put(DIGRAPHS, "ヴォ", "vo"); put(DIGRAPHS, "ヴュ", "vyu");
+        put(DIGRAPHS, "シェ", "she"); put(DIGRAPHS, "ジェ", "je"); put(DIGRAPHS, "チェ", "che");
+        put(DIGRAPHS, "ツァ", "tsa"); put(DIGRAPHS, "ツィ", "tsi"); put(DIGRAPHS, "ツェ", "tse"); put(DIGRAPHS, "ツォ", "tso");
+        put(DIGRAPHS, "イェ", "ye");
+        put(DIGRAPHS, "クァ", "kwa"); put(DIGRAPHS, "クィ", "kwi"); put(DIGRAPHS, "クェ", "kwe"); put(DIGRAPHS, "クォ", "kwo");
+        put(DIGRAPHS, "グァ", "gwa");
+
         put(MONOGRAPHS, "ア", "a"); put(MONOGRAPHS, "イ", "i"); put(MONOGRAPHS, "ウ", "u"); put(MONOGRAPHS, "エ", "e"); put(MONOGRAPHS, "オ", "o");
         put(MONOGRAPHS, "カ", "ka"); put(MONOGRAPHS, "キ", "ki"); put(MONOGRAPHS, "ク", "ku"); put(MONOGRAPHS, "ケ", "ke"); put(MONOGRAPHS, "コ", "ko");
         put(MONOGRAPHS, "ガ", "ga"); put(MONOGRAPHS, "ギ", "gi"); put(MONOGRAPHS, "グ", "gu"); put(MONOGRAPHS, "ゲ", "ge"); put(MONOGRAPHS, "ゴ", "go");
@@ -61,6 +73,11 @@ class KanaRomajiTable {
         put(MONOGRAPHS, "ラ", "ra"); put(MONOGRAPHS, "リ", "ri"); put(MONOGRAPHS, "ル", "ru"); put(MONOGRAPHS, "レ", "re"); put(MONOGRAPHS, "ロ", "ro");
         put(MONOGRAPHS, "ワ", "wa"); put(MONOGRAPHS, "ヲ", "o"); put(MONOGRAPHS, "ン", "n");
         put(MONOGRAPHS, "ヴ", "vu");
+        put(MONOGRAPHS, "ヰ", "i"); put(MONOGRAPHS, "ヱ", "e");
+        // 単独で現れた小書きの仮名(上記の組み合わせに該当しない場合)
+        put(MONOGRAPHS, "ァ", "a"); put(MONOGRAPHS, "ィ", "i"); put(MONOGRAPHS, "ゥ", "u"); put(MONOGRAPHS, "ェ", "e"); put(MONOGRAPHS, "ォ", "o");
+        put(MONOGRAPHS, "ャ", "ya"); put(MONOGRAPHS, "ュ", "yu"); put(MONOGRAPHS, "ョ", "yo"); put(MONOGRAPHS, "ヮ", "wa");
+        put(MONOGRAPHS, "ヵ", "ka"); put(MONOGRAPHS, "ヶ", "ke");
     }
 
     private static void put(Map<String, String> map, String kana, String romaji) {
@@ -78,9 +95,10 @@ class KanaRomajiTable {
             char c = katakana.charAt(i);
 
             if (c == 'ッ') {
+                // 促音は後続の子音を重ねる。ただし「チ」系(ch〜)の前ではヘボン式に従い「t」とする(例: マッチ→matchi)
                 String next = lookupAhead(katakana, i + 1);
                 if (next != null && !next.isEmpty() && !isVowel(next.charAt(0))) {
-                    result.append(next.charAt(0));
+                    result.append(next.startsWith("ch") ? 't' : next.charAt(0));
                 }
                 i++;
                 continue;

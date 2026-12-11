@@ -50,13 +50,14 @@ public class WordSegmenter {
                 result.add(new Segment.Matched(input.substring(index, index + matchedLength), match.get()));
                 index += matchedLength;
             } else {
-                boolean japaneseRun = Characters.isJapanese(input.charAt(index));
+                // サロゲートペアを分断しないよう、コードポイント単位で進める
+                boolean japaneseRun = Characters.isJapanese(input.codePointAt(index));
                 int start = index;
-                index++;
+                index += Character.charCount(input.codePointAt(index));
                 while (index < length
-                        && Characters.isJapanese(input.charAt(index)) == japaneseRun
+                        && Characters.isJapanese(input.codePointAt(index)) == japaneseRun
                         && dictionary.longestMatch(input, index).isEmpty()) {
-                    index++;
+                    index += Character.charCount(input.codePointAt(index));
                 }
                 String text = input.substring(start, index);
                 result.add(japaneseRun ? new Segment.Japanese(text) : new Segment.Other(text));
