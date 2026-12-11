@@ -38,8 +38,8 @@
 | core | [TranslationResolver](core/TranslationResolver.md) | TranslationResolverTest、TranslationResolverPropertyTest | 8 | 16 | 12 | 0 |
 | core | [WordSegmenter](core/WordSegmenter.md) | WordSegmenterTest、WordSegmenterPropertyTest | 28 | 39 | 19 | 0 |
 | cli | [Architecture](cli/Architecture.md) | ArchitectureTest | 3 | 14 | 6 | 0 |
-| cli | [ConvertCommand](cli/ConvertCommand.md) | ConvertCommandTest、CliProcessTest | 36 | 51 | 39 | 0 |
-| cli | [LineConverter](cli/LineConverter.md) | LineConverterTest、LineConverterPropertyTest | 8 | 19 | 15 | 0 |
+| cli | [ConvertCommand](cli/ConvertCommand.md) | ConvertCommandTest、CliProcessTest | 38 | 54 | 43 | 0 |
+| cli | [LineConverter](cli/LineConverter.md) | LineConverterTest、LineConverterPropertyTest | 11 | 23 | 22 | 0 |
 | web | [Architecture](web/Architecture.md) | ArchitectureTest | 2 | 10 | 4 | 0 |
 | web | [CaseStyleTokenValidator](web/CaseStyleTokenValidator.md) | CaseStyleTokenValidatorTest | 14 | 20 | 6 | 0 |
 | web | [ConvertApiController](web/ConvertApiController.md) | ConvertApiControllerTest | 12 | 20 | 13 | 0 |
@@ -48,7 +48,7 @@
 | web | [ReloadActuatorEndpoint](web/ReloadActuatorEndpoint.md) | ReloadActuatorEndpointTest、ReloadActuatorEndpointDictionaryTest | 7 | 11 | 14 | 0 |
 | web | [RequestBodySizeLimitFilter](web/RequestBodySizeLimitFilter.md) | RequestBodySizeLimitTest、ConvertFormControllerTest、GlobalApiExceptionHandlerTest | 10 | 10 | 7 | 0 |
 | web | [SecurityConfig](web/SecurityConfig.md) | SecurityConfigTest(ほかに間接的な検証を含む) | 17 | 14 | 18 | 0 |
-| **合計** | **24ファイル** | **テストメソッド284件(すべて対応表に記載)** | **502** | **555** | **394** | **0** |
+| **合計** | **24ファイル** | **テストメソッド300件(すべて対応表に記載)** | **507** | **562** | **405** | **0** |
 
 ## 横断的な所見
 
@@ -65,6 +65,8 @@
 - スレッドセーフ性(辞書のリロードのアトミック性、トークナイザ・翻字器の共有)、Kuromoji・ICU4Jの初期化失敗、管理用ポートに外部のアドレスから接続できないこと、ログレベルの使い分け。各PCLの「3. 変換メモ」に理由を記載。
 
 ### 初版以降に解消したもの
+- **cliの入力の文字コードの扱いを統一**: 入力ファイル・標準入力をUTF-8として厳密に読み、不正なバイト列は入力元と行番号を示してエラーとするよう修正(以前は、入力ファイルは原因のわかりにくいエラー、標準入力は文字化けしたまま変換して終了コード0)。先頭のBOMは読み飛ばす。出力の改行はOSに関わらずLFに統一(WEB UIと同じ)。→ [LineConverter](cli/LineConverter.md)、[ConvertCommand](cli/ConvertCommand.md)
+- **PCLの整合性の自動検査**: `scripts/check_pcl.py`をCIで実行。なお、このスクリプトの作成時に、それまでの手作業の照合が複数行の`@CsvSource`を持つパラメータ化テスト(11件)を照合対象から漏らしていたことが判明した(PCLの対応表には記載済みであり、漏れはなかった)。
 - **検証の弱いプロパティテストの修正**: `WordSegmenter`は区切り文字・全角/アクセント付き/ギリシャ文字・拡張漢字を含む入力で「分割結果の連結=入力から区切り文字を除いたもの」と「各部分の文字種の一貫性」を検証、`TranslationResolver`は単語を生まない日本語(助詞のみ・読めない文字)や複数語を生む英数字を含む入力で「どの単語もASCII英数字」「辞書・英数字の部分は必ず1語以上」を検証するよう変更。不具合を意図的に入れてプロパティが失敗することも確認。→ [WordSegmenter](core/WordSegmenter.md)、[TranslationResolver](core/TranslationResolver.md)
 - **「要確認」の解消**(残り0件): 仕様を決定して実装(WEB UIのダウンロードで入力エラーがある場合はフォーム画面にエラーを表示、変換結果の改行コードをLFに固定)、テスト・コードで解消(`module-info`の検証、管理用ポートへのセキュリティ設定の適用の検証、標準入出力を閉じない、辞書の検索位置の範囲外を例外とする、webのArchUnitルールを許可リスト方式に変更、OS依存のエラーメッセージの比較を緩和等)、仕様として許容しREADME・Javadocに明記(上記「既知の制約」、空行は区切り文字のみの行、HSTSはTLS終端の構成が前提、coreのルートとサブパッケージの相互依存)。
 - **仕様の決定と実装**: `case`が空・空白のみの場合は`必須項目です`に統一(以前は検証の評価順しだいでどちらのメッセージが返るか不定)。辞書のリロードに失敗した場合は`500`と`{"error": "辞書の再読み込みに失敗しました。以前の辞書を引き続き使用します"}`で応答。cliの`-V`でバージョン(`gradle.properties`の`version`)を表示。→ [ConvertApiController](web/ConvertApiController.md)、[ReloadActuatorEndpoint](web/ReloadActuatorEndpoint.md)、[ConvertCommand](cli/ConvertCommand.md)
@@ -75,5 +77,11 @@
 - **テストの追加(2回目)**: PCLの「テストなし」の項目のうち、仕様が明確で決定的に検証できるものを網羅(テストメソッド185件→261件、チェック項目325件→449件)。主なもの: 辞書のリロードが実際に反映されることとリロード失敗時に旧辞書が保持されること(`ReloadActuatorEndpointDictionaryTest`を新設、実サーバで検証)、cliの`--help`・変換エラー・debugログのスタックトレース・引数エラーの優先順位、チャンク転送のボディ上限の境界値、各クラスの境界値・分岐(BOMのみのファイル、辞書側の全角の見出し語、最長一致、拗音・促音、`convertLines`の遅延評価等)。
 
 ## 更新方法
+
+PCLとテストの整合性は、次のスクリプトで検査できます(CIでも`./gradlew build`の後に実行します)。表の体裁、すべてのテストメソッドが対応表に記載されていること、対応表が存在しないテストを参照していないことを検査し、問題があれば終了コード1で終了します。
+
+```sh
+python3 scripts/check_pcl.py
+```
 
 テストを追加・変更した場合は、既存のPCLとテストコードを突き合わせて差分を反映します(`DIFF_SYNC`)。行・列は論理順に再構成・再採番して構いませんが、各PCLの「2. 対応表」で列とテストメソッドの対応を保ってください。
