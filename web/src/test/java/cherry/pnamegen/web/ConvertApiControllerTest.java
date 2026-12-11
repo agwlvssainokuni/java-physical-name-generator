@@ -62,11 +62,19 @@ class ConvertApiControllerTest {
     }
 
     @Test
+    void returns400ForBlankInputWithItsJsonName() throws Exception {
+        mockMvc.perform(post("/api/convert").contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"input\":\" \",\"case\":\"camelCase\"}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.error").value("input: input is required"));
+    }
+
+    @Test
     void returns400ForInvalidCase() throws Exception {
         mockMvc.perform(post("/api/convert").contentType(MediaType.APPLICATION_JSON)
                         .content("{\"input\":\"顧客名\",\"case\":\"bogus\"}"))
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.error").value("caseToken: " + CaseStyleTokenValidator.MESSAGE));
+                .andExpect(jsonPath("$.error").value("case: " + CaseStyleTokenValidator.MESSAGE));
     }
 
     @Test
@@ -74,6 +82,6 @@ class ConvertApiControllerTest {
         mockMvc.perform(post("/api/convert").contentType(MediaType.APPLICATION_JSON)
                         .content("{\"input\":\"顧客名\"}"))
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.error").value("caseToken: case is required"));
+                .andExpect(jsonPath("$.error").value("case: case is required"));
     }
 }

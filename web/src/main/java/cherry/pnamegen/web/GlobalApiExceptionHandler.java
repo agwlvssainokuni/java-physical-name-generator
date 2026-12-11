@@ -17,6 +17,7 @@
 package cherry.pnamegen.web;
 
 import cherry.pnamegen.core.PhysicalNameConversionException;
+import com.fasterxml.jackson.annotation.JsonProperty;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
@@ -45,12 +46,27 @@ public class GlobalApiExceptionHandler {
     /** 入力検証エラー(必須項目の欠落、不正なケーススタイル等)。 */
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<ErrorResponse> handleValidation(MethodArgumentNotValidException e) {
+        Class<?> requestType = e.getParameter().getParameterType();
         String message = e.getBindingResult().getFieldErrors().stream()
                 .findFirst()
-                .map(fieldError -> fieldError.getField() + ": " + fieldError.getDefaultMessage())
+                .map(fieldError -> jsonPropertyName(requestType, fieldError.getField()) + ": "
+                        + fieldError.getDefaultMessage())
                 .orElse("不正なリクエストです");
         log.debug("入力検証エラー", e);
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new ErrorResponse(message));
+    }
+
+    /**
+     * 項目名を、クライアントが送信したJSON上のキーに読み替える(例: {@code caseToken}→{@code case})。
+     * {@code @JsonProperty}で名前が指定されていない項目や、入れ子の項目はそのまま返す。
+     */
+    static String jsonPropertyName(Class<?> type, String fieldName) {
+        try {
+            JsonProperty property = type.getDeclaredField(fieldName).getAnnotation(JsonProperty.class);
+            return (property == null || property.value().isEmpty()) ? fieldName : property.value();
+        } catch (NoSuchFieldException e) {
+            return fieldName;
+        }
     }
 
     /** リクエストボディがJSONとして解釈できない。 */

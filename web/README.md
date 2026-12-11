@@ -29,7 +29,7 @@ java -jar web/build/libs/web.jar \
 エラー時は、次の形式のJSONで応答します。
 
 ```json
-{"error": "caseToken: 不正なケーススタイルです(camelCase/CamelCase/snake_case/SNAKE_CASE/kebab-case/KEBAB-CASEのいずれかを指定してください)"}
+{"error": "case: 不正なケーススタイルです(camelCase/CamelCase/snake_case/SNAKE_CASE/kebab-case/KEBAB-CASEのいずれかを指定してください)"}
 ```
 
 | ステータス | 原因 |

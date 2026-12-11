@@ -58,4 +58,15 @@ class GlobalApiExceptionHandlerTest {
         assertEquals(HttpStatus.CONFLICT, response.getStatusCode());
         assertEquals("競合しています", response.getBody().error());
     }
+
+    @Test
+    void jsonPropertyNameUsesJsonPropertyAnnotation() {
+        assertEquals("case", GlobalApiExceptionHandler.jsonPropertyName(ConvertRequest.class, "caseToken"));
+    }
+
+    @Test
+    void jsonPropertyNameFallsBackToFieldName() {
+        assertEquals("input", GlobalApiExceptionHandler.jsonPropertyName(ConvertRequest.class, "input"));
+        assertEquals("nested.path", GlobalApiExceptionHandler.jsonPropertyName(ConvertRequest.class, "nested.path"));
+    }
 }
