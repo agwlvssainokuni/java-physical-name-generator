@@ -67,14 +67,18 @@
 ## 3. 変換メモ・抜け漏れ/要確認事項
 - 各`@Test`は単一の入力パターン・検証の組合せのため、1メソッド=1列とした(分割なし)。`@ParameterizedTest`の`returns400WithRequiredMessageForBlankCase`は`@ValueSource`2値をC11/C12に分割した。
 - `returns400ForMissingInput`(C03)はメソッド名が「欠落」だが実際の入力は空文字`""`である。従来は`$.error`の存在のみを確認していたが、今回値`input: 必須項目です`(README: `input`の欠落は400、`@NotBlank`のメッセージ)まで検証するよう強化し、C03のOU-3.2に◯を追加した(OU-3.1も引き続き満たす)。`input`キー自体の欠落(IN-2.6)は今回追加したテストで解消(C09)。
-- `case`の空文字・空白のみ(IN-3.5)はテスト未作成。`@NotBlank`と`@CaseStyleToken`の両方が違反となり、`GlobalApiExceptionHandler`は`getFieldErrors().findFirst()`を採用するため、どちらのメッセージが返るかは制約の評価順に依存する。[要確認: 期待するメッセージ]。`input`・`case`が同時に不正な場合の優先順位も同様に未テスト。
+- `case`の空文字・空白のみ(IN-3.5)はテスト未作成。`@NotBlank`と`@CaseStyleToken`の両方が違反となり、`GlobalApiExceptionHandler`は`getFieldErrors().findFirst()`を採用するため、どちらのメッセージが返るかは制約の評価順に依存する(期待するメッセージが未決だった)。`input`・`case`が同時に不正な場合の優先順位も同様に未テスト。
   - → 仕様を決定し実装(今回のテストで検証): `case`の空文字・空白のみは「未入力」として扱い、`@CaseStyleToken`(`CaseStyleTokenValidator`)では有効とするため、違反は`@NotBlank`のみとなり、`case: 必須項目です`が決定的に返る(IN-3.5.1/IN-3.5.2 → OU-3.5、C11・C12)。`input`・`case`が同時に不正な場合の優先順位は引き続き未テスト。
-- 1,000文字の境界は半角英字のみで確認。`@Size`はUTF-16のコード単位で数えるため、サロゲートペア(絵文字等)を含む場合は見かけの文字数と異なる。[要確認: README「1,000文字」の数え方]
+  - → 解消: 決定済み・テスト済み(C11・C12)。未決の事項は残っていない。
+- 1,000文字の境界は半角英字のみで確認。`@Size`はUTF-16のコード単位で数えるため、サロゲートペア(絵文字等)を含む場合は見かけの文字数と異なる。README「1,000文字」の数え方が未決だった。
+  - → 解消(仕様として明記): 文字数はJavaの`char`(UTF-16のコード単位)で数え、サロゲートペア(絵文字や`𠮷`等)は1文字で2と数えることを`web/README.md`の「入力の上限」に明記した(上限は処理量を抑えるための目安)。サロゲートペアを含む境界値のテストは作成していない(`@Size`の既定の数え方どおりのため)。
 - IN-4.3/OU-1.3(64KB超→413)は`RequestBodySizeLimitFilter`(`RequestBodySizeLimitTest`)の分担。IN-5.1/OU-1.4(500)は`GlobalApiExceptionHandlerTest`の単体テストで確認されているが、APIを通した結合テストは未作成。
 - 正常系は`kebab-case`の1種類のみで`$.output`を検証(C02は200のみ)。他のケーススタイルの変換結果はcoreモジュールの分担。`RequestBodySizeLimitTest#acceptsChunkedBodyWithinTheLimit`でも`camelCase`の正常応答(`customerName`)を実HTTP経由で確認している。
 - 正常応答・エラー応答のContent-Type(application/json)はテストで未確認。
 - C10の405は、`@PostMapping`のみのパスに対するメソッド不一致としてSpring MVCがハンドラの呼び出し前(ハンドラの選択時)に判定するもので、`ConvertApiController`・`GlobalApiExceptionHandler`(`@RestController`のみが対象)の処理は経由しない。そのためステータスのみを確認し、応答本文・Content-Typeは確認していない(Spring既定の応答)。
 - DIFF_SYNC(差分反映): 列C09(`returns400ForMissingInputKey`)、C10(`returns405ForGetRequest`)を追加し、既存列C03(`returns400ForMissingInput`)にOU-3.2の◯を追加した。行IN-1.3(`GET /api/convert`)、OU-1.5(405)を追加した。
-- 意図的にテストしない項目: `case`が空文字・空白のみ(IN-3.5)の場合のメッセージ(`@NotBlank`と`@CaseStyleToken`の両方が違反し、どちらのメッセージを返すべきか仕様で未定のため。[要確認])。
+- 意図的にテストしない項目: `case`が空文字・空白のみ(IN-3.5)の場合のメッセージ(`@NotBlank`と`@CaseStyleToken`の両方が違反し、どちらのメッセージを返すべきか仕様で未定のため)。
   - → 仕様を決定し実装(今回のテストで検証): 上記のとおり`case: 必須項目です`のみを返す(C11・C12)。
+  - → 解消: 決定済み・テスト済み(C11・C12)のため、本項目は「意図的にテストしない項目」ではなくなった。
 - DIFF_SYNC(差分反映): 列C11/C12(`returns400WithRequiredMessageForBlankCase`の`@ValueSource`2値を分割)を追加。見出しとなったIN-3.5の文言を調整し、行IN-3.5.1(空文字)、IN-3.5.2(空白のみ)を追加した(既存の列の振り直しはなし)。
+- DIFF_SYNC(差分反映): テストの変更はなし。`case`の空文字・空白のみのメッセージに関する古い要確認の記載2件は決定済み・テスト済み(C11・C12)として解消を明記し、1,000文字の数え方(UTF-16のコード単位)は`web/README.md`への明記により解消とした(行・列の追加なし)。

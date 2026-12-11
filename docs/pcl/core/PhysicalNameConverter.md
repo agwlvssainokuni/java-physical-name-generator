@@ -2,7 +2,7 @@
 
 - 対象クラス: `core/src/main/java/cherry/pnamegen/core/PhysicalNameConverter.java`
 - テストクラス: `core/src/test/java/cherry/pnamegen/core/PhysicalNameConverterTest.java`, `core/src/test/java/cherry/pnamegen/core/PhysicalNameConverterPropertyTest.java`
-- モード: JUNIT_TO_MATRIX(C01〜C30)、DIFF_SYNC(C31〜C37を追加)、DIFF_SYNC(C38〜C40を追加)
+- モード: JUNIT_TO_MATRIX(C01〜C30)、DIFF_SYNC(C31〜C37を追加)、DIFF_SYNC(C38〜C40を追加)、DIFF_SYNC(要確認事項の解消。列の追加なし)
 - 概要: 日本語論理名を、辞書照合(最長一致)→単語分割→英訳/ローマ字/ASCII翻字→ケース整形の順で物理名に変換するcoreモジュールの入口。1行形式(`convertLine`/`convertLines`)の出力と辞書の明示的リロードも提供する。
 
 ## 1. マトリクス型PCL
@@ -137,12 +137,13 @@
 - 今回追加したテストで解消: UPPER_CAMEL/SCREAMING_SNAKE/KEBAB/SCREAMING_KEBABとローマ字・翻字語との組み合わせ(C33〜C36)。数字を含む単語との組み合わせは本クラスでは未網羅(ケース整形自体は`CaseFormatterTest`で確認)。
 - 修正済み(今回のテストで検証): ひらがなのみの語が助詞除去で壊れる不具合(従来の要確認事項。例: `てがみ`→`mi`、`にもつ`→`motsu`、`ほんや`→`hon`)。`RomajiConverter`でひらがなのみの文字列を表記どおり1語とするよう修正し、本クラス経由でも`tegami`・`nimotsu`になることを確認した(C38・C39)。あわせて、辞書語に挟まれた助詞(ひらがなのみの部分が助詞だけ)は従来どおり除去されることを確認した(C40)。
 - 残る制約(仕様として記録、今回は修正しない): ひらがなのみの句に含まれる助詞では分割しない(`しょうひんのかかく`→`shouhinnokakaku`。`RomajiConverterTest`で固定)。辞書語の直後に続くひらがなの並びは先頭の助詞を含めて1語になる(サンプル辞書で`顧客のてがみ`→`customer_notegami`。テストなし)。
-- [要確認] 既知の不具合(未修正): 数字で始まる物理名(例: `3月`→`3Tsuki`)や予約語(例: `class`)がそのまま出力される。C29の不変条件`[a-z0-9]*(...)`は先頭の数字を許容しており、識別子として妥当か(先頭数字・予約語の扱い)の仕様・テストがない。
+- 数字で始まる物理名(例: `3月`→`3Tsuki`)や予約語(例: `class`)がそのまま出力される点 → 解消(仕様として許容。利用者の決定による): 生成した物理名はそのまま返し、識別子としての妥当性の調整は利用側で行う仕様とし、`PhysicalNameConverter#convert`のJavadocとcore/README.mdに明記された。C29の不変条件`[a-z0-9]*(...)`が先頭の数字を許容していることはこの仕様と整合する。
 - 意図的にテストしない: `reload()`のアトミック性(並行する`convert`が差し替え前後いずれかの完全な辞書を参照する)・スレッドセーフ性(Javadocに記載)。`AtomicReference`による参照差し替えで担保しており、並行実行の単体テストは再現が不安定になるため。
 - 今回追加したテストで解消: `convertLines`の遅延評価(Javadocに記載、C37)。
 - 今回追加したテストで解消: 複数の`DictionarySource`を渡した場合の優先順位(C31)、全角/半角の表記揺れで辞書にヒットするケース(C32)。
 - 意図的にテストしない: Kuromoji/ICU4Jの初期化失敗時に`PhysicalNameConversionException`が伝播する経路(クラス初期化の失敗を再現するにはクラスローダ操作が必要で、テストの複雑さに見合わないため)。
-- 意図的にテストしない: 既知の不具合(数字で始まる物理名、予約語)は、修正方針(期待値)が未決定のため、現状の出力をテストで固定しない。(ひらがなのみの語の破損は修正済み(今回のテストで検証、C38・C39)。)
+- 意図的にテストしない: 数字で始まる物理名・予約語の出力は、上記のとおり仕様として「そのまま返す」ことにしたため、個別の出力値を固定する例示テストは追加しない(先頭数字の許容はC29の不変条件の範囲で確認される)。(ひらがなのみの語の破損は修正済み(今回のテストで検証、C38・C39)。)
 - `appliesNonCamelCaseStylesToRomajiAndTransliteratedWords`は入力・スタイルの組ごとの`assertEquals`を1列ずつ(C33〜C36)に分割した。`convertLinesIsLazy`は「`convertLines`呼び出し→カウンタ確認→終端操作→カウンタ確認」の後段が前段に依存する連続シナリオのため1列(C37)とした。
 - DIFF_SYNC(差分反映): 既存列C01〜C30は番号を維持し、追加4メソッドをC31〜C37として追加した。行はIN-1.4・IN-2.5・IN-3.1.3・OU-1.1.3・OU-1.1.4・OU-1.2.5・OU-1.4.3・OU-2.4を追加した。
 - DIFF_SYNC(差分反映)(2回目): 既存列C01〜C37は番号を維持し、追加2メソッドをC38〜C40として追加した(`keepsHiraganaOnlyWordsIntact`は入力ごとの`assertEquals`をC38・C39に分割、`dropsParticleBetweenDictionaryWords`をC40)。行はIN-1.5・IN-3.1.4・IN-3.2.4・OU-1.1.5・OU-1.2.6を追加した。
+- DIFF_SYNC(差分反映)(3回目): 列・行の追加なし(テストの変更なし)。`PhysicalNameConverter#convert`のJavadocとcore/README.mdへの追記を反映し、要確認事項(数字で始まる物理名・予約語)を仕様として許容した旨に更新した(「既知の不具合」の扱いを取り下げ)。

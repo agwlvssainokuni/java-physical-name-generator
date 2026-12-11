@@ -2,7 +2,7 @@
 
 - 対象クラス: `cli/src/main/java/cherry/pnamegen/cli/ConvertCommand.java`、`cli/src/main/java/cherry/pnamegen/cli/VersionProvider.java`(関連: `cli/src/main/java/cherry/pnamegen/cli/PnamegenCliApplication.java`、`cli/src/main/java/cherry/pnamegen/cli/CliArguments.java`、`cli/src/main/resources/cherry/pnamegen/cli/version.properties`、`gradle.properties`)
 - テストクラス: `cli/src/test/java/cherry/pnamegen/cli/ConvertCommandTest.java`、`cli/src/test/java/cherry/pnamegen/cli/CliProcessTest.java`(CLIを別プロセスとして起動する結合テストを含む)
-- モード: JUNIT_TO_MATRIX(C01〜C12)、DIFF_SYNC(C13〜C21を追加)、DIFF_SYNC(C22〜C33を追加)、DIFF_SYNC(C34〜C36を追加)
+- モード: JUNIT_TO_MATRIX(C01〜C12)、DIFF_SYNC(C13〜C21を追加)、DIFF_SYNC(C22〜C33を追加)、DIFF_SYNC(C34〜C36を追加)、DIFF_SYNC(要確認事項の解消。列の追加なし)
 - 概要: picocliのコマンドとしてオプション/位置引数を受け取り、検証して`CliArguments`を組み立て、`PhysicalNameConverter`を生成して`LineConverter`に変換を委譲する。想定内のエラー(引数・入出力・変換)は原因の連鎖を含む1行のメッセージを標準エラー出力に出し、終了コード1を返す。
 
 ## 1. マトリクス型PCL
@@ -88,7 +88,7 @@
 | OU | OU-3 | **[標準エラー出力]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
 | OU | OU-3.1 | └ ちょうど1行(スタックトレースを含まない) |  |  |  |  | ◯ | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  | ◯ | ◯ | ◯ | ◯ |  |  |  |  |  |  |  |  |
 | OU | OU-3.2 | └ `エラー: 不正な--case値です` で始まる |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  | ◯ |  |  |  |  |  | ◯ |  |  |  |  |
-| OU | OU-3.3 | └ `エラー: FileSystemException: ` で始まる(JDK例外は型名を付与) |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-3.3 | └ `エラー: {例外型名}: {メッセージ}` の形式(JDK例外は型名を付与。型名はOS/JDK依存のため `\w+Exception` で照合) |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
 | OU | OU-3.4 | └ `入力ファイルが見つかりません` を含む |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |
 | OU | OU-3.5 | └ `辞書ファイルが見つかりません` を含む |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |
 | OU | OU-3.6 | └ `不正な--case値です` を含む |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |
@@ -166,14 +166,15 @@
   - → 今回追加したテストで解消: 辞書ファイル・入力ファイル・`--case`がすべて誤っている場合は辞書ファイルの誤りのみ(C27 → OU-3.12)、入力ファイル・`--case`が誤っている場合は入力ファイルの誤り(C28 → OU-3.13)を報告することを確認した。
 - 未網羅(残存): メッセージが空の`PhysicalNameConversionException`(IN-9.3の後半)、環境変数で不正な既定値を設定した場合(IN-5.5の環境変数側)、辞書ファイルの「存在しない」と「サポート外拡張子」が同時にある場合の順序、`-h`(短縮形。IN-10.2の`-h`側)。
 - 意図的にテストしない項目:
-  - `-V`/`--version`(IN-10.2の`-V`側): `@Command`に`version`が定義されておらず、表示内容の期待値を仕様から導けないため。[要確認: バージョン表記の仕様が未定義]
+  - `-V`/`--version`(IN-10.2の`-V`側): `@Command`に`version`が定義されておらず、表示内容の期待値を仕様から導けないため。(当時はバージョン表記の仕様が未定義だった。下記のとおり解消済み)
     - → 仕様を決定し実装(今回のテストで検証): バージョンをルートの`gradle.properties`(`version=0.0.0`)で定義し、ビルド時に`cli/src/main/resources/cherry/pnamegen/cli/version.properties`へ埋め込み、`@Command(versionProvider = VersionProvider.class)`で`pnamegen {バージョン}`と表示する(埋め込まれていない場合は`(不明)`)。`-V`・`--version`(IN-10.6・IN-10.7 → OU-4.3・OU-4.4、C34〜C36)。jarのファイル名にはバージョンを含めず、マニフェストに`Implementation-Title`/`Implementation-Version`を付与する(マニフェストの内容はテストで未確認)。`(不明)`となる分岐(リソースなし・未展開の`${version}`)はテストで未確認(ビルド経由のテストでは常に埋め込まれるため)。
   - 想定外の実行時例外をpicocli既定処理に委ねる挙動(IN-10.3): picocliライブラリの既定の振る舞いであり、本コマンドの仕様ではないため(想定外の例外を意図的に起こす手段もプロダクションコードにない)。
   - 標準入力の読込み中の`IOException`: `System.in`を読込み失敗させる手段がテストから用意できず、エラー報告の経路は出力先の入出力エラー(C06)と共通のため。
   - `module-info.java`の内容、ArchUnitルールの拡張: 振る舞いではなく構成・アーキテクチャ制約であり、本PCLの対象外のため(ArchUnitは`ArchitectureTest`で別途確認)。
-- [要確認: C02・C04・C13〜C15は、テスト実行環境でシステムプロパティ`pnamegen.cli.default-case-style`および環境変数`PNAMEGEN_CLI_DEFAULT_CASE_STYLE`が未設定であることを前提としている(IN-5.2)。環境変数が設定された環境ではテストが失敗し得るが、`ConvertCommandTest`側ではその前提を保証していない(`CliProcessTest`は子プロセスの環境から環境変数を除去しており、C16・C20・C21ではIN-5.2が保証される)]
-- [要確認: C06のエラーメッセージ`FileSystemException`はOS/JDK実装依存(macOS/Linuxで出力先がディレクトリの場合)。Windows等では`AccessDeniedException`等になる可能性がある]
+- C02・C04・C13〜C15は、テスト実行環境でシステムプロパティ`pnamegen.cli.default-case-style`および環境変数`PNAMEGEN_CLI_DEFAULT_CASE_STYLE`が未設定であることを前提としている(IN-5.2)。→ 解消: `ConvertCommandTest`に`@BeforeEach requireDefaultCaseStyleNotConfiguredByEnvironment`を追加し、`assumeTrue(System.getenv(PNAMEGEN_CLI_DEFAULT_CASE_STYLE) == null)`で環境変数が設定された環境ではテストを実行しない(失敗ではなくスキップ)ようにした。環境変数はJVM内で変更できないため、環境変数による既定値の変更は`CliProcessTest`(C17〜C19)で子プロセスを使って検証する。システムプロパティは各テストが設定時に`finally`で復元する(OU-6.2)。
+- C06のエラーメッセージの例外型名(macOS/Linuxで出力先がディレクトリの場合は`FileSystemException`)はOS/JDK実装依存。→ 解消: アサーションを`エラー: \w+Exception: .+`への一致に変更し、例外型名に依存しない検証とした(OU-3.3の文言を併せて調整)。
 - OU-6(System.err・システムプロパティの復元)はテスト側の後処理であり、プロダクションコードの振る舞いではないが、事後状態の確認として記載した。C03ではシステムプロパティを変更するため、並列実行時に他テストへ影響し得る点に留意。`CliProcessTest`(C16〜C21)は別プロセスで実行するため、OU-6の対象外。
 - DIFF_SYNC(差分反映): 既存列C01〜C12は番号を維持し、`ConvertCommandTest`の追加3メソッドをC13〜C15、新規の`CliProcessTest`6メソッドをC16〜C21として追加した。行はIN-4.4、IN-5.6、IN-8.3〜IN-8.6、OU-2.5〜OU-2.12、OU-3.10を追加し、IN-1.4・IN-2.6・IN-4.2・IN-8の文言を調整した。
 - DIFF_SYNC(差分反映): 既存列C01〜C21は番号を維持し、`ConvertCommandTest`の追加10メソッドをC22〜C31、`CliProcessTest`の追加2メソッドをC32・C33として追加した。行はIN-2.7〜IN-2.9、IN-9.5・IN-9.6、IN-10.4・IN-10.5、OU-3.11〜OU-3.14、OU-4.2、OU-5.3〜OU-5.5を追加した(既存行の削除・文言変更なし)。C32は`--case bogus`の引数エラーをdebugログレベルで実行するため、IN-4.2・OU-3.2(1行目)にも◯を付けた。
 - DIFF_SYNC(差分反映): 既存列C01〜C33は番号を維持し、`ConvertCommandTest#versionIsPrintedToStandardOutputWithExitCode0`(`@ValueSource`2値`-V`/`--version`を分割)をC34・C35、`CliProcessTest#versionIsPrintedToStandardOutputWithExitCode0`をC36として追加した。行はIN-10.6・IN-10.7、OU-4.3・OU-4.4を追加した(既存行の削除・文言変更なし。IN-10.2は`-h`/`-V`の総称として◯なしのまま残した)。対象クラスに`VersionProvider.java`を追記した。
+- DIFF_SYNC(差分反映): 列の追加なし(C01〜C36は番号・対応テストとも維持)。`ConvertCommandTest`の環境変数前提の`assumeTrue`化とC06のアサーション緩和を反映し、OU-3.3の文言を調整した。要確認事項3件(`-V`のバージョン表記、環境変数の前提、C06の例外型名のOS依存)を解消として記載した。

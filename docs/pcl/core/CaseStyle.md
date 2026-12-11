@@ -2,7 +2,7 @@
 
 - 対象クラス: `core/src/main/java/cherry/pnamegen/core/CaseStyle.java`
 - テストクラス: `core/src/test/java/cherry/pnamegen/core/CaseStyleTest.java`, `core/src/test/java/cherry/pnamegen/core/CaseStylePropertyTest.java`
-- モード: JUNIT_TO_MATRIX(C01〜C16)、DIFF_SYNC(C17〜C19を追加)
+- モード: JUNIT_TO_MATRIX(C01〜C16)、DIFF_SYNC(C17〜C19を追加)、DIFF_SYNC(要確認事項の解消。列の追加なし)
 - 概要: 生成する物理名のケーススタイルを表すenum。要件定義書の表記に合わせたトークン文字列を持ち、トークン(大文字小文字を区別)から定数への解決(`fromToken`)を提供する。
 
 ## 1. マトリクス型PCL
@@ -66,5 +66,6 @@
 - C16はjqwikの`@Property`によるプロパティベーステスト(任意の`String`をランダム生成、既定1000回試行)。生成値が正規トークンに一致した場合は検証せずに早期returnする。
 - C01〜C06はトークン文字列から定数への対応を固定値で確認しており、`token()`の戻り値自体は間接的に確認されている(C07〜C12は往復性のみで、トークンの具体値は検証しない)。
 - 今回追加したテストで解消: 前後空白付きトークン(C17・C18)、空文字列(C19)。
-- 未網羅: `fromToken(null)`(実装上は`equals(null)`で空を返す)の例示テストがない。[要確認: `null`入力時の仕様]
+- `fromToken(null)`(実装上は`equals(null)`で空を返す)の例示テストがない。→ 解消(仕様の明確化): `null`は契約上許可しない入力である。パッケージが`@NullMarked`でありNullAwayによりコンパイル時に検査されるため、テスト対象外とする。`CaseStyle#fromToken`のJavadoc(`@param token`)に明記された。前後の空白を除去しないこと(C17・C18)も同Javadocに明記された。
 - DIFF_SYNC(差分反映): 既存列C01〜C16は番号を維持し、追加1メソッドの3つのassertをC17〜C19として3列に分割した。行はIN-1.3.5〜IN-1.3.7を追加した。
+- DIFF_SYNC(差分反映): 列・行の追加なし(テストの変更なし)。`CaseStyle#fromToken`のJavadoc追記を反映し、要確認事項(`null`入力時の仕様)を解消として記載した。

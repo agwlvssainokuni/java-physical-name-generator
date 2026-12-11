@@ -2,7 +2,7 @@
 
 - 対象クラス: `core/src/main/java/cherry/pnamegen/core/dictionary/FileDictionarySource.java`
 - テストクラス: `core/src/test/java/cherry/pnamegen/core/dictionary/FileDictionarySourceTest.java`
-- モード: JUNIT_TO_MATRIX(C01〜C11)、DIFF_SYNC(C12〜C17を追加)
+- モード: JUNIT_TO_MATRIX(C01〜C11)、DIFF_SYNC(C12〜C17を追加)、DIFF_SYNC(C09の検証内容を更新)
 - 概要: 辞書ファイル(UTF-8)を`load()`の都度読み直して辞書エントリ群を返す`DictionarySource`実装。拡張子からの形式判定付き生成(`of`)、BOM除去、不正UTF-8の行番号付きエラー化を担う。
 
 ## 1. マトリクス型PCL
@@ -43,13 +43,14 @@
 | OU | OU-2.5 | └ 空リストが返る |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ | ◯ |  |
 | OU | OU-3 | **[load()の異常結果]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
 | OU | OU-3.1 | └ `PhysicalNameConversionException`がスローされる |  |  |  |  |  |  |  | ◯ | ◯ |  | ◯ | ◯ | ◯ | ◯ |  |  |  |
-| OU | OU-3.2 | └ メッセージに`UTF-8として解釈できないバイト列があります(2行目)`を含む |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |
+| OU | OU-3.2 | └ メッセージに`UTF-8として解釈できないバイト列があります(2行目)`を含む |  |  |  |  |  |  |  | ◯ | ◯ |  |  |  |  |  |  |  |  |
 | OU | OU-3.3 | └ メッセージに行番号`(2行目)`を含む |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |
-| OU | OU-3.4 | └ メッセージにファイルパスを含む |  |  |  |  |  |  |  | ◯ |  |  |  | ◯ |  |  |  |  |  |
-| OU | OU-3.5 | └ メッセージに形式の表示名(`CSV形式`)を含む |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |
+| OU | OU-3.4 | └ メッセージにファイルパスを含む |  |  |  |  |  |  |  | ◯ | ◯ |  |  | ◯ |  |  |  |  |  |
+| OU | OU-3.5 | └ メッセージに形式の表示名(`CSV形式`)を含む |  |  |  |  |  |  |  |  | ◯ |  |  | ◯ |  |  |  |  |  |
 | OU | OU-3.6 | └ 原因例外(cause)が`NoSuchFileException` |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |
 | OU | OU-3.7 | └ 原因例外(cause)が付かない(`null`) |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |
 | OU | OU-3.8 | └ メッセージに行番号`(1行目)`を含む |  |  |  |  |  |  |  |  |  |  |  |  |  | ◯ |  |  |  |
+| OU | OU-3.9 | └ メッセージ全文が`辞書ファイル(CSV形式)にUTF-8として解釈できないバイト列があります(2行目)。文字コードをUTF-8にしてください: {パス}`と一致する |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |
 
 ## 2. 列（チェック項目）とJUnitテストの対応表
 - C01: `FileDictionarySourceTest#ofResolvesFormatFromExtension`（`dict.properties`） — 拡張子から形式PROPERTIESを判定
@@ -60,7 +61,7 @@
 - C06: `FileDictionarySourceTest#loadReflectsTheLatestFileContentOnEveryCall` — `load()`のたびに最新内容を読み直す(連続シナリオ)
 - C07: `FileDictionarySourceTest#loadSkipsLeadingByteOrderMark` — 先頭BOMを読み飛ばす
 - C08: `FileDictionarySourceTest#loadRejectsNonUtf8ContentWithLineNumber` — 非UTF-8を行番号・パス付きエラーにする
-- C09: `FileDictionarySourceTest#loadRejectsTruncatedMultiByteSequenceAtEndOfFile` — 末尾の不完全なマルチバイト列を行番号付きエラーにする
+- C09: `FileDictionarySourceTest#loadRejectsTruncatedMultiByteSequenceAtEndOfFile` — 末尾の不完全なマルチバイト列を、不正バイト列と同じ形式(形式表示名・行番号・パス付き)のエラーにする(メッセージ全文を照合)
 - C10: `FileDictionarySourceTest#loadAcceptsCrLfLineTerminators` — CRLF改行を受け付ける
 - C11: `FileDictionarySourceTest#loadWrapsIoFailureInConversionException` — 読み込み失敗(ファイルなし)を変換例外で通知
 - C12: `FileDictionarySourceTest#ioFailureMessageContainsFormatAndPathAndKeepsTheCause` — 読み込み失敗時のメッセージに形式表示名・パスを含み、原因例外を連鎖する
@@ -75,5 +76,6 @@
 - 今回追加したテストで解消: IOException時のメッセージの形式表示名・パスと原因例外(cause)の連鎖(C12)、不正UTF-8時に例外連鎖を付けないこと(C13)。なお`読み込みに失敗しました`の文言自体は検証していない。
 - 今回追加したテストで解消: 1行目での不正バイト(C14)、BOMのみ/空ファイル(C15・C16)、公開コンストラクタ`new FileDictionarySource(path, format)`の直接利用(C17)。
 - 未網羅: BOMが先頭以外にある場合、パッケージプライベートの`decodeUtf8`単体はテストがない。
-- [要確認: C09は「切り詰められた2行目」の行番号が`(2行目)`となることのみ確認しており、メッセージ全文(`UTF-8として解釈できない…`・パス)はC08でのみ確認している。末尾不完全時のメッセージ形式も同一である想定か]
+- C09は「切り詰められた2行目」の行番号が`(2行目)`となることのみ確認しており、メッセージ全文はC08でのみ確認していた点 → 解消: C09のアサーションをメッセージ全文の一致(`辞書ファイル(CSV形式)にUTF-8として解釈できないバイト列があります(2行目)。文字コードをUTF-8にしてください: {パス}`)に変更し、末尾不完全時も不正バイト列の場合と同じ形式(形式表示名・行番号・パスを含む)であることを確認した(OU-3.2・OU-3.4・OU-3.5・OU-3.9)。
 - DIFF_SYNC(差分反映): 既存列C01〜C11は番号を維持し、追加6メソッドをC12〜C17として追加した。行はIN-1.5・IN-3.1.5〜IN-3.1.8・OU-2.5・OU-3.5〜OU-3.8を追加した。
+- DIFF_SYNC(差分反映)(2回目): 列の追加なし(C01〜C17は番号・対応テストとも維持)。C09のアサーション強化(メッセージ全文の照合)を反映し、行OU-3.9を追加、C09にOU-3.2・OU-3.4・OU-3.5・OU-3.9の◯を追加した。C09の対応表の説明を更新した。要確認事項(末尾不完全時のメッセージ形式)を解消として記載した。

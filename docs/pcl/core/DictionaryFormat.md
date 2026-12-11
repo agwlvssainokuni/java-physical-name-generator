@@ -2,7 +2,7 @@
 
 - 対象クラス: `core/src/main/java/cherry/pnamegen/core/dictionary/DictionaryFormat.java`
 - テストクラス: `core/src/test/java/cherry/pnamegen/core/dictionary/DictionaryFormatTest.java`
-- モード: JUNIT_TO_MATRIX(C01〜C15)、DIFF_SYNC(C16〜C22を追加)、DIFF_SYNC(C23〜C30を追加)
+- モード: JUNIT_TO_MATRIX(C01〜C15)、DIFF_SYNC(C16〜C22を追加)、DIFF_SYNC(C23〜C30を追加)、DIFF_SYNC(要確認事項の解消。列の追加なし)
 - 概要: 辞書ファイルの形式(PROPERTIES/CSV/TSV)を表すenum。拡張子からの形式判定(`fromPath`)と、1行1エントリの行形式の解析(`parse`)を担う。
 
 ## 1. マトリクス型PCL
@@ -103,6 +103,7 @@
 - 今回追加したテストで解消: 前後空白の除去のPROPERTIES/TSVでの検証(C23・C24)、行頭に空白のあるコメント行の読み飛ばし(C25・C26)。
 - 今回追加したテストで解消: `fromPath`でファイル名が取得できないパス(ルート`/`)→`Optional.empty()`の分岐(C27)、`displayName()`の値(C28〜C30)。
 - 未網羅: Javadocで対象外と明記されたCSVのクォート・プロパティの行継続・エスケープについて、「解釈しない」ことを確認するテストはない(仕様上の対象外のため必須ではない)。
-- [要確認: 区切り文字は行内で最初に現れたものが採用されるため、見出し語側に区切り文字(PROPERTIESの`:`/`=`、CSVの`,`)を含むエントリは表現できない。これを仕様として許容するか]
+- 区切り文字は行内で最初に現れたものが採用されるため、見出し語側に区切り文字(PROPERTIESの`:`/`=`、CSVの`,`)を含むエントリは表現できない点 → 解消(仕様として許容): `DictionaryFormat`のJavadocとcore/README.mdに、見出し語にその形式の区切り文字(PROPERTIESの`=`・`:`、CSVの`,`、TSVのタブ)を含めることはできず、含める必要がある場合はその文字を区切り文字としない形式を選ぶ(例: `,`を含む見出し語はTSV形式で記述する)こと、2つ目以降の区切り文字は英語表記の一部となることが明記された。
 - DIFF_SYNC(差分反映): 既存列C01〜C15は番号を維持し、追加3メソッドをC16〜C22として追加した。行はIN-2.3.3・OU-1.8を追加し、IN-2.4・IN-2.4.2・IN-2.4.3の文言を3形式に対応させた。
 - DIFF_SYNC(差分反映)(2回目): 既存列C01〜C22は番号を維持し、追加5メソッドをC23〜C30として追加した(`skipsCommentLineWithLeadingSpaces`は形式の異なる2つのassertを2列、`displayNameDescribesTheFormat`は`@CsvSource`の各行を1列に分割)。行はIN-2.1.4・IN-3.7・IN-4(IN-4.1〜IN-4.3)・OU-3(OU-3.1〜OU-3.3)を追加し、IN-2.3.3の文言を3形式に対応させた。
+- DIFF_SYNC(差分反映)(3回目): 列・行の追加なし(テストの変更なし)。`DictionaryFormat`のJavadocとcore/README.mdへの追記を反映し、要確認事項(見出し語に区切り文字を含むエントリ)を解消として記載した。
