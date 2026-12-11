@@ -116,4 +116,18 @@ class LineConverterTest {
 
         assertEquals("," + System.lineSeparator(), Files.readString(output, StandardCharsets.UTF_8));
     }
+
+    @Test
+    void appendsPhysicalNameWithMultiCharacterDelimiter(@TempDir Path tempDir) throws IOException {
+        Path input = tempDir.resolve("in.txt");
+        Files.writeString(input, "顧客\n", StandardCharsets.UTF_8);
+        Path output = tempDir.resolve("out.txt");
+
+        CliArguments arguments = new CliArguments(
+                List.of(input), List.of(), Optional.of(output), CaseStyle.LOWER_CAMEL_CASE, " => ");
+
+        lineConverter.convert(arguments, sampleConverter());
+
+        assertEquals("顧客 => customer" + System.lineSeparator(), Files.readString(output, StandardCharsets.UTF_8));
+    }
 }

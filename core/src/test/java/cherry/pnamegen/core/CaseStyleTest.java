@@ -54,4 +54,12 @@ class CaseStyleTest {
         assertTrue(CaseStyle.fromToken("CAMELCASE").isEmpty());
         assertTrue(CaseStyle.fromToken("LOWER_CAMEL_CASE").isEmpty());
     }
+
+    @Test
+    void returnsEmptyForTokenWithSurroundingSpacesOrEmptyToken() {
+        // 前後の空白は除去せず、そのまま比較する
+        assertTrue(CaseStyle.fromToken(" camelCase").isEmpty());
+        assertTrue(CaseStyle.fromToken("camelCase ").isEmpty());
+        assertTrue(CaseStyle.fromToken("").isEmpty());
+    }
 }

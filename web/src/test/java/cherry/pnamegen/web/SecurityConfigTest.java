@@ -96,6 +96,21 @@ class SecurityConfigTest {
     }
 
     @Test
+    void rejectsDownloadSubmissionWithoutCsrfToken() throws Exception {
+        mockMvc.perform(post("/convert/download")
+                        .param("inputText", "顧客名")
+                        .param("caseToken", "camelCase"))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    void rejectsLegacyAdminReloadWithoutCsrfToken() throws Exception {
+        // CSRF対象外は/api/**と/actuator/**のみであり、それ以外のパスはCSRFトークンなしでは403となる
+        mockMvc.perform(post("/admin/reload"))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
     void acceptsJsonApiRequestWithoutCsrfToken() throws Exception {
         mockMvc.perform(post("/api/convert").contentType(MediaType.APPLICATION_JSON)
                         .content("{\"input\":\"顧客名\",\"case\":\"camelCase\"}"))

@@ -24,6 +24,7 @@ import org.springframework.http.MediaType;
 import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.web.servlet.MockMvc;
 
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -50,7 +51,22 @@ class ConvertApiControllerTest {
         mockMvc.perform(post("/api/convert").contentType(MediaType.APPLICATION_JSON)
                         .content("{\"input\":\"\",\"case\":\"kebab-case\"}"))
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.error").exists());
+                .andExpect(jsonPath("$.error").value("input: 必須項目です"));
+    }
+
+    @Test
+    void returns400ForMissingInputKey() throws Exception {
+        mockMvc.perform(post("/api/convert").contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"case\":\"kebab-case\"}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.error").value("input: 必須項目です"));
+    }
+
+    @Test
+    void returns405ForGetRequest() throws Exception {
+        // POSTのみを受け付ける(405はコントローラの呼び出し前にSpring MVCが判定する)
+        mockMvc.perform(get("/api/convert"))
+                .andExpect(status().isMethodNotAllowed());
     }
 
     @Test

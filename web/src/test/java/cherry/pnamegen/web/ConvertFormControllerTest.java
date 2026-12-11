@@ -25,12 +25,16 @@ import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.web.servlet.MockMvc;
 
 import static org.hamcrest.Matchers.containsString;
+import static org.hamcrest.Matchers.hasProperty;
+import static org.hamcrest.Matchers.is;
 import static org.hamcrest.Matchers.not;
+import static org.hamcrest.Matchers.nullValue;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.model;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @SpringBootTest
@@ -64,6 +68,19 @@ class ConvertFormControllerTest {
                         .param("delimiter", ","))
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString("顧客名,customer_name")));
+    }
+
+    @Test
+    void convertsEmptyInputTextToEmptyResultWithoutError() throws Exception {
+        // 入力が空の場合はエラーとせず、変換結果を空とする(変換対象の行がない)
+        mockMvc.perform(post("/convert").with(csrf())
+                        .param("inputText", "")
+                        .param("caseToken", "camelCase")
+                        .param("delimiter", ","))
+                .andExpect(status().isOk())
+                .andExpect(model().attribute("form", hasProperty("errorMessage", nullValue())))
+                .andExpect(model().attribute("form", hasProperty("resultText", is(""))))
+                .andExpect(content().string(not(containsString("class=\"error-message\""))));
     }
 
     @Test

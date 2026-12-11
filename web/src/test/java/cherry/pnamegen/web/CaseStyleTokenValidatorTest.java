@@ -60,6 +60,37 @@ class CaseStyleTokenValidatorTest {
         assertTrue(CaseStyleTokenValidator.MESSAGE.contains("camelCase/CamelCase/snake_case/SNAKE_CASE/kebab-case/KEBAB-CASE"));
     }
 
+    /** {@code @CaseStyleToken}のみを付けた項目(他の制約と切り分けてバリデータ単体を検証するため)。 */
+    private record TokenOnly(@CaseStyleToken String token) {
+    }
+
+    private static Set<ConstraintViolation<TokenOnly>> validateTokenOnly(String token) {
+        return VALIDATOR.validate(new TokenOnly(token));
+    }
+
+    @Test
+    void acceptsNull() {
+        // nullの扱い(必須かどうか)は@NotBlank等の他の制約に委ねる
+        assertTrue(validateTokenOnly(null).isEmpty());
+    }
+
+    @Test
+    void rejectsTokenDifferingOnlyInLetterCase() {
+        Set<ConstraintViolation<TokenOnly>> violations = validateTokenOnly("camelcase");
+
+        assertEquals(1, violations.size());
+        assertEquals(CaseStyleTokenValidator.MESSAGE, violations.iterator().next().getMessage());
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"", "  "})
+    void rejectsEmptyOrBlankToken(String token) {
+        Set<ConstraintViolation<TokenOnly>> violations = validateTokenOnly(token);
+
+        assertEquals(1, violations.size());
+        assertEquals(CaseStyleTokenValidator.MESSAGE, violations.iterator().next().getMessage());
+    }
+
     @Test
     void doesNotEvaluateUserInputAsMessageExpression() {
         // 入力値がメッセージテンプレートとして評価されないこと(式言語インジェクションの防止)

@@ -119,4 +119,27 @@ class CliProcessTest {
         assertEquals("", result.stdout());
         assertEquals("検索機能\tkensakuKinou" + System.lineSeparator(), Files.readString(output, StandardCharsets.UTF_8));
     }
+
+    @Test
+    void stackTraceIsShownOnStandardErrorOnlyAtDebugLogLevel() throws Exception {
+        Result result = run("検索機能\n", Map.of(), List.of("-Dorg.slf4j.simpleLogger.defaultLogLevel=debug"),
+                "--case", "bogus");
+
+        assertEquals(1, result.exitCode());
+        assertEquals("", result.stdout());
+        List<String> lines = result.stderr().lines().toList();
+        assertTrue(lines.getFirst().startsWith("エラー: 不正な--case値です"), result.stderr());
+        assertTrue(lines.stream().anyMatch(line -> line.contains("IllegalArgumentException")), result.stderr());
+        assertTrue(lines.stream().anyMatch(line -> line.matches("\\s+at .+")), result.stderr());
+    }
+
+    @Test
+    void helpIsPrintedToStandardOutputWithExitCode0() throws Exception {
+        Result result = run("", Map.of(), List.of(), "--help");
+
+        assertEquals(0, result.exitCode());
+        assertTrue(result.stdout().startsWith("Usage: pnamegen"), result.stdout());
+        assertTrue(result.stdout().contains("--case"), result.stdout());
+        assertEquals("", result.stderr());
+    }
 }

@@ -62,4 +62,24 @@ class TranslationResolverTest {
 
         assertEquals(List.of("ID"), words);
     }
+
+    @Test
+    void ignoresExtraSpacesInTargetTerm() {
+        Segment segment = new Segment.Matched("日時", new DictionaryEntry("日時", " date  time "));
+
+        assertEquals(List.of("date", "time"), resolver.resolve(List.of(segment)));
+    }
+
+    @Test
+    void emptySegmentListProducesNoWords() {
+        assertEquals(List.of(), resolver.resolve(List.of()));
+    }
+
+    @Test
+    void keepsCaseOfDictionaryTargetTerm() {
+        // 大文字小文字の整形はCaseFormatterが担うため、この段階では辞書の表記のまま
+        Segment segment = new Segment.Matched("ＩＤ", new DictionaryEntry("ID", "ID"));
+
+        assertEquals(List.of("ID"), resolver.resolve(List.of(segment)));
+    }
 }

@@ -21,6 +21,7 @@ import cherry.pnamegen.core.dictionary.DictionarySource;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -147,5 +148,47 @@ class PhysicalNameConverterTest {
         converter.reload();
 
         assertEquals("search", converter.convert("検索", CaseStyle.LOWER_CAMEL_CASE));
+    }
+
+    @Test
+    void earlierDictionarySourceWinsForTheSameTerm() {
+        DictionarySource first = () -> List.of(new DictionaryEntry("名", "title"));
+        DictionarySource second = () -> List.of(
+                new DictionaryEntry("顧客", "customer"),
+                new DictionaryEntry("名", "name"));
+        PhysicalNameConverter converter = new PhysicalNameConverter(List.of(first, second));
+
+        assertEquals("customerTitle", converter.convert("顧客名", CaseStyle.LOWER_CAMEL_CASE));
+    }
+
+    @Test
+    void fullWidthInputMatchesHalfWidthDictionaryTerm() {
+        PhysicalNameConverter converter = converterWithSampleDictionary();
+
+        assertEquals("customerId", converter.convert("顧客ＩＤ", CaseStyle.LOWER_CAMEL_CASE));
+    }
+
+    @Test
+    void appliesNonCamelCaseStylesToRomajiAndTransliteratedWords() {
+        PhysicalNameConverter converter = converterWithSampleDictionary();
+
+        assertEquals("KENSAKU-KINOU", converter.convert("検索機能", CaseStyle.SCREAMING_KEBAB_CASE));
+        assertEquals("KensakuKinou", converter.convert("検索機能", CaseStyle.UPPER_CAMEL_CASE));
+        assertEquals("ALPHA_KEISUU", converter.convert("α係数", CaseStyle.SCREAMING_SNAKE_CASE));
+        assertEquals("zurich-eki", converter.convert("Zürich駅", CaseStyle.KEBAB_CASE));
+    }
+
+    @Test
+    void convertLinesIsLazy() {
+        PhysicalNameConverter converter = converterWithSampleDictionary();
+        AtomicInteger pulled = new AtomicInteger();
+
+        Stream<String> lines = converter.convertLines(
+                Stream.of("顧客名", "注文日時").peek(name -> pulled.incrementAndGet()), CaseStyle.SNAKE_CASE, "\t");
+
+        // 終端操作を呼び出すまでは、論理名の取り出し(変換)は行われない
+        assertEquals(0, pulled.get());
+        assertEquals(List.of("顧客名\tcustomer_name", "注文日時\torder_date_time"), lines.toList());
+        assertEquals(2, pulled.get());
     }
 }

@@ -131,4 +131,53 @@ class WordSegmenterTest {
         segments.forEach(s -> rebuilt.append(s.text()));
         assertEquals(input, rebuilt.toString());
     }
+
+    @Test
+    void dictionaryWordStartingInsideAnUnmatchedRunCutsTheRun() {
+        DictionaryEntry customer = new DictionaryEntry("顧客", "customer");
+        WordSegmenter segmenter = segmenterWith(customer);
+
+        assertEquals(List.of(new Segment.Japanese("検索"), new Segment.Matched("顧客", customer)),
+                segmenter.segment("検索顧客"));
+    }
+
+    @Test
+    void prefersTheLongestDictionaryMatch() {
+        DictionaryEntry customerName = new DictionaryEntry("顧客名", "customer name");
+        WordSegmenter segmenter = segmenterWith(new DictionaryEntry("顧客", "customer"), customerName);
+
+        assertEquals(List.of(new Segment.Matched("顧客名", customerName)), segmenter.segment("顧客名"));
+    }
+
+    @Test
+    void matchedSegmentKeepsTheOriginalNotationOfTheInput() {
+        DictionaryEntry id = new DictionaryEntry("ID", "ID");
+        WordSegmenter segmenter = segmenterWith(id);
+
+        assertEquals(List.of(new Segment.Matched("ＩＤ", id)), segmenter.segment("ＩＤ"));
+    }
+
+    @Test
+    void groupsNonAsciiAlphanumericsIntoOtherSegment() {
+        WordSegmenter segmenter = segmenterWith(new DictionaryEntry("顧客", "customer"));
+
+        assertEquals(List.of(new Segment.Other("ＡＢＣ１２３")), segmenter.segment("ＡＢＣ１２３"));
+        assertEquals(List.of(new Segment.Other("café")), segmenter.segment("café"));
+        assertEquals(List.of(new Segment.Other("αβ")), segmenter.segment("αβ"));
+    }
+
+    @Test
+    void keepsLongVowelMarkAndShimeInsideJapaneseRun() {
+        WordSegmenter segmenter = segmenterWith(new DictionaryEntry("顧客", "customer"));
+
+        assertEquals(List.of(new Segment.Japanese("ユーザー")), segmenter.segment("ユーザー"));
+        assertEquals(List.of(new Segment.Japanese("〆切日")), segmenter.segment("〆切日"));
+    }
+
+    @Test
+    void emptyInputProducesNoSegments() {
+        WordSegmenter segmenter = segmenterWith(new DictionaryEntry("顧客", "customer"));
+
+        assertEquals(List.of(), segmenter.segment(""));
+    }
 }

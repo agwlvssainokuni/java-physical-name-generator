@@ -24,6 +24,7 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class AsciiTransliteratorTest {
 
@@ -84,5 +85,31 @@ class AsciiTransliteratorTest {
         for (String word : words) {
             assertEquals(true, word.matches("[A-Za-z0-9]+"), word);
         }
+    }
+
+    @Test
+    void replacesGreekVariantEpsilonWithItsName() {
+        assertEquals(List.of("epsilon"), words("ϵ"));
+    }
+
+    @Test
+    void emptyTextProducesNoWords() {
+        assertEquals(List.of(), words(""));
+    }
+
+    @Test
+    void greekLetterWithoutANameFallsBackToTransliteration() {
+        // 「ϻ」(U+03FB、サン)は名前の対応表にないため、ICU4Jの翻字によりASCIIにする
+        List<String> words = words("ϻ");
+        assertFalse(words.isEmpty());
+        for (String word : words) {
+            assertTrue(word.matches("[A-Za-z0-9]+"), word);
+        }
+    }
+
+    @Test
+    void splitsWordsAtNonAlphanumericsProducedByTransliteration() {
+        // 「한국어」は翻字すると"hangug-eo"となり、ハイフンで単語が分かれる
+        assertEquals(List.of("hangug", "eo"), words("한국어"));
     }
 }

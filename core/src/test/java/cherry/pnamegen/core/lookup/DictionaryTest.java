@@ -85,4 +85,41 @@ class DictionaryTest {
         assertTrue(match.isPresent());
         assertEquals("title", match.get().targetTerm());
     }
+
+    @Test
+    void returnsEmptyWhenThereAreNoSources() {
+        Dictionary dictionary = new Dictionary(List.of());
+
+        assertTrue(dictionary.longestMatch("顧客", 0).isEmpty());
+    }
+
+    @Test
+    void normalizesSourceTermOnTheDictionarySideToo() {
+        // 辞書側の見出し語が全角・大文字でも、正規化して照合する
+        Dictionary dictionary = new Dictionary(List.of(fixed(List.of(
+                new DictionaryEntry("ＩＤ", "id")))));
+
+        Optional<DictionaryEntry> match = dictionary.longestMatch("id", 0);
+
+        assertTrue(match.isPresent());
+        assertEquals("ＩＤ", match.get().sourceTerm());
+    }
+
+    @Test
+    void fullWidthSpaceInSourceTermMatchesHalfWidthSpace() {
+        Dictionary dictionary = new Dictionary(List.of(fixed(List.of(
+                new DictionaryEntry("顧客\u3000名", "customer name")))));
+
+        assertTrue(dictionary.longestMatch("顧客 名", 0).isPresent());
+    }
+
+    @Test
+    void returnsEmptyWhenTextIsOnlyAPrefixOfAnEntry() {
+        // 「顧客」は「顧客名」の途中までしか一致せず、「顧客」自体のエントリはない
+        Dictionary dictionary = new Dictionary(List.of(fixed(List.of(
+                new DictionaryEntry("顧客名", "customer name")))));
+
+        assertTrue(dictionary.longestMatch("顧客", 0).isEmpty());
+        assertTrue(dictionary.longestMatch("顧客番号", 0).isEmpty());
+    }
 }

@@ -122,6 +122,27 @@ class DictionaryFormatTest {
     }
 
     @Test
+    void propertiesStripsWhitespaceAroundTerms() throws IOException {
+        assertEquals(List.of(new DictionaryEntry("顧客", "customer name")),
+                parse(DictionaryFormat.PROPERTIES, "  顧客 =  customer name  \n"));
+    }
+
+    @Test
+    void tsvStripsWhitespaceAroundTerms() throws IOException {
+        assertEquals(List.of(new DictionaryEntry("顧客", "customer name")),
+                parse(DictionaryFormat.TSV, "  顧客 \t  customer name  \n"));
+    }
+
+    @Test
+    void skipsCommentLineWithLeadingSpaces() throws IOException {
+        // 行の前後の空白を除去してからコメント記号を判定する
+        assertEquals(List.of(new DictionaryEntry("顧客", "customer")),
+                parse(DictionaryFormat.CSV, "  # comment\n顧客,customer\n"));
+        assertEquals(List.of(new DictionaryEntry("顧客", "customer")),
+                parse(DictionaryFormat.PROPERTIES, "  ! comment\n顧客=customer\n"));
+    }
+
+    @Test
     void commentCharacterIsSpecificToTheFormat() throws IOException {
         // "!"はプロパティ形式でのみコメント扱いとなる
         assertEquals(List.of(new DictionaryEntry("!注意", "caution")), parse(DictionaryFormat.CSV, "!注意,caution\n"));
@@ -143,5 +164,21 @@ class DictionaryFormatTest {
     @Test
     void returnsEmptyForUnsupportedExtension() {
         assertEquals(Optional.empty(), DictionaryFormat.fromPath(Path.of("dict.txt")));
+    }
+
+    @Test
+    void returnsEmptyForPathWithoutFileName() {
+        // ルートパスはファイル名を持たない(getFileName()がnullを返す)
+        assertEquals(Optional.empty(), DictionaryFormat.fromPath(Path.of("/")));
+    }
+
+    @ParameterizedTest
+    @CsvSource({
+            "PROPERTIES, プロパティ形式",
+            "CSV, CSV形式",
+            "TSV, TSV形式",
+    })
+    void displayNameDescribesTheFormat(DictionaryFormat format, String expected) {
+        assertEquals(expected, format.displayName());
     }
 }

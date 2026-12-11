@@ -26,11 +26,15 @@ import picocli.CommandLine;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.PrintStream;
+import java.io.PrintWriter;
+import java.io.StringWriter;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.regex.Pattern;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
@@ -243,5 +247,155 @@ class ConvertCommandTest {
 
         assertEquals(1, exitCode);
         assertTrue(errContent.toString(StandardCharsets.UTF_8).contains("サポートされない辞書ファイル形式です"));
+    }
+
+    @Test
+    void convertsWithCsvDictionaryAlone(@TempDir Path tempDir) throws IOException {
+        Path csv = tempDir.resolve("dict.csv");
+        Files.writeString(csv, "顧客,customer\n", StandardCharsets.UTF_8);
+        Path input = tempDir.resolve("in.txt");
+        Files.writeString(input, "顧客\n", StandardCharsets.UTF_8);
+        Path output = tempDir.resolve("out.txt");
+
+        int exitCode = execute("--dictionary", csv.toString(), "--output", output.toString(), input.toString());
+
+        assertEquals(0, exitCode);
+        assertEquals("顧客\tcustomer" + System.lineSeparator(), Files.readString(output, StandardCharsets.UTF_8));
+    }
+
+    @Test
+    void convertsWithTsvDictionaryAlone(@TempDir Path tempDir) throws IOException {
+        Path tsv = tempDir.resolve("dict.tsv");
+        Files.writeString(tsv, "顧客\tcustomer\n", StandardCharsets.UTF_8);
+        Path input = tempDir.resolve("in.txt");
+        Files.writeString(input, "顧客\n", StandardCharsets.UTF_8);
+        Path output = tempDir.resolve("out.txt");
+
+        int exitCode = execute("--dictionary", tsv.toString(), "--output", output.toString(), input.toString());
+
+        assertEquals(0, exitCode);
+        assertEquals("顧客\tcustomer" + System.lineSeparator(), Files.readString(output, StandardCharsets.UTF_8));
+    }
+
+    @Test
+    void helpIsPrintedToStandardOutputWithExitCode0() {
+        CommandLine commandLine = new CommandLine(new ConvertCommand());
+        StringWriter out = new StringWriter();
+        commandLine.setOut(new PrintWriter(out, true));
+
+        int exitCode = commandLine.execute("--help");
+
+        assertEquals(0, exitCode);
+        String usage = out.toString();
+        assertTrue(usage.startsWith("Usage: pnamegen"), usage);
+        assertTrue(usage.contains("--case"), usage);
+        assertEquals("", errContent.toString(StandardCharsets.UTF_8));
+    }
+
+    @Test
+    void conversionErrorIsReportedAsSingleLine(@TempDir Path tempDir) throws IOException {
+        // UTF-8として解釈できないShift_JISの辞書ファイルで、辞書の読み込み(変換エラー)を失敗させる
+        Path csv = tempDir.resolve("dict.csv");
+        Files.writeString(csv, "顧客,customer\n", java.nio.charset.Charset.forName("Shift_JIS"));
+        Path input = tempDir.resolve("in.txt");
+        Files.writeString(input, "顧客\n", StandardCharsets.UTF_8);
+        Path output = tempDir.resolve("out.txt");
+
+        int exitCode = execute("--dictionary", csv.toString(), "--output", output.toString(), input.toString());
+
+        assertEquals(1, exitCode);
+        String err = errContent.toString(StandardCharsets.UTF_8);
+        assertEquals(1, err.lines().count(), err);
+        assertTrue(err.startsWith("エラー: 辞書ファイル(CSV形式)にUTF-8として解釈できないバイト列があります(1行目)"), err);
+    }
+
+    @Test
+    void invalidDefaultCaseStyleFromSystemPropertyIsReportedAsArgumentError(@TempDir Path tempDir)
+            throws IOException {
+        Path input = tempDir.resolve("in.txt");
+        Files.writeString(input, "顧客\n", StandardCharsets.UTF_8);
+
+        String original = System.getProperty(ConvertCommand.DEFAULT_CASE_PROPERTY);
+        System.setProperty(ConvertCommand.DEFAULT_CASE_PROPERTY, "bogus");
+        try {
+            int exitCode = execute(input.toString());
+
+            assertEquals(1, exitCode);
+            String err = errContent.toString(StandardCharsets.UTF_8);
+            assertEquals(1, err.lines().count(), err);
+            assertTrue(err.startsWith("エラー: 不正な--case値です"), err);
+            assertTrue(err.contains("bogus"), err);
+        } finally {
+            if (original == null) {
+                System.clearProperty(ConvertCommand.DEFAULT_CASE_PROPERTY);
+            } else {
+                System.setProperty(ConvertCommand.DEFAULT_CASE_PROPERTY, original);
+            }
+        }
+    }
+
+    @Test
+    void dictionaryErrorIsReportedFirstWhenSeveralArgumentsAreInvalid(@TempDir Path tempDir) {
+        Path missingDictionary = tempDir.resolve("missing.properties");
+        Path missingInput = tempDir.resolve("missing.txt");
+
+        int exitCode = execute("--dictionary", missingDictionary.toString(), "--case", "not-a-case",
+                missingInput.toString());
+
+        // 辞書ファイル → 入力ファイル → --case の順に検証し、最初の誤りのみを報告する
+        assertEquals(1, exitCode);
+        String err = errContent.toString(StandardCharsets.UTF_8);
+        assertEquals(1, err.lines().count(), err);
+        assertTrue(err.startsWith("エラー: 辞書ファイルが見つかりません"), err);
+        assertFalse(err.contains("入力ファイルが見つかりません"), err);
+        assertFalse(err.contains("不正な--case値です"), err);
+    }
+
+    @Test
+    void inputFileErrorIsReportedBeforeInvalidCaseValue(@TempDir Path tempDir) {
+        Path missingInput = tempDir.resolve("missing.txt");
+
+        int exitCode = execute("--case", "not-a-case", missingInput.toString());
+
+        assertEquals(1, exitCode);
+        String err = errContent.toString(StandardCharsets.UTF_8);
+        assertEquals(1, err.lines().count(), err);
+        assertTrue(err.startsWith("エラー: 入力ファイルが見つかりません"), err);
+    }
+
+    @Test
+    void describeFollowsAtMostTenCauses() {
+        Throwable e = new IOException("e15");
+        for (int i = 14; i >= 0; i--) {
+            e = new IOException("e" + i, e);
+        }
+
+        String described = ConvertCommand.describe(e);
+
+        assertEquals(10, countCauseParts(described), described);
+        assertTrue(described.startsWith("IOException: e0 (原因: IOException: e1)"), described);
+        assertTrue(described.endsWith("(原因: IOException: e10)"), described);
+    }
+
+    @Test
+    void describeTerminatesOnCyclicCauseChain() {
+        IOException a = new IOException("A");
+        IOException b = new IOException("B");
+        a.initCause(b);
+        b.initCause(a);
+
+        String described = ConvertCommand.describe(a);
+
+        assertEquals(10, countCauseParts(described), described);
+        assertTrue(described.startsWith("IOException: A (原因: IOException: B) (原因: IOException: A)"), described);
+    }
+
+    @Test
+    void describeFallsBackToExceptionTypeWhenUserFacingMessageIsEmpty() {
+        assertEquals("IllegalArgumentException", ConvertCommand.describe(new IllegalArgumentException("")));
+    }
+
+    private static long countCauseParts(String described) {
+        return Pattern.compile("\\(原因: ").matcher(described).results().count();
     }
 }

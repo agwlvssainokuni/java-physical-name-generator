@@ -20,6 +20,7 @@ import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
+import org.springframework.http.MediaType;
 import org.springframework.test.context.TestPropertySource;
 
 import java.io.ByteArrayInputStream;
@@ -85,6 +86,16 @@ class RequestBodySizeLimitTest {
     }
 
     @Test
+    void rejectsOversizedBodyWithJsonContentType() throws Exception {
+        HttpResponse<String> response = post(HttpRequest.BodyPublishers.ofByteArray(oversizedJson()));
+
+        assertEquals(413, response.statusCode());
+        MediaType contentType = MediaType.parseMediaType(response.headers().firstValue("Content-Type").orElseThrow());
+        assertTrue(contentType.isCompatibleWith(MediaType.APPLICATION_JSON), contentType.toString());
+        assertEquals(StandardCharsets.UTF_8, contentType.getCharset());
+    }
+
+    @Test
     void acceptsBodyOfExactlyTheLimit() throws Exception {
         HttpResponse<String> response = post(HttpRequest.BodyPublishers.ofByteArray(
                 jsonOfSize((int) RequestBodySizeLimitFilter.MAX_BODY_BYTES)));
@@ -108,6 +119,24 @@ class RequestBodySizeLimitTest {
 
         assertEquals(413, response.statusCode());
         assertTrue(response.body().contains(RequestBodySizeLimitFilter.MESSAGE), response.body());
+    }
+
+    @Test
+    void acceptsChunkedBodyOfExactlyTheLimit() throws Exception {
+        byte[] json = jsonOfSize((int) RequestBodySizeLimitFilter.MAX_BODY_BYTES);
+        HttpResponse<String> response = post(HttpRequest.BodyPublishers.ofInputStream(
+                () -> new ByteArrayInputStream(json)));
+
+        assertEquals(200, response.statusCode());
+    }
+
+    @Test
+    void rejectsChunkedBodyOfOneByteOverTheLimit() throws Exception {
+        byte[] json = jsonOfSize((int) RequestBodySizeLimitFilter.MAX_BODY_BYTES + 1);
+        HttpResponse<String> response = post(HttpRequest.BodyPublishers.ofInputStream(
+                () -> new ByteArrayInputStream(json)));
+
+        assertEquals(413, response.statusCode());
     }
 
     @Test

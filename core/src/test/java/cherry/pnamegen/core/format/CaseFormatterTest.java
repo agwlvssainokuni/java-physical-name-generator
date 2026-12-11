@@ -18,6 +18,9 @@ package cherry.pnamegen.core.format;
 
 import cherry.pnamegen.core.CaseStyle;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.EnumSource;
 
 import java.util.List;
 
@@ -61,5 +64,38 @@ class CaseFormatterTest {
     @Test
     void returnsEmptyStringForEmptyWordList() {
         assertEquals("", formatter.format(List.of(), CaseStyle.LOWER_CAMEL_CASE));
+    }
+
+    @ParameterizedTest
+    @EnumSource(CaseStyle.class)
+    void returnsEmptyStringForEmptyWordListInEveryStyle(CaseStyle style) {
+        assertEquals("", formatter.format(List.of(), style));
+    }
+
+    @ParameterizedTest
+    @CsvSource({
+            "LOWER_CAMEL_CASE, customerId",
+            "UPPER_CAMEL_CASE, CustomerId",
+            "SNAKE_CASE, customer_id",
+            "SCREAMING_SNAKE_CASE, CUSTOMER_ID",
+            "KEBAB_CASE, customer-id",
+            "SCREAMING_KEBAB_CASE, CUSTOMER-ID",
+    })
+    void lowerCasesWordsContainingUpperCaseBeforeFormatting(CaseStyle style, String expected) {
+        // 各単語を小文字にしてから整形するため、"ID"のような大文字の単語もケーススタイルに従う
+        assertEquals(expected, formatter.format(List.of("customer", "ID"), style));
+    }
+
+    @ParameterizedTest
+    @CsvSource({
+            "LOWER_CAMEL_CASE, order2Item",
+            "UPPER_CAMEL_CASE, Order2Item",
+            "SNAKE_CASE, order_2_item",
+            "SCREAMING_SNAKE_CASE, ORDER_2_ITEM",
+            "KEBAB_CASE, order-2-item",
+            "SCREAMING_KEBAB_CASE, ORDER-2-ITEM",
+    })
+    void keepsDigitWordsAsIs(CaseStyle style, String expected) {
+        assertEquals(expected, formatter.format(List.of("order", "2", "item"), style));
     }
 }

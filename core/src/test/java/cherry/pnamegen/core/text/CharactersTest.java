@@ -97,4 +97,35 @@ class CharactersTest {
         assertEquals("サトウ顧客ABCー", Characters.toKatakana("さとう顧客ABCー"));
         assertEquals("ヴァ", Characters.toKatakana("ゔぁ"));
     }
+
+    @Test
+    void isJapaneseAcceptsSoundMarksIterationMarksAndSmallKe() {
+        for (char c : "゛゜ゝゞヽヾヶ".toCharArray()) {
+            assertTrue(Characters.isJapanese(c), () -> "U+" + Integer.toHexString(c));
+        }
+    }
+
+    @Test
+    void isWordSeparatorJudgesSurrogatePairsByCodePoint() {
+        assertTrue(Characters.isWordSeparator("😀".codePointAt(0))); // 絵文字(サロゲートペア)
+        assertFalse(Characters.isWordSeparator("𠮷".codePointAt(0))); // CJK統合漢字拡張B(サロゲートペア)
+    }
+
+    @Test
+    void toHalfWidthConvertsOnlyTheFullWidthAsciiRange() {
+        // 全角ASCIIはU+FF01〜U+FF5E
+        assertEquals('\uFF00', Characters.toHalfWidth('\uFF00'));
+        assertEquals('!', Characters.toHalfWidth('\uFF01'));
+        assertEquals('~', Characters.toHalfWidth('\uFF5E'));
+        assertEquals('\uFF5F', Characters.toHalfWidth('\uFF5F'));
+    }
+
+    @Test
+    void toKatakanaConvertsTheWholeHiraganaRange() {
+        // ひらがなはU+3041〜U+3096
+        assertEquals("ァ", Characters.toKatakana("ぁ"));
+        assertEquals("ヶ", Characters.toKatakana("ゖ"));
+        assertEquals("ゟ", Characters.toKatakana("ゟ")); // U+309F(より)は対象外
+        assertEquals("", Characters.toKatakana(""));
+    }
 }

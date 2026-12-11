@@ -21,6 +21,7 @@ import cherry.pnamegen.core.dictionary.DictionaryEntry;
 import cherry.pnamegen.core.dictionary.DictionarySource;
 import org.junit.jupiter.api.Test;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.concurrent.atomic.AtomicBoolean;
@@ -89,5 +90,21 @@ class DictionaryHolderTest {
 
         assertSame(before, holder.current());
         assertEquals("customer", holder.current().longestMatch("顧客", 0).orElseThrow().targetTerm());
+    }
+
+    @Test
+    void changesToTheGivenSourceListDoNotAffectReload() {
+        DictionarySource customer = () -> List.of(new DictionaryEntry("顧客", "customer"));
+        DictionarySource order = () -> List.of(new DictionaryEntry("注文", "order"));
+        List<DictionarySource> sources = new ArrayList<>(List.of(customer));
+        DictionaryHolder holder = new DictionaryHolder(sources);
+
+        // 生成後に渡したリストを変更しても、保持しているソースの一覧は変わらない
+        sources.clear();
+        sources.add(order);
+        holder.reload();
+
+        assertEquals("customer", holder.current().longestMatch("顧客", 0).orElseThrow().targetTerm());
+        assertTrue(holder.current().longestMatch("注文", 0).isEmpty());
     }
 }

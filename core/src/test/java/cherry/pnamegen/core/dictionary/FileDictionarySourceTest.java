@@ -24,11 +24,14 @@ import java.io.IOException;
 import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
+import java.nio.file.NoSuchFileException;
 import java.nio.file.Path;
 import java.util.Arrays;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -127,5 +130,68 @@ class FileDictionarySourceTest {
         FileDictionarySource source = FileDictionarySource.of(tempDir.resolve("missing.csv"));
 
         assertThrows(PhysicalNameConversionException.class, source::load);
+    }
+
+    @Test
+    void ioFailureMessageContainsFormatAndPathAndKeepsTheCause() {
+        Path file = tempDir.resolve("missing.csv");
+        FileDictionarySource source = FileDictionarySource.of(file);
+
+        PhysicalNameConversionException e = assertThrows(PhysicalNameConversionException.class, source::load);
+
+        assertTrue(e.getMessage().contains("CSV形式"), e.getMessage());
+        assertTrue(e.getMessage().contains(file.toString()), e.getMessage());
+        assertInstanceOf(NoSuchFileException.class, e.getCause());
+    }
+
+    @Test
+    void malformedContentErrorHasNoCause() throws IOException {
+        Path file = tempDir.resolve("dict.csv");
+        Files.write(file, "名,name\n".getBytes(Charset.forName("Shift_JIS")));
+
+        PhysicalNameConversionException e = assertThrows(PhysicalNameConversionException.class,
+                () -> FileDictionarySource.of(file).load());
+
+        // 原因はメッセージで完結して伝わるため、例外の連鎖は付けない
+        assertNull(e.getCause());
+    }
+
+    @Test
+    void loadRejectsInvalidByteOnTheFirstLine() throws IOException {
+        Path file = tempDir.resolve("dict.csv");
+        // 0xFFはUTF-8のどの位置にも現れないバイト
+        Files.write(file, concat(new byte[] {(byte) 0xFF}, ",invalid\n顧客,customer\n".getBytes(StandardCharsets.UTF_8)));
+
+        PhysicalNameConversionException e = assertThrows(PhysicalNameConversionException.class,
+                () -> FileDictionarySource.of(file).load());
+
+        assertTrue(e.getMessage().contains("(1行目)"), e.getMessage());
+    }
+
+    @Test
+    void loadReturnsEmptyListForFileWithOnlyByteOrderMark() throws IOException {
+        Path file = tempDir.resolve("dict.csv");
+        Files.write(file, new byte[] {(byte) 0xEF, (byte) 0xBB, (byte) 0xBF});
+
+        assertEquals(List.of(), FileDictionarySource.of(file).load());
+    }
+
+    @Test
+    void loadReturnsEmptyListForEmptyFile() throws IOException {
+        Path file = tempDir.resolve("dict.csv");
+        Files.write(file, new byte[0]);
+
+        assertEquals(List.of(), FileDictionarySource.of(file).load());
+    }
+
+    @Test
+    void constructorUsesTheGivenFormatRegardlessOfExtension() throws IOException {
+        Path file = tempDir.resolve("dict.txt");
+        Files.writeString(file, "顧客\tcustomer\n", StandardCharsets.UTF_8);
+
+        FileDictionarySource source = new FileDictionarySource(file, DictionaryFormat.TSV);
+
+        assertEquals(DictionaryFormat.TSV, source.format());
+        assertEquals(List.of(new DictionaryEntry("顧客", "customer")), source.load());
     }
 }

@@ -43,6 +43,11 @@ class ConvertFormControllerLogicTest {
     }
 
     @Test
+    void nullDelimiterResolvesToTab() {
+        assertEquals("\t", controller().resolveDelimiter(null));
+    }
+
+    @Test
     void nonEmptyDelimiterIsKeptAsIs() {
         assertEquals(",", controller().resolveDelimiter(","));
     }

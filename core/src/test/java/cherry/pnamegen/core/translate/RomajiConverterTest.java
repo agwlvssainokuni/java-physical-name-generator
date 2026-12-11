@@ -122,4 +122,54 @@ class RomajiConverterTest {
     void convertsMultiKanjiWordViaEstimatedReading() {
         assertEquals("toukyouto", romaji("東京都"));
     }
+
+    @Test
+    void prefixWithoutFollowingWordBecomesAWordByItself() {
+        assertEquals(List.of("mi"), converter.toRomajiWords("未"));
+    }
+
+    @Test
+    void auxiliaryVerbIsRemovedAndSeparatesWords() {
+        // 「です」「な」は助動詞
+        assertEquals(List.of("sakujozumi"), converter.toRomajiWords("削除済みです"));
+        assertEquals(List.of("hitsuyou", "koumoku"), converter.toRomajiWords("必要な項目"));
+    }
+
+    @Test
+    void joinsPrefixAndConsecutiveNumeralsIntoOneWord() {
+        assertEquals(List.of("daijuuni"), converter.toRomajiWords("第十二"));
+    }
+
+    @ParameterizedTest
+    @CsvSource({
+            "キャンセル, kyanseru",
+            "ショウ, shou",
+            "リョウ, ryou",
+            "ニュース, nyuusu",
+    })
+    void convertsYoonDigraphs(String katakana, String expected) {
+        assertEquals(expected, romaji(katakana));
+    }
+
+    @Test
+    void convertsWoAndVu() {
+        assertEquals("o", romaji("ヲ"));
+        assertEquals("vu", romaji("ヴ"));
+    }
+
+    @Test
+    void geminateMarkWithoutFollowingConsonantDoublesNothing() {
+        assertEquals("ma", romaji("マッ")); // 語末
+        assertEquals("kao", romaji("カッオ")); // 母音の前
+    }
+
+    @Test
+    void longVowelMarkAfterSyllabicNAddsNothing() {
+        assertEquals("an", romaji("アンー"));
+    }
+
+    @Test
+    void skipsCharactersNotInTheTable() {
+        assertEquals("ai", romaji("ア・イ"));
+    }
 }
