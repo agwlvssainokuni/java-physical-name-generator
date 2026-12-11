@@ -34,9 +34,9 @@
 | core | [DictionaryHolder](core/DictionaryHolder.md) | DictionaryHolderTest | 5 | 9 | 8 | 0 |
 | core | [FileDictionarySource](core/FileDictionarySource.md) | FileDictionarySourceTest | 17 | 19 | 18 | 0 |
 | core | [PhysicalNameConverter](core/PhysicalNameConverter.md) | PhysicalNameConverterTest、PhysicalNameConverterPropertyTest | 40 | 42 | 30 | 0 |
-| core | [RomajiConverter](core/RomajiConverter.md) | RomajiConverterTest、RomajiConverterPropertyTest | 62 | 38 | 28 | 0 |
-| core | [TranslationResolver](core/TranslationResolver.md) | TranslationResolverTest、TranslationResolverPropertyTest | 8 | 12 | 10 | 0 |
-| core | [WordSegmenter](core/WordSegmenter.md) | WordSegmenterTest、WordSegmenterPropertyTest | 27 | 39 | 16 | 0 |
+| core | [RomajiConverter](core/RomajiConverter.md) | RomajiConverterTest、RomajiConverterPropertyTest | 66 | 39 | 29 | 0 |
+| core | [TranslationResolver](core/TranslationResolver.md) | TranslationResolverTest、TranslationResolverPropertyTest | 8 | 16 | 12 | 0 |
+| core | [WordSegmenter](core/WordSegmenter.md) | WordSegmenterTest、WordSegmenterPropertyTest | 28 | 39 | 19 | 0 |
 | cli | [Architecture](cli/Architecture.md) | ArchitectureTest | 3 | 14 | 6 | 0 |
 | cli | [ConvertCommand](cli/ConvertCommand.md) | ConvertCommandTest、CliProcessTest | 36 | 51 | 39 | 0 |
 | cli | [LineConverter](cli/LineConverter.md) | LineConverterTest、LineConverterPropertyTest | 8 | 19 | 15 | 0 |
@@ -48,13 +48,14 @@
 | web | [ReloadActuatorEndpoint](web/ReloadActuatorEndpoint.md) | ReloadActuatorEndpointTest、ReloadActuatorEndpointDictionaryTest | 7 | 11 | 14 | 0 |
 | web | [RequestBodySizeLimitFilter](web/RequestBodySizeLimitFilter.md) | RequestBodySizeLimitTest、ConvertFormControllerTest、GlobalApiExceptionHandlerTest | 10 | 10 | 7 | 0 |
 | web | [SecurityConfig](web/SecurityConfig.md) | SecurityConfigTest(ほかに間接的な検証を含む) | 17 | 14 | 18 | 0 |
-| **合計** | **24ファイル** | **テストメソッド283件(すべて対応表に記載)** | **497** | **550** | **388** | **0** |
+| **合計** | **24ファイル** | **テストメソッド284件(すべて対応表に記載)** | **502** | **555** | **394** | **0** |
 
 ## 横断的な所見
 
 各PCLの「3. 変換メモ」のうち、複数のPCLにまたがるもの・影響の大きいものを抜粋します。
 
 ### 既知の制約(仕様として許容)
+- **撥音「ン」は常に`n`**とし、母音・ヤ行の前でもアポストロフィで区別しない(識別子に使えない記号のため)。そのため読みが曖昧になる場合がある(`金融`→`kinyuu`、`千円`→`senen`)。→ [RomajiConverter](core/RomajiConverter.md)
 - **数字で始まる物理名**(`3月`→`3Tsuki`)と**予約語**(`class`等)は、そのまま出力する。識別子としての妥当性の調整は利用側で行う。→ [PhysicalNameConverter](core/PhysicalNameConverter.md)
 - **見出し語に区切り文字を含められない**(プロパティ形式の`=`・`:`、CSV形式の`,`)。含める場合は、その文字を区切り文字としない形式を選ぶ。→ [DictionaryFormat](core/DictionaryFormat.md)
 - **入力の上限の文字数はUTF-16の単位**で数える(絵文字・一部の拡張漢字は1文字で2)。→ [ConvertApiController](web/ConvertApiController.md)
@@ -63,10 +64,8 @@
 ### テストで再現しにくいため、テストしていない振る舞い
 - スレッドセーフ性(辞書のリロードのアトミック性、トークナイザ・翻字器の共有)、Kuromoji・ICU4Jの初期化失敗、管理用ポートに外部のアドレスから接続できないこと、ログレベルの使い分け。各PCLの「3. 変換メモ」に理由を記載。
 
-### 検証の弱いテスト
-- プロパティテストの一部は、入力の生成範囲に依存して成り立つ(`WordSegmenter`の「分割結果の連結=入力」は区切り文字を含まない入力のみ、`TranslationResolver`の「単語数≥セグメント数」は助詞・読めない文字を含まない入力のみ)。→ [WordSegmenter](core/WordSegmenter.md)、[TranslationResolver](core/TranslationResolver.md)
-
 ### 初版以降に解消したもの
+- **検証の弱いプロパティテストの修正**: `WordSegmenter`は区切り文字・全角/アクセント付き/ギリシャ文字・拡張漢字を含む入力で「分割結果の連結=入力から区切り文字を除いたもの」と「各部分の文字種の一貫性」を検証、`TranslationResolver`は単語を生まない日本語(助詞のみ・読めない文字)や複数語を生む英数字を含む入力で「どの単語もASCII英数字」「辞書・英数字の部分は必ず1語以上」を検証するよう変更。不具合を意図的に入れてプロパティが失敗することも確認。→ [WordSegmenter](core/WordSegmenter.md)、[TranslationResolver](core/TranslationResolver.md)
 - **「要確認」の解消**(残り0件): 仕様を決定して実装(WEB UIのダウンロードで入力エラーがある場合はフォーム画面にエラーを表示、変換結果の改行コードをLFに固定)、テスト・コードで解消(`module-info`の検証、管理用ポートへのセキュリティ設定の適用の検証、標準入出力を閉じない、辞書の検索位置の範囲外を例外とする、webのArchUnitルールを許可リスト方式に変更、OS依存のエラーメッセージの比較を緩和等)、仕様として許容しREADME・Javadocに明記(上記「既知の制約」、空行は区切り文字のみの行、HSTSはTLS終端の構成が前提、coreのルートとサブパッケージの相互依存)。
 - **仕様の決定と実装**: `case`が空・空白のみの場合は`必須項目です`に統一(以前は検証の評価順しだいでどちらのメッセージが返るか不定)。辞書のリロードに失敗した場合は`500`と`{"error": "辞書の再読み込みに失敗しました。以前の辞書を引き続き使用します"}`で応答。cliの`-V`でバージョン(`gradle.properties`の`version`)を表示。→ [ConvertApiController](web/ConvertApiController.md)、[ReloadActuatorEndpoint](web/ReloadActuatorEndpoint.md)、[ConvertCommand](cli/ConvertCommand.md)
 - **ひらがなのみの語が助詞の除去で壊れる不具合**(`てがみ`→`mi`等): ひらがなのみの部分は形態素で分けず、表記どおりに1語とするよう修正(全体が助詞のみの場合は除く)。→ [RomajiConverter](core/RomajiConverter.md)
