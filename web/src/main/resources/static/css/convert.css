@@ -1,0 +1,8 @@
+/*
+ * WEB UIフォーム画面のスタイル。
+ * CSP(default-src 'self')によりインラインのスタイル(style属性・<style>要素)は適用されないため、
+ * スタイルはすべてこのファイルに定義する。
+ */
+.error-message {
+    color: red;
+}

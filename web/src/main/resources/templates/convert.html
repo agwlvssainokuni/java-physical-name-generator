@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8"/>
     <title>日本語論理名 → 物理名変換</title>
+    <link rel="stylesheet" th:href="@{/css/convert.css}" href="/css/convert.css"/>
 </head>
 <body>
 <h1>日本語論理名 → 物理名変換</h1>
@@ -28,7 +29,7 @@
     </div>
 </form>
 
-<p th:if="${form.errorMessage != null}" th:text="${form.errorMessage}" style="color:red;">エラー</p>
+<p th:if="${form.errorMessage != null}" th:text="${form.errorMessage}" class="error-message">エラー</p>
 
 <div th:if="${form.resultText != null}">
     <h2>変換結果</h2>
