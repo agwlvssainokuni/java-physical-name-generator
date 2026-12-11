@@ -57,7 +57,7 @@ class ReloadActuatorEndpointDictionaryTest {
     static void dictionaryFiles(DynamicPropertyRegistry registry) throws IOException {
         dictionaryFile = Files.createTempFile("pnamegen-reload-", ".properties");
         Files.writeString(dictionaryFile, INITIAL_DICTIONARY, StandardCharsets.UTF_8);
-        registry.add("pnamegen.web.dictionary-files", dictionaryFile::toString);
+        registry.add("pnamegen.dictionary", dictionaryFile::toString);
     }
 
     @AfterAll

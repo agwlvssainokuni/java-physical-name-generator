@@ -42,7 +42,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
  */
 @SpringBootTest
 @AutoConfigureMockMvc
-@TestPropertySource(properties = "pnamegen.web.dictionary-files=src/test/resources/dictionary/sample.properties")
+@TestPropertySource(properties = "pnamegen.dictionary=src/test/resources/dictionary/sample.properties")
 class SecurityConfigTest {
 
     @Autowired

@@ -39,11 +39,14 @@ java -jar cli.jar --case snake_case \
     input.txt
 ```
 
-WEBアプリケーションでは、同じ順序で`pnamegen.web.dictionary-files`に指定します。
+WEBアプリケーションでも、同じ`--dictionary`で同じ順序に指定します。カンマ区切りや、環境変数`PNAMEGEN_DICTIONARY`
+(cli・web共通)でも指定できます。
 
 ```sh
 java -jar web.jar \
-    --pnamegen.web.dictionary-files=dictionary/ec.properties,dictionary/common.properties
+    --dictionary=dictionary/ec.properties --dictionary=dictionary/common.properties
+
+PNAMEGEN_DICTIONARY=dictionary/ec.properties,dictionary/common.properties java -jar web.jar
 ```
 
 ## 辞書の作り方

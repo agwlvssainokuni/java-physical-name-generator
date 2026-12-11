@@ -26,11 +26,22 @@ import org.springframework.boot.security.autoconfigure.UserDetailsServiceAutoCon
  * 認証は行わない(Spring SecurityはHTTPセキュリティヘッダの付与のみに用いる、{@link SecurityConfig}参照)ため、
  * 利用者情報の自動構成({@link UserDetailsServiceAutoConfiguration})を除外する。除外しない場合、使われない
  * パスワードが自動生成され、起動時に警告が出力される。
+ * <p>
+ * コマンドライン引数のうち、cliと共通の{@code --dictionary}は{@link CommandLineAliases}で設定プロパティに読み替える。
  */
 @SpringBootApplication(exclude = UserDetailsServiceAutoConfiguration.class)
 public class PnamegenWebApplication {
 
     public static void main(String[] args) {
-        SpringApplication.run(PnamegenWebApplication.class, args);
+        String[] resolvedArgs;
+        try {
+            resolvedArgs = CommandLineAliases.apply(args);
+        } catch (IllegalArgumentException e) {
+            // 引数の誤りは、cliと同様にスタックトレースを出さず1行で報告する
+            System.err.println("エラー: " + e.getMessage());
+            System.exit(1);
+            return;
+        }
+        SpringApplication.run(PnamegenWebApplication.class, resolvedArgs);
     }
 }

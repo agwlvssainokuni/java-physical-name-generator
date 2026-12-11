@@ -4,7 +4,7 @@
 
 - 作成方法: JUnitテストコードからの変換(`JUNIT_TO_MATRIX`、全列)
 - 初版: `7ae4c95`時点のテストから作成。以降、テストの追加・変更を差分反映(`DIFF_SYNC`)している
-- 単位: テスト対象クラスごとに1ファイル。同じクラスを対象とする複数のテストクラス(例: `XxxTest`と`XxxPropertyTest`)は1つのPCLにまとめています。`Architecture`はArchUnitによる構造規約のテストです。
+- 単位: テスト対象クラスごとに1ファイル。同じクラスを対象とする複数のテストクラス(例: `XxxTest`と`XxxPropertyTest`)は1つのPCLにまとめています。`DictionaryConfiguration`は、辞書ファイルの指定という1つの機能を分担する複数のクラス(`CommandLineAliases`・`PnamegenProperties`・`PnamegenWebApplication`・`WebDictionaryConfig`)をまとめたPCLです。`Architecture`はArchUnitによる構造規約のテストです。
 
 ## 読み方
 
@@ -38,17 +38,18 @@
 | core | [TranslationResolver](core/TranslationResolver.md) | TranslationResolverTest、TranslationResolverPropertyTest | 8 | 16 | 12 | 0 |
 | core | [WordSegmenter](core/WordSegmenter.md) | WordSegmenterTest、WordSegmenterPropertyTest | 28 | 39 | 19 | 0 |
 | cli | [Architecture](cli/Architecture.md) | ArchitectureTest | 3 | 14 | 6 | 0 |
-| cli | [ConvertCommand](cli/ConvertCommand.md) | ConvertCommandTest、CliProcessTest | 38 | 54 | 43 | 0 |
+| cli | [ConvertCommand](cli/ConvertCommand.md) | ConvertCommandTest、CliProcessTest | 47 | 65 | 48 | 0 |
 | cli | [LineConverter](cli/LineConverter.md) | LineConverterTest、LineConverterPropertyTest | 11 | 23 | 22 | 0 |
 | web | [Architecture](web/Architecture.md) | ArchitectureTest | 2 | 10 | 4 | 0 |
 | web | [CaseStyleTokenValidator](web/CaseStyleTokenValidator.md) | CaseStyleTokenValidatorTest | 14 | 20 | 6 | 0 |
 | web | [ConvertApiController](web/ConvertApiController.md) | ConvertApiControllerTest | 12 | 20 | 13 | 0 |
 | web | [ConvertFormController](web/ConvertFormController.md) | ConvertFormControllerTest、ConvertFormControllerLogicTest、ConvertFormControllerPropertyTest | 21 | 27 | 28 | 0 |
+| web | [DictionaryConfiguration](web/DictionaryConfiguration.md) | CommandLineAliasesTest、PnamegenPropertiesTest、PnamegenWebApplicationTest | 10 | 19 | 11 | 0 |
 | web | [GlobalApiExceptionHandler](web/GlobalApiExceptionHandler.md) | GlobalApiExceptionHandlerTest | 10 | 13 | 18 | 0 |
 | web | [ReloadActuatorEndpoint](web/ReloadActuatorEndpoint.md) | ReloadActuatorEndpointTest、ReloadActuatorEndpointDictionaryTest | 7 | 11 | 14 | 0 |
 | web | [RequestBodySizeLimitFilter](web/RequestBodySizeLimitFilter.md) | RequestBodySizeLimitTest、ConvertFormControllerTest、GlobalApiExceptionHandlerTest | 10 | 10 | 7 | 0 |
 | web | [SecurityConfig](web/SecurityConfig.md) | SecurityConfigTest(ほかに間接的な検証を含む) | 17 | 14 | 18 | 0 |
-| **合計** | **24ファイル** | **テストメソッド300件(すべて対応表に記載)** | **507** | **562** | **405** | **0** |
+| **合計** | **25ファイル** | **テストメソッド319件(すべて対応表に記載)** | **526** | **592** | **421** | **0** |
 
 ## 横断的な所見
 
@@ -75,6 +76,7 @@
 - **WEB UIのエラーメッセージの赤字が表示されない不具合**: インラインスタイルをCSPが無効化していたため、外部CSS(`static/css/convert.css`)に移動して修正。
 - **テストの追加(1回目)**: セキュリティヘッダ・HSTS・CSRF(`SecurityConfigTest`を新設)、上限の境界値、cliの標準入出力・環境変数による既定値(別プロセスで起動する`CliProcessTest`を新設)、辞書の各形式・複数指定、`DictionaryHolder`のリロード。
 - **テストの追加(2回目)**: PCLの「テストなし」の項目のうち、仕様が明確で決定的に検証できるものを網羅(テストメソッド185件→261件、チェック項目325件→449件)。主なもの: 辞書のリロードが実際に反映されることとリロード失敗時に旧辞書が保持されること(`ReloadActuatorEndpointDictionaryTest`を新設、実サーバで検証)、cliの`--help`・変換エラー・debugログのスタックトレース・引数エラーの優先順位、チャンク転送のボディ上限の境界値、各クラスの境界値・分岐(BOMのみのファイル、辞書側の全角の見出し語、最長一致、拗音・促音、`convertLines`の遅延評価等)。
+- **辞書ファイルの指定をcli・webで共通化**: cliの`--dictionary`がカンマ区切りの指定と、省略時の既定値(システムプロパティ`pnamegen.dictionary`、環境変数`PNAMEGEN_DICTIONARY`の順)に対応。webの設定プロパティ名を`pnamegen.web.dictionary-files`から`pnamegen.dictionary`に変更し、コマンドライン引数`--dictionary`を読み替えて受け付けるようにした(テストメソッド300件→319件、チェック項目507件→526件)。→ [ConvertCommand](cli/ConvertCommand.md)、[DictionaryConfiguration](web/DictionaryConfiguration.md)
 
 ## 更新方法
 

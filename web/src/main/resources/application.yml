@@ -1,6 +1,8 @@
 pnamegen:
-  web:
-    dictionary-files: []
+  # 起動時に読み込む辞書ファイル(先に指定したものほど優先)。cliと共通の名前で、次のいずれでも指定できる。
+  #   コマンドライン引数: --dictionary=a.properties --dictionary=b.csv(またはカンマ区切り)
+  #   環境変数: PNAMEGEN_DICTIONARY=a.properties,b.csv
+  dictionary: []
 
 management:
   # Actuator(辞書のリロード等の管理操作)は、アプリケーション本体とは別のポートで、ループバックアドレスでのみ待ち受ける。

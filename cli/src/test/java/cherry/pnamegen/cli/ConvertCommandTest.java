@@ -57,6 +57,13 @@ class ConvertCommandTest {
     }
 
     @BeforeEach
+    void requireDefaultDictionaryNotConfiguredByEnvironment() {
+        // 一部のテストは辞書なしを前提とする(環境変数による既定の辞書はCliProcessTestで子プロセスを使って検証する)
+        assumeTrue(System.getenv(ConvertCommand.DEFAULT_DICTIONARY_ENV) == null,
+                ConvertCommand.DEFAULT_DICTIONARY_ENV + "が設定されている環境では実行しない");
+    }
+
+    @BeforeEach
     void redirectStderr() {
         originalErr = System.err;
         System.setErr(new PrintStream(errContent, true, StandardCharsets.UTF_8));
@@ -118,6 +125,102 @@ class ConvertCommandTest {
 
         assertEquals(0, exitCode);
         assertEquals("顧客\tclient" + "\n", Files.readString(output, StandardCharsets.UTF_8));
+    }
+
+    @Test
+    void commaSeparatedDictionaryOptionKeepsPriorityOrder(@TempDir Path tempDir) throws IOException {
+        Path first = tempDir.resolve("first.properties");
+        Files.writeString(first, "顧客=client\n", StandardCharsets.UTF_8);
+        Path second = tempDir.resolve("second.csv");
+        Files.writeString(second, "顧客,customer\n名,name\n", StandardCharsets.UTF_8);
+        Path input = tempDir.resolve("in.txt");
+        Files.writeString(input, "顧客名\n", StandardCharsets.UTF_8);
+        Path output = tempDir.resolve("out.txt");
+
+        int exitCode = execute("--dictionary=" + first + "," + second, "--output", output.toString(), input.toString());
+
+        assertEquals(0, exitCode);
+        assertEquals("顧客名\tclientName" + "\n", Files.readString(output, StandardCharsets.UTF_8));
+    }
+
+    @Test
+    void dictionaryPathsAreStrippedAndEmptyElementsIgnored(@TempDir Path tempDir) throws IOException {
+        Path dictionary = tempDir.resolve("basic.properties");
+        Files.writeString(dictionary, "顧客=customer\n名=name\n", StandardCharsets.UTF_8);
+        Path input = tempDir.resolve("in.txt");
+        Files.writeString(input, "顧客名\n", StandardCharsets.UTF_8);
+        Path output = tempDir.resolve("out.txt");
+
+        int exitCode = execute("--dictionary", " " + dictionary + " , ,", "--dictionary=",
+                "--output", output.toString(), input.toString());
+
+        assertEquals(0, exitCode, errContent.toString(StandardCharsets.UTF_8));
+        assertEquals("顧客名\tcustomerName" + "\n", Files.readString(output, StandardCharsets.UTF_8));
+    }
+
+    @Test
+    void defaultDictionaryCanBeGivenBySystemProperty(@TempDir Path tempDir) throws IOException {
+        Path dictionary = tempDir.resolve("basic.properties");
+        Files.writeString(dictionary, "顧客=customer\n名=name\n", StandardCharsets.UTF_8);
+        Path input = tempDir.resolve("in.txt");
+        Files.writeString(input, "顧客名\n", StandardCharsets.UTF_8);
+        Path output = tempDir.resolve("out.txt");
+
+        withSystemProperty(ConvertCommand.DEFAULT_DICTIONARY_PROPERTY, dictionary.toString(), () -> {
+            int exitCode = execute("--output", output.toString(), input.toString());
+
+            assertEquals(0, exitCode);
+            assertEquals("顧客名\tcustomerName" + "\n", Files.readString(output, StandardCharsets.UTF_8));
+        });
+    }
+
+    @Test
+    void dictionaryOptionReplacesDefaultDictionaryFromSystemProperty(@TempDir Path tempDir) throws IOException {
+        Path dictionary = tempDir.resolve("basic.properties");
+        Files.writeString(dictionary, "顧客=client\n名=name\n", StandardCharsets.UTF_8);
+        Path input = tempDir.resolve("in.txt");
+        Files.writeString(input, "顧客名\n", StandardCharsets.UTF_8);
+        Path output = tempDir.resolve("out.txt");
+
+        // 既定値(存在しないファイル)は--dictionaryの指定で置き換えられ、読み込まれない
+        withSystemProperty(ConvertCommand.DEFAULT_DICTIONARY_PROPERTY, tempDir.resolve("missing.properties").toString(),
+                () -> {
+                    int exitCode = execute("--dictionary", dictionary.toString(),
+                            "--output", output.toString(), input.toString());
+
+                    assertEquals(0, exitCode, errContent.toString(StandardCharsets.UTF_8));
+                    assertEquals("顧客名\tclientName" + "\n", Files.readString(output, StandardCharsets.UTF_8));
+                });
+    }
+
+    @Test
+    void helpShowsDictionaryCanBeRepeatedOrCommaSeparated() {
+        StringWriter out = new StringWriter();
+        CommandLine commandLine = new CommandLine(new ConvertCommand());
+        commandLine.setOut(new PrintWriter(out));
+
+        assertEquals(0, commandLine.execute("--help"));
+        String help = out.toString().replaceAll("\\s+", "");
+        assertTrue(help.contains("--dictionary=<dictionaryFile>[,<dictionaryFile>...]"), help);
+        assertTrue(help.contains("複数回指定またはカンマ区切りで複数指定可"), help);
+    }
+
+    private interface ThrowingRunnable {
+        void run() throws IOException;
+    }
+
+    private static void withSystemProperty(String name, String value, ThrowingRunnable body) throws IOException {
+        String original = System.getProperty(name);
+        System.setProperty(name, value);
+        try {
+            body.run();
+        } finally {
+            if (original == null) {
+                System.clearProperty(name);
+            } else {
+                System.setProperty(name, original);
+            }
+        }
     }
 
     @Test

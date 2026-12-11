@@ -56,11 +56,24 @@ public class ConvertCommand implements Callable<Integer> {
     /** {@code --case}省略時の既定値を指定する環境変数名。 */
     static final String DEFAULT_CASE_ENV = "PNAMEGEN_CLI_DEFAULT_CASE_STYLE";
 
+    /** {@code --dictionary}省略時の既定値を指定するシステムプロパティ名(webの設定プロパティ名と共通)。 */
+    static final String DEFAULT_DICTIONARY_PROPERTY = "pnamegen.dictionary";
+
+    /** {@code --dictionary}省略時の既定値を指定する環境変数名(webと共通)。 */
+    static final String DEFAULT_DICTIONARY_ENV = "PNAMEGEN_DICTIONARY";
+
     @Parameters(description = "入力ファイル(省略時は標準入力から読み込む)")
     private List<Path> inputFiles = new ArrayList<>();
 
-    @Option(names = "--dictionary", description = "辞書ファイル(.properties/.csv/.tsv)。複数回指定可")
-    private List<Path> dictionaryFiles = new ArrayList<>();
+    /**
+     * 複数回の指定とカンマ区切りの指定のどちらも受け付ける(先に指定したものほど優先)。省略時の既定値は、
+     * システムプロパティ{@value #DEFAULT_DICTIONARY_PROPERTY}、環境変数{@value #DEFAULT_DICTIONARY_ENV}の順に解決する
+     * (いずれも未設定の場合は辞書なし)。webの設定プロパティと同様に、各パスの前後の空白は除き、空の要素は無視する。
+     */
+    @Option(names = "--dictionary", split = ",", paramLabel = "<dictionaryFile>",
+            defaultValue = "${sys:" + DEFAULT_DICTIONARY_PROPERTY + ":-${env:" + DEFAULT_DICTIONARY_ENV + "}}",
+            description = "辞書ファイル(.properties/.csv/.tsv)。複数回指定またはカンマ区切りで複数指定可(先に指定したものほど優先)")
+    private List<String> dictionaryFiles = new ArrayList<>();
 
     @Option(names = "--output", description = "出力先ファイル(省略時は標準出力)")
     private @Nullable Path outputFile;
@@ -147,7 +160,12 @@ public class ConvertCommand implements Callable<Integer> {
      * @throws IllegalArgumentException 引数が不正な場合
      */
     private CliArguments buildArguments() {
-        for (Path path : dictionaryFiles) {
+        List<Path> dictionaryPaths = dictionaryFiles.stream()
+                .map(String::strip)
+                .filter(path -> !path.isEmpty())
+                .map(Path::of)
+                .toList();
+        for (Path path : dictionaryPaths) {
             if (!Files.exists(path)) {
                 throw new IllegalArgumentException("辞書ファイルが見つかりません: " + path);
             }
@@ -167,7 +185,7 @@ public class ConvertCommand implements Callable<Integer> {
                         "不正な--case値です(" + String.join("/", new CaseTokens()) + "のいずれかを指定してください): "
                                 + caseToken));
 
-        return new CliArguments(inputFiles, dictionaryFiles, Optional.ofNullable(outputFile), style, delimiter);
+        return new CliArguments(inputFiles, dictionaryPaths, Optional.ofNullable(outputFile), style, delimiter);
     }
 
     /**

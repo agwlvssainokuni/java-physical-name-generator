@@ -40,7 +40,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @TestPropertySource(properties = {
-        "pnamegen.web.dictionary-files=src/test/resources/dictionary/sample.properties",
+        "pnamegen.dictionary=src/test/resources/dictionary/sample.properties",
         "management.server.port=0"})
 class RequestBodySizeLimitTest {
 

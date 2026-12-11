@@ -7,8 +7,20 @@
 ```sh
 ./gradlew :web:bootJar
 java -jar web/build/libs/web.jar \
-    --pnamegen.web.dictionary-files=/path/to/basic.properties,/path/to/extra.csv
+    --dictionary=/path/to/basic.properties --dictionary=/path/to/extra.csv
 ```
+
+辞書ファイルの指定方法はcli([`cli/README.md`](../cli/README.md))と共通です。先に指定した辞書ほど優先されます。
+
+| 指定方法 | 例 |
+|---|---|
+| コマンドライン引数(複数回指定) | `--dictionary=a.properties --dictionary=b.csv`(`--dictionary a.properties`の形式も可) |
+| コマンドライン引数(カンマ区切り) | `--dictionary=a.properties,b.csv` |
+| 環境変数 | `PNAMEGEN_DICTIONARY=a.properties,b.csv` |
+| システムプロパティ・設定ファイル | `-Dpnamegen.dictionary=a.properties,b.csv`、`application.yml`の`pnamegen.dictionary` |
+
+コマンドライン引数で指定した場合は、環境変数の指定より優先されます(Spring Bootの設定の優先順位に従います)。
+各パスの前後の空白は除き、空の要素は無視します。
 
 辞書ファイルを1つも指定しない場合、すべての日本語はローマ字フォールバックで変換されます。指定した辞書ファイルが存在しない、または形式(`.properties`/`.csv`/`.tsv`)がサポート対象外の場合、アプリケーションは起動に失敗します。
 
@@ -72,10 +84,9 @@ curl -X POST http://localhost:8081/actuator/reload
 
 ```yaml
 pnamegen:
-  web:
-    dictionary-files:
-      - /path/to/basic.properties
-      - /path/to/extra.csv
+  dictionary:
+    - /path/to/basic.properties
+    - /path/to/extra.csv
 
 management:
   server:

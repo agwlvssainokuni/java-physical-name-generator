@@ -16,19 +16,23 @@
 
 package cherry.pnamegen.web;
 
-import org.springframework.boot.context.properties.ConfigurationProperties;
+import org.junit.jupiter.api.Test;
 
+import java.util.Arrays;
 import java.util.List;
 
-/**
- * {@code pnamegen.web}配下の設定プロパティ。
- *
- * @param dictionaryFiles 起動時に読み込む辞書ファイルのパス一覧(未設定の場合は空リスト)
- */
-@ConfigurationProperties(prefix = "pnamegen.web")
-public record WebProperties(List<String> dictionaryFiles) {
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
-    public WebProperties {
-        dictionaryFiles = dictionaryFiles == null ? List.of() : dictionaryFiles;
+class PnamegenPropertiesTest {
+
+    @Test
+    void treatsUnsetDictionaryAsEmptyList() {
+        assertEquals(List.of(), new PnamegenProperties(null).dictionary());
+    }
+
+    @Test
+    void stripsPathsAndIgnoresEmptyElementsKeepingOrder() {
+        assertEquals(List.of("b.csv", "a.properties"),
+                new PnamegenProperties(Arrays.asList(" b.csv ", "", "  ", "a.properties")).dictionary());
     }
 }

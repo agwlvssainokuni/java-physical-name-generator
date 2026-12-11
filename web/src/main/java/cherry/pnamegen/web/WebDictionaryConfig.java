@@ -27,17 +27,17 @@ import java.nio.file.Path;
 import java.util.List;
 
 /**
- * 起動時に{@code pnamegen.web.dictionary-files}の辞書ファイルを読み込み、
+ * 起動時に{@code pnamegen.dictionary}の辞書ファイルを読み込み、
  * {@link PhysicalNameConverter}をSingleton Beanとして公開する(BR-web-1, BR-web-3)。
  * 辞書ファイルの形式が不正な場合、Bean生成に失敗しアプリケーションは起動しない(BR-web-2)。
  */
 @Configuration
-@EnableConfigurationProperties(WebProperties.class)
+@EnableConfigurationProperties(PnamegenProperties.class)
 public class WebDictionaryConfig {
 
     @Bean
-    public PhysicalNameConverter physicalNameConverter(WebProperties properties) {
-        List<DictionarySource> sources = properties.dictionaryFiles().stream()
+    public PhysicalNameConverter physicalNameConverter(PnamegenProperties properties) {
+        List<DictionarySource> sources = properties.dictionary().stream()
                 .<DictionarySource>map(path -> FileDictionarySource.of(Path.of(path)))
                 .toList();
         return new PhysicalNameConverter(sources);

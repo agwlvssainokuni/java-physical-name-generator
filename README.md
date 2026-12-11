@@ -95,7 +95,7 @@ echo "顧客名" | java -jar cli/build/libs/cli.jar \
 ```sh
 ./gradlew :web:bootJar
 java -jar web/build/libs/web.jar \
-    --pnamegen.web.dictionary-files=dictionary/basic.properties
+    --dictionary dictionary/basic.properties
 ```
 
 ブラウザで `http://localhost:8080/convert` を開くか、JSON APIを呼び出します。

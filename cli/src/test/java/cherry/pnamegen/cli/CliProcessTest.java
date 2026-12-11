@@ -58,6 +58,7 @@ class CliProcessTest {
 
         ProcessBuilder builder = new ProcessBuilder(command);
         builder.environment().remove(ConvertCommand.DEFAULT_CASE_ENV);
+        builder.environment().remove(ConvertCommand.DEFAULT_DICTIONARY_ENV);
         builder.environment().putAll(env);
         Process process = builder.start();
         try (var in = process.getOutputStream()) {
@@ -103,6 +104,53 @@ class CliProcessTest {
 
         assertEquals(0, result.exitCode());
         assertEquals("検索機能\tKensakuKinou" + "\n", result.stdout());
+    }
+
+    @Test
+    void dictionaryCanBeGivenByEnvironmentVariable(@TempDir Path tempDir) throws Exception {
+        Path first = tempDir.resolve("first.properties");
+        Files.writeString(first, "顧客=client\n", StandardCharsets.UTF_8);
+        Path second = tempDir.resolve("second.csv");
+        Files.writeString(second, "顧客,customer\n名,name\n", StandardCharsets.UTF_8);
+
+        Result result = run("顧客名\n", Map.of(ConvertCommand.DEFAULT_DICTIONARY_ENV, first + "," + second), List.of());
+
+        assertEquals(0, result.exitCode(), result.stderr());
+        assertEquals("顧客名\tclientName" + "\n", result.stdout());
+    }
+
+    @Test
+    void dictionaryOptionTakesPrecedenceOverEnvironmentVariable(@TempDir Path tempDir) throws Exception {
+        Path dictionary = tempDir.resolve("basic.properties");
+        Files.writeString(dictionary, "顧客=customer\n名=name\n", StandardCharsets.UTF_8);
+
+        Result result = run("顧客名\n",
+                Map.of(ConvertCommand.DEFAULT_DICTIONARY_ENV, tempDir.resolve("missing.properties").toString()),
+                List.of(), "--dictionary", dictionary.toString());
+
+        assertEquals(0, result.exitCode(), result.stderr());
+        assertEquals("顧客名\tcustomerName" + "\n", result.stdout());
+    }
+
+    @Test
+    void dictionarySystemPropertyTakesPrecedenceOverEnvironmentVariable(@TempDir Path tempDir) throws Exception {
+        Path dictionary = tempDir.resolve("basic.properties");
+        Files.writeString(dictionary, "顧客=customer\n名=name\n", StandardCharsets.UTF_8);
+
+        Result result = run("顧客名\n",
+                Map.of(ConvertCommand.DEFAULT_DICTIONARY_ENV, tempDir.resolve("missing.properties").toString()),
+                List.of("-D" + ConvertCommand.DEFAULT_DICTIONARY_PROPERTY + "=" + dictionary));
+
+        assertEquals(0, result.exitCode(), result.stderr());
+        assertEquals("顧客名\tcustomerName" + "\n", result.stdout());
+    }
+
+    @Test
+    void emptyDictionaryEnvironmentVariableMeansNoDictionary() throws Exception {
+        Result result = run("顧客名\n", Map.of(ConvertCommand.DEFAULT_DICTIONARY_ENV, ""), List.of());
+
+        assertEquals(0, result.exitCode(), result.stderr());
+        assertEquals("顧客名\tkokyakumei" + "\n", result.stdout());
     }
 
     @Test
