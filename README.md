@@ -1,5 +1,7 @@
 # pnamegen
 
+[![CI](https://github.com/agwlvssainokuni/java-physical-name-generator/actions/workflows/ci.yml/badge.svg)](https://github.com/agwlvssainokuni/java-physical-name-generator/actions/workflows/ci.yml)
+
 日本語の論理名(例: 「顧客名」)を、DB物理名やJavaのクラス名・メソッド名・変数名として使える物理名に変換するツールです。辞書ベースの単語分割と、未知語のローマ字変換フォールバックにより、以下の6種類のケーススタイルで出力できます。
 
 - `camelCase`

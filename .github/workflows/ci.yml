@@ -1,0 +1,51 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+# ワークフローに付与する権限は、ソースの読み取りのみに限定する
+permissions:
+  contents: read
+
+# 同じブランチ/PRに新しいコミットが積まれたら、実行中の古いビルドは取り消す
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build and test
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      # サプライチェーン攻撃への備えとして、アクションはタグではなくコミットSHAで固定する
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up JDK 25
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '25'
+
+      # Gradleのキャッシュ設定と、Gradle Wrapperの改ざん検証を行う
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+
+      # コンパイル(Error Prone/NullAway)・全テスト(ArchUnit/プロパティテストを含む)・成果物の生成
+      - name: Build
+        run: ./gradlew build --console=plain
+
+      - name: Upload test reports
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: test-reports
+          path: |
+            */build/reports/tests/test/
+            */build/test-results/test/
+          retention-days: 7
