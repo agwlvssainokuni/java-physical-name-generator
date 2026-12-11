@@ -16,11 +16,14 @@
 
 package cherry.pnamegen.core.translate;
 
+import cherry.pnamegen.core.text.Characters;
 import net.jqwik.api.Arbitraries;
 import net.jqwik.api.Arbitrary;
 import net.jqwik.api.ForAll;
 import net.jqwik.api.Property;
 import net.jqwik.api.Provide;
+
+import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -40,5 +43,22 @@ class RomajiConverterPropertyTest {
         for (String word : converter.toRomajiWords(text)) {
             assertTrue(word.matches("[a-z]+"), () -> text + " -> " + word);
         }
+    }
+
+    @Provide
+    Arbitrary<String> hiraganaText() {
+        return Arbitraries.strings()
+                .withChars("あいうえおかきくけこさしすせそたちつてとなにぬねのはひふへほまみむめもやゆよらりるれろわをんがぎぐげござじずぜぞだでどばびぶべぼぱぴぷぺぽゃゅょっー")
+                .ofMinLength(1).ofMaxLength(8);
+    }
+
+    /**
+     * ひらがなのみの文字列は、語の一部が失われることなく表記どおりの1語になる(全体が助詞・助動詞のみの場合は0語)。
+     */
+    @Property
+    void hiraganaOnlyTextBecomesItsFullRomanizationOrNothing(@ForAll("hiraganaText") String text) {
+        List<String> words = converter.toRomajiWords(text);
+        String fullRomanization = KanaRomajiTable.toHepburn(Characters.toKatakana(text));
+        assertTrue(words.isEmpty() || words.equals(List.of(fullRomanization)), () -> text + " -> " + words);
     }
 }

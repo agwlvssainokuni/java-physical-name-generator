@@ -59,6 +59,29 @@ class RomajiConverterTest {
     @Test
     void particleOnlyTextProducesNoWords() {
         assertEquals(List.of(), converter.toRomajiWords("の"));
+        assertEquals(List.of(), converter.toRomajiWords("からの"));
+        assertEquals(List.of(), converter.toRomajiWords("での"));
+    }
+
+    @ParameterizedTest
+    @CsvSource({
+            // 形態素解析では語の一部が助詞・助動詞と判定され、以前は「mi」「motsu」「hon」のように壊れていた
+            "てがみ, tegami",
+            "にもつ, nimotsu",
+            "ほんや, honya",
+            "もとや, motoya",
+            "やおや, yaoya",
+            "ふりがな, furigana",
+            "さとう, satou",
+    })
+    void hiraganaOnlyTextBecomesASingleWordAsWritten(String hiragana, String expected) {
+        assertEquals(List.of(expected), converter.toRomajiWords(hiragana));
+    }
+
+    @Test
+    void hiraganaOnlyTextIsNotSplitEvenIfItContainsParticles() {
+        // ひらがなのみの文字列は形態素で分けない(助詞を判別して分けることはしない)
+        assertEquals(List.of("shouhinnokakaku"), converter.toRomajiWords("しょうひんのかかく"));
     }
 
     @Test

@@ -35,6 +35,9 @@ import java.util.List;
  * <li>接尾辞(名詞・接尾)は先行する語につなげる(例: 取引先→torihikisaki)。</li>
  * <li>連続する数詞は1語にまとめる(例: 第十二→daijuuni)。</li>
  * <li>助詞・助動詞は単語に含めず、単語の区切りとして扱う(例: 商品の価格→shouhin, kakaku)。</li>
+ * <li>ただし、ひらがなのみの文字列は形態素で分けず、表記どおりにローマ字にして1語とする(例: てがみ→tegami)。
+ * 漢字を含まないひらがなの語は、語の一部が助詞・助動詞と誤って判定されやすいため。全体が助詞・助動詞のみ
+ * (例: の)の場合は単語に含めない。</li>
  * </ul>
  * <p>
  * Kuromojiトークナイザは初期化コスト(システム辞書の読み込み)が大きい一方、生成後は不変でスレッドセーフで
@@ -71,14 +74,44 @@ public class RomajiConverter {
     public List<String> toRomajiWords(String japaneseText) {
         // 半角カタカナ→全角カタカナ、互換漢字→統合漢字等の表記揺れを正規化してから形態素解析する
         String normalized = Normalizer.normalize(japaneseText, Normalizer.Form.NFKC);
+        List<Token> tokens = tokenizer.tokenize(normalized);
+        if (isHiraganaOnly(normalized)) {
+            return hiraganaWords(normalized, tokens);
+        }
         WordBuilder builder = new WordBuilder();
-        for (Token token : tokenizer.tokenize(normalized)) {
+        for (Token token : tokens) {
             builder.accept(token);
         }
         return builder.finish().stream()
                 .map(KanaRomajiTable::toHepburn)
                 .filter(romaji -> !romaji.isEmpty())
                 .toList();
+    }
+
+    /**
+     * ひらがなのみの文字列を単語にする。漢字を含まないひらがなの語は、形態素解析で語の一部が助詞・助動詞と
+     * 誤って判定されやすい(例: {@code てがみ}→{@code て}(助詞)+…、{@code ほんや}→{@code ほん}+{@code や}(助動詞))ため、
+     * 形態素では分けず、表記どおりにローマ字にして1語とする。ただし、全体が助詞・助動詞のみからなる場合
+     * (例: 辞書にヒットした語に挟まれた{@code の})は、従来どおり単語に含めない。
+     */
+    private static List<String> hiraganaWords(String hiragana, List<Token> tokens) {
+        if (tokens.stream().allMatch(RomajiConverter::isFunctionWord)) {
+            return List.of();
+        }
+        String romaji = KanaRomajiTable.toHepburn(Characters.toKatakana(hiragana));
+        return romaji.isEmpty() ? List.of() : List.of(romaji);
+    }
+
+    /** ひらがな(長音記号を含む)のみからなるか。 */
+    private static boolean isHiraganaOnly(String text) {
+        return !text.isEmpty() && text.codePoints().allMatch(
+                c -> c == 'ー' || Character.UnicodeScript.of(c) == Character.UnicodeScript.HIRAGANA);
+    }
+
+    /** 助詞・助動詞(単語に含めない形態素)か。 */
+    private static boolean isFunctionWord(Token token) {
+        String pos1 = token.getPartOfSpeechLevel1();
+        return pos1.equals("助詞") || pos1.equals("助動詞");
     }
 
     /**
@@ -96,7 +129,7 @@ public class RomajiConverter {
         void accept(Token token) {
             String pos1 = token.getPartOfSpeechLevel1();
             String pos2 = token.getPartOfSpeechLevel2();
-            if (pos1.equals("助詞") || pos1.equals("助動詞")) {
+            if (isFunctionWord(token)) {
                 flush();
                 return;
             }

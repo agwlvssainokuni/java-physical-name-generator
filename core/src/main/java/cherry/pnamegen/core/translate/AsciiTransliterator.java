@@ -23,7 +23,9 @@ import org.jspecify.annotations.Nullable;
 import java.text.Normalizer;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
+import java.util.Objects;
 import java.util.regex.Pattern;
 
 /**
@@ -31,7 +33,8 @@ import java.util.regex.Pattern;
  * ASCII英数字の単語列に変換する。
  * <ul>
  * <li>全角英数字等の互換文字は、NFKC正規化により半角に揃える。</li>
- * <li>ギリシャ文字は、1文字を1単語として英字の名前に置き換える(例: {@code ΔT}→{@code delta},{@code T})。
+ * <li>ギリシャ文字(古代の文字を含む)は、1文字を1単語として英字の名前に置き換える(例: {@code ΔT}→{@code delta},{@code T}、
+ * {@code ϝ}→{@code digamma})。
  * 数式や物理量の記号として用いられることが多いため、翻字({@code Δ}→{@code D})ではなく名前とする。</li>
  * <li>それ以外のASCII以外の文字は、ICU4Jの翻字({@value #TRANSLITERATOR_ID})によりASCIIにする
  * (例: {@code café}→{@code cafe}、{@code Straße}→{@code Strasse}、{@code Москва}→{@code Moskva}、
@@ -58,8 +61,10 @@ public class AsciiTransliterator {
             Map.entry('ρ', "rho"), Map.entry('σ', "sigma"), Map.entry('ς', "sigma"), Map.entry('τ', "tau"),
             Map.entry('υ', "upsilon"), Map.entry('φ', "phi"), Map.entry('χ', "chi"), Map.entry('ψ', "psi"),
             Map.entry('ω', "omega"),
-            // 変種(NFKC正規化で基本形に揃わないもの)
-            Map.entry('ϕ', "phi"), Map.entry('ϵ', "epsilon"));
+            // 古代の文字(数詞としても用いられる)。変種(ϵ、ϕ、ϑ等)はNFKC正規化で基本形に揃うため表に含めない
+            Map.entry('ϝ', "digamma"), Map.entry('ͷ', "digamma"), Map.entry('ϛ', "stigma"),
+            Map.entry('ϙ', "koppa"), Map.entry('ϟ', "koppa"), Map.entry('ϡ', "sampi"), Map.entry('ͳ', "sampi"),
+            Map.entry('ϻ', "san"), Map.entry('ϸ', "sho"), Map.entry('ͱ', "heta"));
 
     /**
      * 英数字の並びを、ASCII英数字の単語列に変換する。
@@ -99,14 +104,33 @@ public class AsciiTransliterator {
 
     /**
      * ギリシャ文字であれば、その英字の名前を返す。アクセント記号付き(例: {@code ά})は基本の文字として扱う。
+     * 名前の対応表にない文字は、Unicodeの文字名から名前を作る(例: {@code ϳ}「GREEK LETTER YOT」→{@code yot})。
+     * これにより、ギリシャ文字が翻字されずに黙って消えることはない。
      */
     private static @Nullable String greekNameOf(int codePoint) {
-        if (Character.UnicodeScript.of(codePoint) != Character.UnicodeScript.GREEK) {
+        if (Character.UnicodeScript.of(codePoint) != Character.UnicodeScript.GREEK || !Character.isLetter(codePoint)) {
             return null;
         }
         String base = Normalizer.normalize(Character.toString(codePoint), Normalizer.Form.NFD);
-        return GREEK_NAMES.get(Character.toLowerCase(base.charAt(0)));
+        char letter = Character.toLowerCase(base.charAt(0));
+        String name = GREEK_NAMES.get(letter);
+        return (name != null) ? name : nameFromUnicodeName(letter);
     }
+
+    /**
+     * Unicodeの文字名から、ギリシャ文字の英字の名前を作る(例: 「GREEK SMALL LETTER ARCHAIC KOPPA」→{@code archaickoppa})。
+     */
+    static String nameFromUnicodeName(int codePoint) {
+        String unicodeName = Objects.requireNonNullElse(Character.getName(codePoint), "");
+        String name = UNICODE_NAME_DECORATIONS.matcher(unicodeName).replaceAll("")
+                .toLowerCase(Locale.ROOT)
+                .replaceAll("[^a-z0-9]", "");
+        return name.isEmpty() ? "greek" : name;
+    }
+
+    /** Unicodeの文字名のうち、文字そのものの名前ではない部分(用字・大文字小文字・付加記号の別等)。 */
+    private static final Pattern UNICODE_NAME_DECORATIONS =
+            Pattern.compile("^GREEK |\\b(SMALL|CAPITAL|LETTER|SYMBOL)\\b| WITH .*$");
 
     private static boolean isAscii(CharSequence text) {
         return text.chars().allMatch(c -> c < 0x80);

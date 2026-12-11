@@ -76,6 +76,23 @@ class PhysicalNameConverterTest {
     }
 
     @Test
+    void keepsHiraganaOnlyWordsIntact() {
+        PhysicalNameConverter converter = converterWithSampleDictionary();
+
+        assertEquals("tegami", converter.convert("てがみ", CaseStyle.SNAKE_CASE));
+        assertEquals("nimotsu", converter.convert("にもつ", CaseStyle.SNAKE_CASE));
+    }
+
+    @Test
+    void dropsParticleBetweenDictionaryWords() {
+        PhysicalNameConverter converter = new PhysicalNameConverter(List.of(() -> List.of(
+                new DictionaryEntry("商品", "product"),
+                new DictionaryEntry("価格", "price"))));
+
+        assertEquals("product_price", converter.convert("商品の価格", CaseStyle.SNAKE_CASE));
+    }
+
+    @Test
     void treatsSpacesAndSymbolsAsWordBoundaries() {
         PhysicalNameConverter converter = converterWithSampleDictionary();
 

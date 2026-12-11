@@ -20,7 +20,9 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
+import java.text.Normalizer;
 import java.util.List;
+import java.util.Locale;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -98,12 +100,43 @@ class AsciiTransliteratorTest {
     }
 
     @Test
-    void greekLetterWithoutANameFallsBackToTransliteration() {
-        // 「ϻ」(U+03FB、サン)は名前の対応表にないため、ICU4Jの翻字によりASCIIにする
-        List<String> words = words("ϻ");
-        assertFalse(words.isEmpty());
-        for (String word : words) {
-            assertTrue(word.matches("[A-Za-z0-9]+"), word);
+    void replacesArchaicGreekLettersWithTheirNames() {
+        // 古代の文字はICU4Jの翻字でもASCIIにならず、以前は黙って消えていた
+        assertEquals(List.of("digamma"), words("ϝ"));
+        assertEquals(List.of("digamma"), words("Ϝ"));
+        assertEquals(List.of("koppa", "koppa"), words("ϙϟ"));
+        assertEquals(List.of("sampi"), words("ϡ"));
+        assertEquals(List.of("stigma"), words("ϛ"));
+        assertEquals(List.of("san"), words("ϻ"));
+        assertEquals(List.of("sho"), words("ϸ"));
+        assertEquals(List.of("heta"), words("ͱ"));
+    }
+
+    @Test
+    void namesGreekLettersMissingFromTheTableFromTheirUnicodeNames() {
+        assertEquals(List.of("yot"), words("ϳ"));
+        assertEquals(List.of("kai"), words("ϗ"));
+        assertEquals("archaickoppa", AsciiTransliterator.nameFromUnicodeName('ϙ'));
+    }
+
+    @Test
+    void neverDropsAnyGreekLetter() {
+        // Unicodeのギリシャ文字(用字がGREEKの文字)すべてについて、ASCII英数字の名前が少なくとも1語得られる。
+        // ただし、NFKC正規化で文字が残らないもの(例: U+037A「ͺ」イオタ下書き→空白+結合記号)は、
+        // 文字ではなく付加記号として扱われるため対象外とする
+        for (int codePoint = 0; codePoint <= Character.MAX_CODE_POINT; codePoint++) {
+            String text = Character.toString(codePoint);
+            if (Character.UnicodeScript.of(codePoint) != Character.UnicodeScript.GREEK
+                    || !Character.isLetter(codePoint)
+                    || Normalizer.normalize(text, Normalizer.Form.NFKC).codePoints().noneMatch(Character::isLetter)) {
+                continue;
+            }
+            String label = "U+" + Integer.toHexString(codePoint).toUpperCase(Locale.ROOT) + " " + text;
+            List<String> words = words(text);
+            assertFalse(words.isEmpty(), label);
+            for (String word : words) {
+                assertTrue(word.matches("[A-Za-z0-9]+"), label + " -> " + word);
+            }
         }
     }
 
