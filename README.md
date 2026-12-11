@@ -40,6 +40,8 @@ Gradleマルチモジュール構成(Kotlin DSL)、Java 25対応です。
 mainのコードは全パッケージが[JSpecify](https://jspecify.dev/)の`@NullMarked`(既定で非null)であり、
 null許容箇所には`@Nullable`を明示します。null安全性の違反はコンパイルエラーになります(テストコードは対象外)。
 
+また、[ArchUnit](https://www.archunit.org/)によるテスト(各モジュールの`ArchitectureTest`)で、パッケージ間の依存の向き・循環依存の有無・coreの公開APIに内部実装の型が現れないこと・cli/webがcoreの公開APIのみを利用することを検証します。
+
 ## クイックスタート
 
 ### 辞書ファイルの用意

@@ -4,6 +4,7 @@ spring-boot = "4.2.0"
 kuromoji = "0.9.0"
 picocli = "4.7.7"
 jqwik = "1.10.2"
+archunit = "1.5.1"
 errorprone = "2.53.0"
 errorprone-plugin = "5.2.0"
 nullaway = "0.14.4"
@@ -24,6 +25,7 @@ nullaway = { module = "com.uber.nullaway:nullaway", version.ref = "nullaway" }
 kuromoji-ipadic = { module = "com.atilika.kuromoji:kuromoji-ipadic", version.ref = "kuromoji" }
 picocli = { module = "info.picocli:picocli", version.ref = "picocli" }
 jqwik = { module = "net.jqwik:jqwik", version.ref = "jqwik" }
+archunit = { module = "com.tngtech.archunit:archunit", version.ref = "archunit" }
 
 # Spring Boot BOMの管理下(バージョン指定なし)
 slf4j-api = { module = "org.slf4j:slf4j-api" }

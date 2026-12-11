@@ -28,6 +28,7 @@ dependencies {
 
     testImplementation(libs.findLibrary("junit-jupiter").get())
     testImplementation(libs.findLibrary("jqwik").get())
+    testImplementation(libs.findLibrary("archunit").get())
     testRuntimeOnly(libs.findLibrary("junit-platform-launcher").get())
 
     errorprone(libs.findLibrary("errorprone-core").get())
