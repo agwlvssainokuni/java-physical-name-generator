@@ -59,4 +59,5 @@ PNAMEGEN_CLI_DEFAULT_CASE_STYLE=snake_case java -jar cli.jar input.txt
 - 辞書ファイルを1つも指定しない場合、すべての日本語はローマ字フォールバックで変換され、辞書による英訳は行われません。
 - エラーメッセージやログはすべて標準エラー出力に出るため、標準出力にはパイプ/リダイレクト可能な変換結果のみが出力されます。
 - 引数の誤り・入出力エラー等が発生した場合は、原因を含むエラーメッセージを1行出力し、終了コード1で終了します。スタックトレースは通常表示しません。調査のために表示する場合は`-Dorg.slf4j.simpleLogger.defaultLogLevel=debug`を指定してください。
+- `-V`/`--version`で、バージョン(例: `pnamegen 0.0.0`)を表示します。バージョンはルートの`gradle.properties`の`version`で定義します。
 - Springには依存せず、picocliのみで動作します(実行可能jarの形式にのみSpring Bootのビルドプラグインを用いています)。

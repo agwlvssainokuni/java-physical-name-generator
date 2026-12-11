@@ -84,11 +84,18 @@ class CaseStyleTokenValidatorTest {
 
     @ParameterizedTest
     @ValueSource(strings = {"", "  "})
-    void rejectsEmptyOrBlankToken(String token) {
-        Set<ConstraintViolation<TokenOnly>> violations = validateTokenOnly(token);
+    void acceptsEmptyOrBlankTokenLeavingItToTheRequiredCheck(String token) {
+        // 未入力は必須チェック(@NotBlank)に委ねるため、この制約では有効とする
+        assertTrue(validateTokenOnly(token).isEmpty());
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"", "  "})
+    void blankCaseOfRequestIsReportedOnlyAsRequired(String token) {
+        Set<ConstraintViolation<ConvertRequest>> violations = validate(token);
 
         assertEquals(1, violations.size());
-        assertEquals(CaseStyleTokenValidator.MESSAGE, violations.iterator().next().getMessage());
+        assertEquals("必須項目です", violations.iterator().next().getMessage());
     }
 
     @Test

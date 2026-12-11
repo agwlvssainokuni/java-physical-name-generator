@@ -27,7 +27,8 @@ import java.lang.annotation.Target;
 
 /**
  * ケーススタイルのトークン({@link cherry.pnamegen.core.CaseStyle#token()}、例: {@code "camelCase"})として
- * 有効な文字列であることを表す制約。{@code null}は有効とみなす(必須性は{@code @NotBlank}等で別途指定する)。
+ * 有効な文字列であることを表す制約。未入力({@code null}・空文字列・空白のみ)は有効とみなす
+ * (必須性は{@code @NotBlank}等で別途指定する。両方を付けた場合、未入力には必須チェックのメッセージのみが報告される)。
  */
 @Documented
 @Constraint(validatedBy = CaseStyleTokenValidator.class)

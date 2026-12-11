@@ -16,20 +16,30 @@
 
 package cherry.pnamegen.web;
 
+import cherry.pnamegen.core.PhysicalNameConversionException;
 import cherry.pnamegen.core.PhysicalNameConverter;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.boot.actuate.endpoint.annotation.Endpoint;
 import org.springframework.boot.actuate.endpoint.annotation.WriteOperation;
+import org.springframework.boot.actuate.endpoint.web.WebEndpointResponse;
 import org.springframework.stereotype.Component;
 
 /**
  * 辞書リロード用のActuatorカスタムエンドポイント({@code POST /actuator/reload})。
- * 成功時は{@code 204 No Content}を返す。リロードは呼び出し時にのみ実行され、ファイル変更の自動検知は行わない。
+ * 成功時は{@code 204 No Content}を返す。失敗時(辞書ファイルの読み込み失敗等)は{@code 500}と
+ * {@link ErrorResponse}({@code {"error": "..."}})を返し、以前の辞書を引き続き使用する(詳細はログにのみ出力する)。
+ * リロードは呼び出し時にのみ実行され、ファイル変更の自動検知は行わない。
  * HTTPでの公開には{@code management.endpoints.web.exposure.include}に{@code reload}を含める必要がある
  * (application.ymlで設定済み)。
  */
 @Component
 @Endpoint(id = "reload")
 public class ReloadActuatorEndpoint {
+
+    private static final Logger log = LoggerFactory.getLogger(ReloadActuatorEndpoint.class);
+
+    static final String FAILURE_MESSAGE = "辞書の再読み込みに失敗しました。以前の辞書を引き続き使用します";
 
     private final PhysicalNameConverter converter;
 
@@ -38,7 +48,14 @@ public class ReloadActuatorEndpoint {
     }
 
     @WriteOperation
-    public void reload() {
-        converter.reload();
+    public WebEndpointResponse<ErrorResponse> reload() {
+        try {
+            converter.reload();
+            return new WebEndpointResponse<>(WebEndpointResponse.STATUS_NO_CONTENT);
+        } catch (PhysicalNameConversionException e) {
+            log.error("辞書の再読み込みに失敗しました", e);
+            return new WebEndpointResponse<>(new ErrorResponse(FAILURE_MESSAGE),
+                    WebEndpointResponse.STATUS_INTERNAL_SERVER_ERROR);
+        }
     }
 }

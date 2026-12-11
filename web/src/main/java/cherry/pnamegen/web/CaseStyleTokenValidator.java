@@ -40,7 +40,9 @@ public class CaseStyleTokenValidator implements ConstraintValidator<CaseStyleTok
 
     @Override
     public boolean isValid(@Nullable String value, ConstraintValidatorContext context) {
-        if (value == null || CaseStyle.fromToken(value).isPresent()) {
+        // 未入力(null・空・空白のみ)は有効とし、必須チェック(@NotBlank)に委ねる。
+        // これにより、未入力に対しては「必須項目です」のみが報告される
+        if (value == null || value.isBlank() || CaseStyle.fromToken(value).isPresent()) {
             return true;
         }
         context.disableDefaultConstraintViolation();

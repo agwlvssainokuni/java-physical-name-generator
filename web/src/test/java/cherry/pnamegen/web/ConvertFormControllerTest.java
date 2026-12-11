@@ -137,6 +137,25 @@ class ConvertFormControllerTest {
     }
 
     @Test
+    void showsErrorForBlankCaseToken() throws Exception {
+        mockMvc.perform(post("/convert").with(csrf())
+                        .param("inputText", "顧客名")
+                        .param("caseToken", "")
+                        .param("delimiter", ","))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("ケーススタイルを指定してください")));
+    }
+
+    @Test
+    void downloadReturns400ForBlankCaseToken() throws Exception {
+        mockMvc.perform(post("/convert/download").with(csrf())
+                        .param("inputText", "顧客名")
+                        .param("caseToken", "")
+                        .param("delimiter", ","))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
     void showsErrorForTooLongInputText() throws Exception {
         mockMvc.perform(post("/convert").with(csrf())
                         .param("inputText", "a".repeat(ConvertFormModel.MAX_INPUT_TEXT_LENGTH + 1))

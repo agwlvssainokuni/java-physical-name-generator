@@ -117,9 +117,9 @@ class ReloadActuatorEndpointDictionaryTest {
 
         HttpResponse<String> response = reload();
 
-        // READMEに失敗時のステータスの定めはないため、サーバ側の障害として5xxとなることのみを確認する
-        assertTrue(response.statusCode() >= 500 && response.statusCode() < 600,
-                "status=" + response.statusCode());
+        // 失敗時は500と、理由を示すJSON(ファイルパス等の詳細は含めない)を返す
+        assertEquals(500, response.statusCode());
+        assertEquals("{\"error\":\"" + ReloadActuatorEndpoint.FAILURE_MESSAGE + "\"}", response.body());
         // 再読み込みに失敗しても、直前に読み込んだ辞書で変換を続ける
         assertEquals("{\"input\":\"顧客名\",\"output\":\"clientName\"}", convert("顧客名"));
     }

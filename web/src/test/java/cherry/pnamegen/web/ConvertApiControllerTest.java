@@ -17,6 +17,8 @@
 package cherry.pnamegen.web;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -100,6 +102,15 @@ class ConvertApiControllerTest {
                         .content("{\"input\":\"" + input + "\",\"case\":\"camelCase\"}"))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.error").value("input: 1000文字以内で入力してください"));
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"", "  "})
+    void returns400WithRequiredMessageForBlankCase(String caseToken) throws Exception {
+        mockMvc.perform(post("/api/convert").contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"input\":\"顧客名\",\"case\":\"" + caseToken + "\"}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.error").value("case: 必須項目です"));
     }
 
     @Test

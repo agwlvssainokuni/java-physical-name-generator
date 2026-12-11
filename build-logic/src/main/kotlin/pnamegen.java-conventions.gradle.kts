@@ -59,6 +59,16 @@ tasks.named<JavaCompile>("compileJava") {
     classpath = files()
 }
 
+// jarのファイル名にはバージョンを含めない(例: core.jar、cli.jar)。バージョンはマニフェストに記録する。
+tasks.withType<Jar>().configureEach {
+    archiveVersion = ""
+    val title = project.name
+    val version = project.version.toString()
+    manifest {
+        attributes("Implementation-Title" to title, "Implementation-Version" to version)
+    }
+}
+
 tasks.withType<Test>().configureEach {
     useJUnitPlatform()
 }

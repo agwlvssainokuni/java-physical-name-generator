@@ -44,7 +44,7 @@ import java.util.concurrent.Callable;
  * cliの唯一のエントリポイント。オプション/位置引数の定義、{@link CliArguments}の組み立て(検証を含む)、
  * {@link PhysicalNameConverter}の生成、{@link LineConverter}への委譲、および例外発生時のエラーハンドリングを担う。
  */
-@Command(name = "pnamegen", mixinStandardHelpOptions = true,
+@Command(name = "pnamegen", mixinStandardHelpOptions = true, versionProvider = VersionProvider.class,
         description = "日本語論理名を物理名(DB物理名/プログラム識別子)に変換します。")
 public class ConvertCommand implements Callable<Integer> {
 

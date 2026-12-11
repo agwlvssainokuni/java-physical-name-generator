@@ -17,6 +17,7 @@
 package cherry.pnamegen.web;
 
 import cherry.pnamegen.core.CaseStyle;
+import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 import org.jspecify.annotations.Nullable;
 
@@ -30,6 +31,7 @@ public class ConvertFormModel {
 
     @Size(max = MAX_INPUT_TEXT_LENGTH, message = "論理名は全体で{max}文字以内で入力してください")
     private String inputText = "";
+    @NotBlank(message = "ケーススタイルを指定してください")
     @CaseStyleToken
     private String caseToken = CaseStyle.LOWER_CAMEL_CASE.token();
     private String delimiter = "";

@@ -142,4 +142,13 @@ class CliProcessTest {
         assertTrue(result.stdout().contains("--case"), result.stdout());
         assertEquals("", result.stderr());
     }
+
+    @Test
+    void versionIsPrintedToStandardOutputWithExitCode0() throws Exception {
+        Result result = run("", Map.of(), List.of(), "-V");
+
+        assertEquals(0, result.exitCode());
+        assertTrue(result.stdout().strip().matches("pnamegen \\d+\\.\\d+\\.\\d+.*"), result.stdout());
+        assertEquals("", result.stderr());
+    }
 }

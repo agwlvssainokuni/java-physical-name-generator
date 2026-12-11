@@ -21,6 +21,8 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import picocli.CommandLine;
 
 import java.io.ByteArrayOutputStream;
@@ -289,6 +291,22 @@ class ConvertCommandTest {
         String usage = out.toString();
         assertTrue(usage.startsWith("Usage: pnamegen"), usage);
         assertTrue(usage.contains("--case"), usage);
+        assertEquals("", errContent.toString(StandardCharsets.UTF_8));
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"-V", "--version"})
+    void versionIsPrintedToStandardOutputWithExitCode0(String option) {
+        CommandLine commandLine = new CommandLine(new ConvertCommand());
+        StringWriter out = new StringWriter();
+        commandLine.setOut(new PrintWriter(out, true));
+
+        int exitCode = commandLine.execute(option);
+
+        assertEquals(0, exitCode);
+        // バージョンはビルド時にGradleのプロジェクトのバージョン(gradle.properties)から埋め込まれる
+        assertEquals("pnamegen " + VersionProvider.version(), out.toString().strip());
+        assertTrue(VersionProvider.version().matches("\\d+\\.\\d+\\.\\d+.*"), VersionProvider.version());
         assertEquals("", errContent.toString(StandardCharsets.UTF_8));
     }
 
