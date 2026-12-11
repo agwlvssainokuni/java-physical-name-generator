@@ -38,17 +38,17 @@
 | core | [TranslationResolver](core/TranslationResolver.md) | TranslationResolverTest、TranslationResolverPropertyTest | 8 | 12 | 10 | 0 |
 | core | [WordSegmenter](core/WordSegmenter.md) | WordSegmenterTest、WordSegmenterPropertyTest | 27 | 39 | 16 | 0 |
 | cli | [Architecture](cli/Architecture.md) | ArchitectureTest | 2 | 12 | 3 | 1 |
-| cli | [ConvertCommand](cli/ConvertCommand.md) | ConvertCommandTest、CliProcessTest | 33 | 49 | 37 | 3 |
+| cli | [ConvertCommand](cli/ConvertCommand.md) | ConvertCommandTest、CliProcessTest | 36 | 51 | 39 | 3 |
 | cli | [LineConverter](cli/LineConverter.md) | LineConverterTest、LineConverterPropertyTest | 7 | 19 | 12 | 3 |
 | web | [Architecture](web/Architecture.md) | ArchitectureTest | 1 | 8 | 1 | 1 |
-| web | [CaseStyleTokenValidator](web/CaseStyleTokenValidator.md) | CaseStyleTokenValidatorTest | 12 | 17 | 5 | 2 |
-| web | [ConvertApiController](web/ConvertApiController.md) | ConvertApiControllerTest | 10 | 18 | 13 | 3 |
-| web | [ConvertFormController](web/ConvertFormController.md) | ConvertFormControllerTest、ConvertFormControllerLogicTest、ConvertFormControllerPropertyTest | 18 | 25 | 23 | 2 |
+| web | [CaseStyleTokenValidator](web/CaseStyleTokenValidator.md) | CaseStyleTokenValidatorTest | 14 | 20 | 6 | 2 |
+| web | [ConvertApiController](web/ConvertApiController.md) | ConvertApiControllerTest | 12 | 20 | 13 | 3 |
+| web | [ConvertFormController](web/ConvertFormController.md) | ConvertFormControllerTest、ConvertFormControllerLogicTest、ConvertFormControllerPropertyTest | 20 | 26 | 24 | 2 |
 | web | [GlobalApiExceptionHandler](web/GlobalApiExceptionHandler.md) | GlobalApiExceptionHandlerTest | 9 | 12 | 18 | 0 |
-| web | [ReloadActuatorEndpoint](web/ReloadActuatorEndpoint.md) | ReloadActuatorEndpointTest、ReloadActuatorEndpointDictionaryTest | 6 | 11 | 9 | 3 |
+| web | [ReloadActuatorEndpoint](web/ReloadActuatorEndpoint.md) | ReloadActuatorEndpointTest、ReloadActuatorEndpointDictionaryTest | 6 | 11 | 11 | 4 |
 | web | [RequestBodySizeLimitFilter](web/RequestBodySizeLimitFilter.md) | RequestBodySizeLimitTest、ConvertFormControllerTest | 9 | 9 | 7 | 2 |
 | web | [SecurityConfig](web/SecurityConfig.md) | SecurityConfigTest(ほかに間接的な検証を含む) | 16 | 13 | 17 | 2 |
-| **合計** | **24ファイル** | **テストメソッド267件(すべて対応表に記載)** | **474** | **525** | **358** | **30** |
+| **合計** | **24ファイル** | **テストメソッド273件(すべて対応表に記載)** | **483** | **533** | **364** | **31** |
 
 ## 横断的な所見
 
@@ -60,10 +60,6 @@
 ### 既知の制約(仕様として許容)
 - **ひらがなのみの部分は形態素で分けない**ため、ひらがなだけで書いた句は1語になる(`しょうひんのかかく`→`shouhinnokakaku`)。また、辞書の語に続くひらがなの部分は、先頭の助詞を除かずに1語とする(辞書に`顧客`のみがある場合、`顧客のてがみ`→`customer_notegami`)。ひらがなの語が助詞の誤判定で壊れる不具合を避けるための割り切り。→ [RomajiConverter](core/RomajiConverter.md)
 
-### 仕様が未定義のため、テストしていない振る舞い
-- **cli**: `-V`(コマンドのバージョンが定義されていない)。→ [ConvertCommand](cli/ConvertCommand.md)
-- **web**: `case`が空のとき、必須チェックとトークン検証のどちらのメッセージを返すか。リロード失敗時の応答(現状は500、READMEに記載なし)。→ [ConvertApiController](web/ConvertApiController.md)、[ReloadActuatorEndpoint](web/ReloadActuatorEndpoint.md)
-
 ### テストで再現しにくいため、テストしていない振る舞い
 - スレッドセーフ性(辞書のリロードのアトミック性、トークナイザ・翻字器の共有)、Kuromoji・ICU4Jの初期化失敗、管理用ポートに外部のアドレスから接続できないこと、ログレベルの使い分け。各PCLの「3. 変換メモ」に理由を記載。
 
@@ -71,6 +67,7 @@
 - プロパティテストの一部は、入力の生成範囲に依存して成り立つ(`WordSegmenter`の「分割結果の連結=入力」は区切り文字を含まない入力のみ、`TranslationResolver`の「単語数≥セグメント数」は助詞・読めない文字を含まない入力のみ)。→ [WordSegmenter](core/WordSegmenter.md)、[TranslationResolver](core/TranslationResolver.md)
 
 ### 初版以降に解消したもの
+- **仕様の決定と実装**: `case`が空・空白のみの場合は`必須項目です`に統一(以前は検証の評価順しだいでどちらのメッセージが返るか不定)。辞書のリロードに失敗した場合は`500`と`{"error": "辞書の再読み込みに失敗しました。以前の辞書を引き続き使用します"}`で応答。cliの`-V`でバージョン(`gradle.properties`の`version`)を表示。→ [ConvertApiController](web/ConvertApiController.md)、[ReloadActuatorEndpoint](web/ReloadActuatorEndpoint.md)、[ConvertCommand](cli/ConvertCommand.md)
 - **ひらがなのみの語が助詞の除去で壊れる不具合**(`てがみ`→`mi`等): ひらがなのみの部分は形態素で分けず、表記どおりに1語とするよう修正(全体が助詞のみの場合は除く)。→ [RomajiConverter](core/RomajiConverter.md)
 - **古いギリシャ文字が消える不具合**(`ϝ係数`→`keisuu`): 古代の文字を名前の対応表に追加し、表にない文字はUnicodeの文字名から名前を作るよう修正。Unicodeのギリシャ文字すべてについて名前が得られることを網羅的にテスト。→ [AsciiTransliterator](core/AsciiTransliterator.md)
 - **WEB UIのエラーメッセージの赤字が表示されない不具合**: インラインスタイルをCSPが無効化していたため、外部CSS(`static/css/convert.css`)に移動して修正。
