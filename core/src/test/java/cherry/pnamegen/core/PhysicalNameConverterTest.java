@@ -86,6 +86,17 @@ class PhysicalNameConverterTest {
     }
 
     @Test
+    void convertsNonAsciiLettersToAsciiWords() {
+        PhysicalNameConverter converter = converterWithSampleDictionary();
+
+        assertEquals("cafe", converter.convert("café", CaseStyle.SNAKE_CASE));
+        assertEquals("zurich_eki", converter.convert("Zürich駅", CaseStyle.SNAKE_CASE));
+        assertEquals("alpha_keisuu", converter.convert("α係数", CaseStyle.SNAKE_CASE));
+        assertEquals("deltaT", converter.convert("ΔT", CaseStyle.LOWER_CAMEL_CASE));
+        assertEquals("moskva_shiten", converter.convert("Москва支店", CaseStyle.SNAKE_CASE));
+    }
+
+    @Test
     void separatorOnlyInputProducesEmptyName() {
         PhysicalNameConverter converter = converterWithSampleDictionary();
 

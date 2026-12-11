@@ -95,8 +95,8 @@ class ArchitectureTest {
         classes().that().resideInAPackage(TRANSLATE)
                 .should().onlyDependOnClassesThat()
                 .resideInAnyPackage(TRANSLATE, SEGMENT, DICTIONARY, TEXT, ROOT, JAVA, JSPECIFY,
-                        "com.atilika.kuromoji..")
-                .because("形態素解析ライブラリ(Kuromoji)への依存はtranslateパッケージに閉じ込める")
+                        "com.atilika.kuromoji..", "com.ibm.icu..")
+                .because("形態素解析(Kuromoji)・翻字(ICU4J)のライブラリへの依存はtranslateパッケージに閉じ込める")
                 .check(CORE);
     }
 

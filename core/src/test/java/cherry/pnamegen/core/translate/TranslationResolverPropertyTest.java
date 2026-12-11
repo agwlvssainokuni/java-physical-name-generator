@@ -31,7 +31,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class TranslationResolverPropertyTest {
 
-    private final TranslationResolver resolver = new TranslationResolver(new RomajiConverter());
+    private final TranslationResolver resolver = new TranslationResolver(new RomajiConverter(), new AsciiTransliterator());
 
     @Provide
     Arbitrary<List<Segment>> segment() {

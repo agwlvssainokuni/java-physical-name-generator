@@ -21,6 +21,7 @@ import cherry.pnamegen.core.format.CaseFormatter;
 import cherry.pnamegen.core.lookup.DictionaryHolder;
 import cherry.pnamegen.core.segment.Segment;
 import cherry.pnamegen.core.segment.WordSegmenter;
+import cherry.pnamegen.core.translate.AsciiTransliterator;
 import cherry.pnamegen.core.translate.RomajiConverter;
 import cherry.pnamegen.core.translate.TranslationResolver;
 
@@ -42,7 +43,7 @@ public class PhysicalNameConverter {
     public PhysicalNameConverter(List<DictionarySource> dictionarySources) {
         this.dictionaryHolder = new DictionaryHolder(dictionarySources);
         this.wordSegmenter = new WordSegmenter(dictionaryHolder);
-        this.translationResolver = new TranslationResolver(new RomajiConverter());
+        this.translationResolver = new TranslationResolver(new RomajiConverter(), new AsciiTransliterator());
         this.caseFormatter = new CaseFormatter();
     }
 

@@ -26,7 +26,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 class TranslationResolverTest {
 
-    private final TranslationResolver resolver = new TranslationResolver(new RomajiConverter());
+    private final TranslationResolver resolver = new TranslationResolver(new RomajiConverter(), new AsciiTransliterator());
 
     @Test
     void splitsMultiWordTargetTermIntoSeparateWords() {

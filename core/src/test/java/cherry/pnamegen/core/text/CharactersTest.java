@@ -78,12 +78,18 @@ class CharactersTest {
 
     @Test
     void toHalfWidthConvertsFullWidthAsciiAndSpace() {
-        assertEquals("ID 123!~", Characters.toHalfWidth("ＩＤ　１２３！～"));
+        assertEquals('I', Characters.toHalfWidth('Ｉ'));
+        assertEquals('1', Characters.toHalfWidth('１'));
+        assertEquals('!', Characters.toHalfWidth('！'));
+        assertEquals('~', Characters.toHalfWidth('～'));
+        assertEquals(' ', Characters.toHalfWidth('　'));
     }
 
     @Test
     void toHalfWidthLeavesOtherCharactersUnchanged() {
-        assertEquals("顧客ｶﾅabc", Characters.toHalfWidth("顧客ｶﾅabc"));
+        for (char c : "顧客ｶﾅabc".toCharArray()) {
+            assertEquals(c, Characters.toHalfWidth(c));
+        }
     }
 
     @Test

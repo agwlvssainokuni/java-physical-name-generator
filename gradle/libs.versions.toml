@@ -2,6 +2,7 @@
 java = "25"
 spring-boot = "4.2.0"
 kuromoji = "0.9.0"
+icu4j = "79.1"
 picocli = "4.7.7"
 jqwik = "1.10.2"
 archunit = "1.5.1"
@@ -23,6 +24,7 @@ nullaway = { module = "com.uber.nullaway:nullaway", version.ref = "nullaway" }
 
 # Spring Boot BOMの管理外
 kuromoji-ipadic = { module = "com.atilika.kuromoji:kuromoji-ipadic", version.ref = "kuromoji" }
+icu4j = { module = "com.ibm.icu:icu4j", version.ref = "icu4j" }
 picocli = { module = "info.picocli:picocli", version.ref = "picocli" }
 jqwik = { module = "net.jqwik:jqwik", version.ref = "jqwik" }
 archunit = { module = "com.tngtech.archunit:archunit", version.ref = "archunit" }

@@ -50,7 +50,7 @@ class PhysicalNameConverterPropertyTest {
     Arbitrary<String> mixedLogicalName() {
         Arbitrary<String> japanese = japaneseOnlyLogicalName();
         Arbitrary<String> alphanumeric = Arbitraries.strings()
-                .withChars("abcXYZ019ＡＢ１").ofMinLength(1).ofMaxLength(4);
+                .withChars("abcXYZ019ＡＢ１éÜßÆøŁαΔΩϑµМоскваЪь한국ﬁ").ofMinLength(1).ofMaxLength(4);
         Arbitrary<String> separator = Arbitraries.strings()
                 .withChars(" 　-_./()（）・、!+&#").ofMinLength(1).ofMaxLength(2);
         return Arbitraries.oneOf(japanese, alphanumeric, separator).list().ofMinSize(1).ofMaxSize(6)

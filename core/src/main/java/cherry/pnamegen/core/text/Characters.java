@@ -83,17 +83,6 @@ public class Characters {
     }
 
     /**
-     * 文字列中の全角ASCII文字(英数字・記号)と全角スペースを半角に変換する。
-     */
-    public static String toHalfWidth(String text) {
-        StringBuilder sb = new StringBuilder(text.length());
-        for (int i = 0; i < text.length(); i++) {
-            sb.append(toHalfWidth(text.charAt(i)));
-        }
-        return sb.toString();
-    }
-
-    /**
      * 文字列中のひらがなをカタカナに変換する。それ以外の文字はそのまま返す。
      */
     public static String toKatakana(String text) {
