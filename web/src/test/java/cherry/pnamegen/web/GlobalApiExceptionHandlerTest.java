@@ -20,6 +20,7 @@ import cherry.pnamegen.core.PhysicalNameConversionException;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.io.IOException;
 
@@ -39,5 +40,22 @@ class GlobalApiExceptionHandlerTest {
 
         assertEquals(HttpStatus.INTERNAL_SERVER_ERROR, response.getStatusCode());
         assertFalse(response.getBody().error().contains("/secret/dict.csv"));
+    }
+
+    @Test
+    void unexpectedExceptionIsReportedAsServerErrorWithoutInternalDetails() {
+        ResponseEntity<ErrorResponse> response = handler.handleOther(new IllegalStateException("secret detail"));
+
+        assertEquals(HttpStatus.INTERNAL_SERVER_ERROR, response.getStatusCode());
+        assertEquals("内部エラーが発生しました", response.getBody().error());
+    }
+
+    @Test
+    void exceptionWithSpringDefinedStatusKeepsThatStatus() {
+        ResponseEntity<ErrorResponse> response = handler.handleOther(
+                new ResponseStatusException(HttpStatus.CONFLICT, "競合しています"));
+
+        assertEquals(HttpStatus.CONFLICT, response.getStatusCode());
+        assertEquals("競合しています", response.getBody().error());
     }
 }

@@ -25,6 +25,7 @@ import org.jspecify.annotations.Nullable;
 public class ConvertFormModel {
 
     private String inputText = "";
+    @CaseStyleToken
     private String caseToken = CaseStyle.LOWER_CAMEL_CASE.token();
     private String delimiter = "";
     private @Nullable String resultText;

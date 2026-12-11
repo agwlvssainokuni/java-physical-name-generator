@@ -20,6 +20,7 @@ import cherry.pnamegen.core.PhysicalNameConversionException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
@@ -30,35 +31,33 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 import java.util.Objects;
 
 /**
- * JSON API(RestController群)のエラーレスポンスを統一する(NFR-web-6, BR-web-9)。
- * WEB UI(Thymeleaf、{@code @Controller}のみ)には適用されない({@code annotations}指定による範囲限定)。
+ * JSON API(RestController群)のエラーレスポンスを{@link ErrorResponse}({@code {"error": "..."}})に統一する
+ * (NFR-web-6, BR-web-9)。WEB UI(Thymeleaf、{@code @Controller}のみ)には適用されない
+ * ({@code annotations}指定による範囲限定)。
+ * <p>
+ * ログ出力は、クライアント側の誤り(4xx)はdebugレベル、サーバ側の障害(5xx)はerrorレベル(スタックトレース付き)とする。
  */
 @RestControllerAdvice(annotations = RestController.class)
 public class GlobalApiExceptionHandler {
 
     private static final Logger log = LoggerFactory.getLogger(GlobalApiExceptionHandler.class);
 
+    /** 入力検証エラー(必須項目の欠落、不正なケーススタイル等)。 */
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<ErrorResponse> handleValidation(MethodArgumentNotValidException e) {
         String message = e.getBindingResult().getFieldErrors().stream()
                 .findFirst()
                 .map(fieldError -> fieldError.getField() + ": " + fieldError.getDefaultMessage())
                 .orElse("不正なリクエストです");
-        log.error("入力検証エラー", e);
+        log.debug("入力検証エラー", e);
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new ErrorResponse(message));
     }
 
+    /** リクエストボディがJSONとして解釈できない。 */
     @ExceptionHandler(HttpMessageNotReadableException.class)
     public ResponseEntity<ErrorResponse> handleUnreadable(HttpMessageNotReadableException e) {
-        log.warn("リクエストボディを解釈できません", e);
+        log.debug("リクエストボディを解釈できません", e);
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new ErrorResponse("リクエストボディが不正です"));
-    }
-
-    @ExceptionHandler(IllegalArgumentException.class)
-    public ResponseEntity<ErrorResponse> handleIllegalArgument(IllegalArgumentException e) {
-        log.error("引数エラー", e);
-        String message = Objects.requireNonNullElse(e.getMessage(), "不正なリクエストです");
-        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new ErrorResponse(message));
     }
 
     /**
@@ -70,5 +69,23 @@ public class GlobalApiExceptionHandler {
         log.error("変換エラー", e);
         return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
                 .body(new ErrorResponse("変換処理中にエラーが発生しました"));
+    }
+
+    /**
+     * 上記以外の例外。Springがステータスを定めている例外({@code ResponseStatusException}等)はそのステータスで、
+     * それ以外の想定外の例外は500で応答する。想定外の例外の詳細はログにのみ出力し、レスポンスには含めない。
+     */
+    @ExceptionHandler(Exception.class)
+    public ResponseEntity<ErrorResponse> handleOther(Exception e) {
+        if (e instanceof org.springframework.web.ErrorResponse springError) {
+            HttpStatusCode status = springError.getStatusCode();
+            String detail = springError.getBody().getDetail();
+            log.debug("リクエストを処理できません(status={})", status.value(), e);
+            return ResponseEntity.status(status).body(new ErrorResponse(
+                    Objects.requireNonNullElse(detail, "リクエストを処理できません")));
+        }
+        log.error("想定外のエラー", e);
+        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                .body(new ErrorResponse("内部エラーが発生しました"));
     }
 }

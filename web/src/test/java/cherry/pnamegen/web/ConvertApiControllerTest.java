@@ -66,6 +66,14 @@ class ConvertApiControllerTest {
         mockMvc.perform(post("/api/convert").contentType(MediaType.APPLICATION_JSON)
                         .content("{\"input\":\"顧客名\",\"case\":\"bogus\"}"))
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.error").exists());
+                .andExpect(jsonPath("$.error").value("caseToken: " + CaseStyleTokenValidator.MESSAGE));
+    }
+
+    @Test
+    void returns400ForMissingCase() throws Exception {
+        mockMvc.perform(post("/api/convert").contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"input\":\"顧客名\"}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.error").value("caseToken: case is required"));
     }
 }

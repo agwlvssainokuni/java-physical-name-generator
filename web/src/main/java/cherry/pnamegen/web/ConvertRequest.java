@@ -16,6 +16,7 @@
 
 package cherry.pnamegen.web;
 
+import cherry.pnamegen.core.CaseStyle;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.validation.constraints.NotBlank;
 
@@ -27,5 +28,15 @@ import jakarta.validation.constraints.NotBlank;
  */
 public record ConvertRequest(
         @NotBlank(message = "input is required") String input,
-        @JsonProperty("case") @NotBlank(message = "case is required") String caseToken) {
+        @JsonProperty("case") @NotBlank(message = "case is required") @CaseStyleToken String caseToken) {
+
+    /**
+     * ケーススタイル。入力検証({@code @Valid})を通過した後に呼び出すこと。
+     *
+     * @throws IllegalStateException トークンが不正な場合(入力検証を経ずに呼び出した場合)
+     */
+    public CaseStyle caseStyle() {
+        return CaseStyle.fromToken(caseToken)
+                .orElseThrow(() -> new IllegalStateException("検証されていないケーススタイルです: " + caseToken));
+    }
 }

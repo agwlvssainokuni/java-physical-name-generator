@@ -16,7 +16,6 @@
 
 package cherry.pnamegen.web;
 
-import cherry.pnamegen.core.CaseStyle;
 import cherry.pnamegen.core.PhysicalNameConverter;
 import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -37,9 +36,7 @@ public class ConvertApiController {
 
     @PostMapping("/api/convert")
     public ConvertResponse convert(@Valid @RequestBody ConvertRequest request) {
-        CaseStyle style = CaseStyle.fromToken(request.caseToken())
-                .orElseThrow(() -> new IllegalArgumentException("不正なcase値です: " + request.caseToken()));
-        String output = converter.convert(request.input(), style);
+        String output = converter.convert(request.input(), request.caseStyle());
         return new ConvertResponse(request.input(), output);
     }
 }

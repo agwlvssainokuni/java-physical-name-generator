@@ -24,6 +24,21 @@ java -jar web/build/libs/web.jar \
 
 いずれのエンドポイントも認証は不要です(社内利用ツールを想定)。
 
+### JSON APIのエラーレスポンス
+
+エラー時は、次の形式のJSONで応答します。
+
+```json
+{"error": "caseToken: 不正なケーススタイルです(camelCase/CamelCase/snake_case/SNAKE_CASE/kebab-case/KEBAB-CASEのいずれかを指定してください)"}
+```
+
+| ステータス | 原因 |
+|---|---|
+| 400 | 入力の誤り(`input`・`case`の欠落、不正なケーススタイル、JSONとして解釈できないリクエストボディ) |
+| 500 | サーバ側の障害(辞書の読み込み失敗等)。詳細はレスポンスに含めず、サーバのログにのみ出力します |
+
+クライアント側の誤り(4xx)はdebugレベル、サーバ側の障害(5xx)はerrorレベル(スタックトレース付き)でログに出力します。
+
 ## `application.yml`設定例
 
 ```yaml
