@@ -56,6 +56,15 @@ public class GlobalApiExceptionHandler {
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new ErrorResponse(message));
     }
 
+    private static boolean hasCause(Throwable e, Class<? extends Throwable> type) {
+        for (Throwable cause = e; cause != null; cause = cause.getCause()) {
+            if (type.isInstance(cause)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     /**
      * 項目名を、クライアントが送信したJSON上のキーに読み替える(例: {@code caseToken}→{@code case})。
      * {@code @JsonProperty}で名前が指定されていない項目や、入れ子の項目はそのまま返す。
@@ -72,6 +81,12 @@ public class GlobalApiExceptionHandler {
     /** リクエストボディがJSONとして解釈できない。 */
     @ExceptionHandler(HttpMessageNotReadableException.class)
     public ResponseEntity<ErrorResponse> handleUnreadable(HttpMessageNotReadableException e) {
+        if (hasCause(e, RequestBodySizeLimitFilter.PayloadTooLargeException.class)) {
+            // チャンク転送のリクエストボディが上限を超えた(RequestBodySizeLimitFilter参照)
+            log.debug("リクエストボディが大きすぎます", e);
+            return ResponseEntity.status(HttpStatus.CONTENT_TOO_LARGE)
+                    .body(new ErrorResponse(RequestBodySizeLimitFilter.MESSAGE));
+        }
         log.debug("リクエストボディを解釈できません", e);
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new ErrorResponse("リクエストボディが不正です"));
     }

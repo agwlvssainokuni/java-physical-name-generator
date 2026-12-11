@@ -70,6 +70,23 @@ class ConvertApiControllerTest {
     }
 
     @Test
+    void acceptsInputUpToTheMaximumLength() throws Exception {
+        String input = "a".repeat(ConvertRequest.MAX_INPUT_LENGTH);
+        mockMvc.perform(post("/api/convert").contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"input\":\"" + input + "\",\"case\":\"camelCase\"}"))
+                .andExpect(status().isOk());
+    }
+
+    @Test
+    void returns400ForTooLongInput() throws Exception {
+        String input = "a".repeat(ConvertRequest.MAX_INPUT_LENGTH + 1);
+        mockMvc.perform(post("/api/convert").contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"input\":\"" + input + "\",\"case\":\"camelCase\"}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.error").value("input: 1000文字以内で入力してください"));
+    }
+
+    @Test
     void returns400ForInvalidCase() throws Exception {
         mockMvc.perform(post("/api/convert").contentType(MediaType.APPLICATION_JSON)
                         .content("{\"input\":\"顧客名\",\"case\":\"bogus\"}"))

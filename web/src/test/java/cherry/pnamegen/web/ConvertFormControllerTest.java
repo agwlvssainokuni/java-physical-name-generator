@@ -86,6 +86,25 @@ class ConvertFormControllerTest {
     }
 
     @Test
+    void showsErrorForTooLongInputText() throws Exception {
+        mockMvc.perform(post("/convert").with(csrf())
+                        .param("inputText", "a".repeat(ConvertFormModel.MAX_INPUT_TEXT_LENGTH + 1))
+                        .param("caseToken", "camelCase")
+                        .param("delimiter", ","))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("論理名は全体で100000文字以内で入力してください")));
+    }
+
+    @Test
+    void downloadReturns400ForTooLongInputText() throws Exception {
+        mockMvc.perform(post("/convert/download").with(csrf())
+                        .param("inputText", "a".repeat(ConvertFormModel.MAX_INPUT_TEXT_LENGTH + 1))
+                        .param("caseToken", "camelCase")
+                        .param("delimiter", ","))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
     void downloadReturns400ForInvalidCaseToken() throws Exception {
         mockMvc.perform(post("/convert/download").with(csrf())
                         .param("inputText", "顧客名")

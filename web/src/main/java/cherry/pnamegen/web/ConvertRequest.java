@@ -19,6 +19,7 @@ package cherry.pnamegen.web;
 import cherry.pnamegen.core.CaseStyle;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
 
 /**
  * JSON APIのリクエストボディ({@code POST /api/convert})。
@@ -27,8 +28,12 @@ import jakarta.validation.constraints.NotBlank;
  * @param caseToken ケーススタイルのトークン(JSON上のキーは{@code case})
  */
 public record ConvertRequest(
-        @NotBlank(message = "必須項目です") String input,
+        @NotBlank(message = "必須項目です")
+        @Size(max = ConvertRequest.MAX_INPUT_LENGTH, message = "{max}文字以内で入力してください") String input,
         @JsonProperty("case") @NotBlank(message = "必須項目です") @CaseStyleToken String caseToken) {
+
+    /** 論理名の最大文字数(形態素解析にかかる時間を抑えるための上限)。 */
+    public static final int MAX_INPUT_LENGTH = 1000;
 
     /**
      * ケーススタイル。入力検証({@code @Valid})を通過した後に呼び出すこと。
