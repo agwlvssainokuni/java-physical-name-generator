@@ -76,6 +76,7 @@ class SecurityConfigTest {
         mockMvc.perform(get("/convert"))
                 .andExpect(content().string(not(containsString("style="))))
                 .andExpect(content().string(not(containsString("<style"))))
+                .andExpect(content().string(containsString("href=\"/css/theme.css\"")))
                 .andExpect(content().string(containsString("href=\"/css/convert.css\"")));
     }
 
@@ -85,6 +86,11 @@ class SecurityConfigTest {
                 .andExpect(status().isOk())
                 .andExpect(content().contentTypeCompatibleWith("text/css"))
                 .andExpect(content().string(containsString(".error-message")));
+        // デザイントークン(CSS変数)の定義
+        mockMvc.perform(get("/css/theme.css"))
+                .andExpect(status().isOk())
+                .andExpect(content().contentTypeCompatibleWith("text/css"))
+                .andExpect(content().string(containsString("--color-primary")));
     }
 
     @Test

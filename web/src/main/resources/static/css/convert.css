@@ -1,8 +1,271 @@
 /*
  * WEB UIフォーム画面のスタイル。
- * CSP(default-src 'self')によりインラインのスタイル(style属性・<style>要素)は適用されないため、
- * スタイルはすべてこのファイルに定義する。
+ * CSP(default-src 'self')によりインラインのスタイル(style属性・<style>要素)・外部のフォント・data URIの画像は
+ * 使えないため、スタイルはすべて外部のCSSファイルに定義し、フォントはOSの標準フォントを使う。
+ * 色・寸法等の値はtheme.cssのCSS変数で定義し、このファイルではそれらの変数のみを参照する。
  */
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: var(--color-bg);
+    color: var(--color-text);
+    font-family: var(--font-sans);
+    font-size: var(--font-size-base);
+    line-height: var(--line-height-base);
+    -webkit-font-smoothing: antialiased;
+}
+
+.container {
+    width: 100%;
+    max-width: var(--container-max-width);
+    margin: 0 auto;
+    padding: 0 var(--container-padding);
+}
+
+/* ---- ヘッダ・フッタ ---- */
+
+.app-header {
+    background: linear-gradient(135deg, var(--color-header-from), var(--color-header-to));
+    color: var(--color-header-text);
+    padding: var(--space-10) 0 var(--space-18);
+}
+
+.app-name {
+    margin: 0 0 var(--space-1);
+    font-size: var(--font-size-xs);
+    font-weight: var(--font-weight-bold);
+    letter-spacing: var(--letter-spacing-caps);
+    text-transform: uppercase;
+    opacity: var(--opacity-muted);
+}
+
+.app-header h1 {
+    margin: 0;
+    font-size: var(--font-size-2xl);
+    font-weight: var(--font-weight-heading);
+    line-height: var(--line-height-heading);
+}
+
+.lead {
+    margin: var(--space-2) 0 0;
+    opacity: var(--opacity-subtle);
+}
+
+.app-footer {
+    padding: var(--space-8) 0 var(--space-10);
+    color: var(--color-text-muted);
+    font-size: var(--font-size-xs);
+    text-align: center;
+}
+
+.footer-sep {
+    margin: 0 var(--footer-separator-spacing);
+    opacity: var(--opacity-faint);
+}
+
+/* ---- カード ---- */
+
+main.container {
+    margin-top: calc(-1 * var(--header-overlap));
+}
+
+.card {
+    background: var(--color-surface);
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: var(--space-7);
+    margin-bottom: var(--space-5);
+}
+
+/* ---- 入力項目 ---- */
+
+.field {
+    display: flex;
+    flex-direction: column;
+    gap: var(--field-gap);
+    margin-bottom: var(--space-5);
+    min-width: 0;
+}
+
+.field-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0 var(--space-5);
+}
+
+label {
+    font-weight: var(--font-weight-bold);
+    font-size: var(--font-size-sm);
+}
+
+.hint {
+    margin: calc(-1 * var(--space-1)) 0 var(--hint-spacing-bottom);
+    color: var(--color-text-muted);
+    font-size: var(--font-size-xs);
+}
+
+textarea,
+select,
+input[type="text"] {
+    width: 100%;
+    padding: var(--control-padding-y) var(--control-padding-x);
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--radius-small);
+    background: var(--color-surface);
+    color: var(--color-text);
+    font: inherit;
+    transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+select,
+input[type="text"] {
+    height: var(--control-height);
+}
+
+textarea {
+    resize: vertical;
+    min-height: var(--textarea-min-height);
+    font-family: var(--font-mono);
+    font-size: var(--font-size-sm);
+    line-height: var(--line-height-code);
+}
+
+textarea::placeholder,
+input::placeholder {
+    color: var(--color-text-muted);
+    opacity: var(--opacity-placeholder);
+}
+
+textarea:focus,
+select:focus,
+input[type="text"]:focus {
+    outline: none;
+    border-color: var(--color-primary);
+    box-shadow: 0 0 0 var(--focus-ring-width) var(--color-focus);
+}
+
+/* ---- ボタン ---- */
+
+.actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    padding-top: var(--space-1);
+}
+
+.button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: var(--button-min-width);
+    padding: var(--control-padding-y) var(--button-padding-x);
+    border-radius: var(--radius-small);
+    border: var(--border-width) solid transparent;
+    font: inherit;
+    font-weight: var(--font-weight-bold);
+    cursor: pointer;
+    transition: background-color var(--transition-fast), border-color var(--transition-fast),
+        box-shadow var(--transition-fast), transform var(--transition-press);
+}
+
+.button:active {
+    transform: translateY(var(--press-offset));
+}
+
+.button:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 var(--focus-ring-width) var(--color-focus);
+}
+
+.button-primary {
+    background: var(--color-primary);
+    color: var(--color-primary-text);
+}
+
+.button-primary:hover {
+    background: var(--color-primary-hover);
+}
+
+.button-secondary {
+    background: transparent;
+    color: var(--color-primary);
+    border-color: var(--color-border);
+}
+
+.button-secondary:hover {
+    border-color: var(--color-primary);
+}
+
+/* ---- エラー・変換結果 ---- */
+
 .error-message {
-    color: red;
+    display: flex;
+    gap: var(--space-3);
+    align-items: flex-start;
+    margin: 0 0 var(--space-5);
+    padding: var(--alert-padding-y) var(--alert-padding-x);
+    border: var(--border-width) solid var(--color-error-border);
+    border-radius: var(--radius-small);
+    background: var(--color-error-bg);
+    color: var(--color-error-text);
+    font-weight: var(--font-weight-bold);
+}
+
+.error-message::before {
+    content: "!";
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--error-icon-size);
+    height: var(--error-icon-size);
+    border-radius: var(--radius-full);
+    background: var(--color-error-text);
+    color: var(--color-error-bg);
+    font-size: var(--font-size-sm);
+    line-height: 1;
+}
+
+.result h2 {
+    margin: 0 0 var(--space-3);
+    font-size: var(--font-size-lg);
+}
+
+.result h2 label {
+    font-size: inherit;
+}
+
+.result textarea {
+    background: var(--color-result-bg);
+}
+
+/* ---- 狭い画面(メディアクエリの条件にはCSS変数を使えないため、幅は直接記述する) ---- */
+
+@media (max-width: 640px) {
+    .app-header {
+        padding: var(--space-7) 0 var(--space-16);
+    }
+
+    .app-header h1 {
+        font-size: var(--font-size-xl);
+    }
+
+    .card {
+        padding: var(--space-5);
+    }
+
+    .field-row {
+        grid-template-columns: 1fr;
+    }
+
+    .button {
+        flex: 1 1 auto;
+    }
 }

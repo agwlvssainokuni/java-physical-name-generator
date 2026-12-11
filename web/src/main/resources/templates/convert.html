@@ -1,40 +1,58 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
+<html lang="ja" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <meta name="color-scheme" content="light dark"/>
     <title>日本語論理名 → 物理名変換</title>
+    <link rel="stylesheet" th:href="@{/css/theme.css}" href="/css/theme.css"/>
     <link rel="stylesheet" th:href="@{/css/convert.css}" href="/css/convert.css"/>
 </head>
 <body>
-<h1>日本語論理名 → 物理名変換</h1>
-
-<form th:action="@{/convert}" th:object="${form}" method="post">
-    <div>
-        <label for="inputText">論理名(複数行、1行1件)</label><br/>
-        <textarea id="inputText" th:field="*{inputText}" rows="10" cols="60"></textarea>
+<header class="app-header">
+    <div class="container">
+        <p class="app-name">pnamegen</p>
+        <h1>日本語論理名 → 物理名変換</h1>
+        <p class="lead">日本語の論理名を、DBの物理名やプログラムの識別子として使える名前に変換します。</p>
     </div>
-    <div>
-        <label for="caseToken">ケーススタイル</label>
-        <select id="caseToken" th:field="*{caseToken}">
-            <option th:each="token : ${caseTokens}" th:value="${token}" th:text="${token}">camelCase</option>
-        </select>
-    </div>
-    <div>
-        <label for="delimiter">区切り文字</label>
-        <input type="text" id="delimiter" th:field="*{delimiter}" placeholder="(空欄の場合はタブ文字)"/>
-    </div>
-    <div>
-        <button type="submit">変換する</button>
-        <button type="submit" formaction="/convert/download" th:formaction="@{/convert/download}">ダウンロード</button>
-    </div>
-</form>
+</header>
 
-<p th:if="${form.errorMessage != null}" th:text="${form.errorMessage}" class="error-message">エラー</p>
+<main class="container">
+    <form th:action="@{/convert}" th:object="${form}" method="post" class="card">
+        <div class="field">
+            <label for="inputText">論理名</label>
+            <p class="hint">複数行をまとめて変換できます(1行に1件)。</p>
+            <textarea id="inputText" th:field="*{inputText}" rows="10" placeholder="顧客名&#10;注文日時"></textarea>
+        </div>
+        <div class="field-row">
+            <div class="field">
+                <label for="caseToken">ケーススタイル</label>
+                <select id="caseToken" th:field="*{caseToken}">
+                    <option th:each="token : ${caseTokens}" th:value="${token}" th:text="${token}">camelCase</option>
+                </select>
+            </div>
+            <div class="field">
+                <label for="delimiter">区切り文字</label>
+                <input type="text" id="delimiter" th:field="*{delimiter}" placeholder="(空欄の場合はタブ文字)"/>
+            </div>
+        </div>
+        <div class="actions">
+            <button type="submit" class="button button-primary">変換する</button>
+            <button type="submit" class="button button-secondary" formaction="/convert/download"
+                    th:formaction="@{/convert/download}">ダウンロード</button>
+        </div>
+    </form>
 
-<div th:if="${form.resultText != null}">
-    <h2>変換結果</h2>
-    <textarea readonly="readonly" rows="10" cols="60" th:text="${form.resultText}"></textarea>
-</div>
+    <p th:if="${form.errorMessage != null}" th:text="${form.errorMessage}" class="error-message" role="alert">エラー</p>
 
+    <section th:if="${form.resultText != null}" class="card result">
+        <h2><label for="resultText">変換結果</label></h2>
+        <textarea id="resultText" readonly="readonly" rows="10" th:text="${form.resultText}"></textarea>
+    </section>
+</main>
+
+<footer class="app-footer">
+    <div class="container">論理名<span class="footer-sep">→</span>区切り文字<span class="footer-sep">→</span>物理名 の形式で出力します。</div>
+</footer>
 </body>
 </html>

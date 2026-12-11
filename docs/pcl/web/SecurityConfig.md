@@ -1,6 +1,6 @@
 # PCL: SecurityConfig
 
-- 対象クラス: `web/src/main/java/cherry/pnamegen/web/SecurityConfig.java`, `web/src/main/java/cherry/pnamegen/web/PnamegenWebApplication.java`(関連: `web/src/main/resources/templates/convert.html`, `web/src/main/resources/static/css/convert.css`)
+- 対象クラス: `web/src/main/java/cherry/pnamegen/web/SecurityConfig.java`, `web/src/main/java/cherry/pnamegen/web/PnamegenWebApplication.java`(関連: `web/src/main/resources/templates/convert.html`, `web/src/main/resources/static/css/convert.css`, `web/src/main/resources/static/css/theme.css`)
 - テストクラス: `web/src/test/java/cherry/pnamegen/web/SecurityConfigTest.java`（間接的に検証: `web/src/test/java/cherry/pnamegen/web/ConvertFormControllerTest.java`, `web/src/test/java/cherry/pnamegen/web/ConvertApiControllerTest.java`, `web/src/test/java/cherry/pnamegen/web/ReloadActuatorEndpointTest.java`）
 - モード: DIFF_SYNC(差分反映)
 - 概要: Spring Securityを認証なし(`permitAll`)で構成し、HTTPセキュリティヘッダの付与とWEB UIフォームのCSRF保護を行う(`/api/**`・`/actuator/**`はCSRF対象外)。`UserDetailsServiceAutoConfiguration`を除外し、既定ユーザ・生成パスワードを作らない。
@@ -26,7 +26,7 @@
 | IN | IN-4.1 | └ `UserDetailsServiceAutoConfiguration`を除外して起動 |  |  |  |  |  |  |  |  | ◯ |  |  |  |  | ◯ |  |  |  |
 | IN | IN-5 | **[画面・静的リソース(CSPとの整合)]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
 | IN | IN-5.1 | └ `GET /convert`の画面HTML |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| IN | IN-5.2 | └ `GET /css/convert.css`(静的リソース) |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |
+| IN | IN-5.2 | └ `GET /css/convert.css`・`GET /css/theme.css`(静的リソース) |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |
 | OU | OU-1 | **[認可結果]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
 | OU | OU-1.1 | └ 認証を要求されない(401・ログイン画面へのリダイレクトにならない) | ◯ |  |  |  | ◯ |  | ◯ |  |  | ◯ | ◯ | ◯ | ◯ |  |  |  | ◯ |
 | OU | OU-2 | **[CSRF判定]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
@@ -48,15 +48,15 @@
 | OU | OU-4.2 | └ `UserDetailsService`・生成パスワードが作られない |  |  |  |  |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |
 | OU | OU-5 | **[画面・静的リソース(CSPとの整合)]** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
 | OU | OU-5.1 | └ 画面HTMLにインラインのスタイル(`style=`属性・`<style>`要素)を含まない |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-5.2 | └ 画面HTMLが外部CSS`/css/convert.css`を参照する |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| OU | OU-5.3 | └ CSSが200・`text/css`で配信され、`.error-message`の定義を含む |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-5.2 | └ 画面HTMLが外部CSS`/css/theme.css`・`/css/convert.css`を参照する |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| OU | OU-5.3 | └ CSSが200・`text/css`で配信され、`.error-message`の定義(convert.css)・CSS変数の定義(theme.css)を含む |  |  |  |  | ◯ |  |  |  |  |  |  |  |  |  |  |  |  |
 
 ## 2. 列（チェック項目）とJUnitテストの対応表
 - C01: `SecurityConfigTest#addsSecurityHeaders` — HTTPの`GET /convert`が200で、CSP・X-Frame-Options・X-Content-Type-Options・Referrer-Policyを付与
 - C02: `SecurityConfigTest#addsHstsHeaderOnlyOverHttps[HTTPS]` — HTTPS(`secure(true)`)の`GET /convert`でHSTSを付与(1メソッド内の前半)
 - C03: `SecurityConfigTest#addsHstsHeaderOnlyOverHttps[HTTP]` — HTTPの`GET /convert`ではHSTSを付与しない(同メソッドの後半)
 - C04: `SecurityConfigTest#pageHasNoInlineStyleBlockedByCsp` — 画面HTMLにインラインスタイルがなく、外部CSSを参照
-- C05: `SecurityConfigTest#servesStylesheetWithoutAuthentication` — `/css/convert.css`を認証なしで配信
+- C05: `SecurityConfigTest#servesStylesheetWithoutAuthentication` — `/css/convert.css`・`/css/theme.css`を認証なしで配信
 - C06: `SecurityConfigTest#rejectsFormSubmissionWithoutCsrfToken` — CSRFトークンなしのフォームPOSTは403
 - C07: `SecurityConfigTest#acceptsJsonApiRequestWithoutCsrfToken` — CSRFトークンなしの`POST /api/convert`は200
 - C08: `SecurityConfigTest#legacyAdminReloadEndpointDoesNotExist` — CSRFトークン付きの`POST /admin/reload`は404
