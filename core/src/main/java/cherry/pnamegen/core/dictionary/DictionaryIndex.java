@@ -17,6 +17,7 @@
 package cherry.pnamegen.core.dictionary;
 
 import cherry.pnamegen.core.text.Characters;
+import org.jspecify.annotations.Nullable;
 
 import java.util.HashMap;
 import java.util.List;
@@ -57,7 +58,7 @@ class DictionaryIndex {
 
     Optional<DictionaryEntry> longestMatch(String text, int fromIndex) {
         Node node = root;
-        DictionaryEntry lastMatch = null;
+        @Nullable DictionaryEntry lastMatch = null;
         int i = fromIndex;
         int length = text.length();
         while (i < length) {
@@ -81,6 +82,6 @@ class DictionaryIndex {
 
     private static class Node {
         private final Map<Character, Node> children = new HashMap<>();
-        private DictionaryEntry entry;
+        private @Nullable DictionaryEntry entry;
     }
 }

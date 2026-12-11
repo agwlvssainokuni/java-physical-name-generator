@@ -1,7 +1,11 @@
 // 全モジュール共通のJavaビルド設定。
 
+import net.ltgt.gradle.errorprone.CheckSeverity
+import net.ltgt.gradle.errorprone.errorprone
+
 plugins {
     java
+    id("net.ltgt.errorprone")
 }
 
 val libs = the<VersionCatalogsExtension>().named("libs")
@@ -25,10 +29,26 @@ dependencies {
     testImplementation(libs.findLibrary("junit-jupiter").get())
     testImplementation(libs.findLibrary("jqwik").get())
     testRuntimeOnly(libs.findLibrary("junit-platform-launcher").get())
+
+    errorprone(libs.findLibrary("errorprone-core").get())
+    errorprone(libs.findLibrary("nullaway").get())
 }
 
 tasks.withType<JavaCompile>().configureEach {
     options.encoding = "UTF-8"
+    options.errorprone {
+        // JSpecify注釈(@NullMarked/@Nullable)に基づくnull安全性をNullAwayでコンパイル時に検査する。
+        // 検査対象は@NullMarkedを付与したコード(mainの全パッケージ)のみとし、違反はコンパイルエラーとする。
+        check("NullAway", CheckSeverity.ERROR)
+        option("NullAway:OnlyNullMarked", "true")
+        option("NullAway:JSpecifyMode", "true")
+    }
+}
+
+// テストコードはmainと同じパッケージに属し@NullMarkedが及ぶが、null安全性の検査対象外とする
+// (異常系の検証のため意図的にnullを扱う、戻り値の非nullを前提にアサーションする等のため)。
+tasks.named<JavaCompile>("compileTestJava") {
+    options.errorprone.check("NullAway", CheckSeverity.OFF)
 }
 
 tasks.named<JavaCompile>("compileJava") {

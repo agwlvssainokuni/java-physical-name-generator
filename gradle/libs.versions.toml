@@ -4,12 +4,21 @@ spring-boot = "4.2.0"
 kuromoji = "0.9.0"
 picocli = "4.7.7"
 jqwik = "1.10.2"
+errorprone = "2.53.0"
+errorprone-plugin = "5.2.0"
+nullaway = "0.14.4"
 
 [libraries]
 # BOM(Spring Bootが管理するライブラリのバージョンを全モジュールで揃えるために使用する)
 spring-boot-dependencies = { module = "org.springframework.boot:spring-boot-dependencies", version.ref = "spring-boot" }
 # build-logic(convention plugin)からSpring Bootプラグインを適用するために使用する
 spring-boot-gradle-plugin = { module = "org.springframework.boot:spring-boot-gradle-plugin", version.ref = "spring-boot" }
+# build-logic(convention plugin)からError Proneプラグインを適用するために使用する
+errorprone-gradle-plugin = { module = "net.ltgt.gradle:gradle-errorprone-plugin", version.ref = "errorprone-plugin" }
+
+# 静的解析(JSpecify注釈に基づくnull安全性の検査)
+errorprone-core = { module = "com.google.errorprone:error_prone_core", version.ref = "errorprone" }
+nullaway = { module = "com.uber.nullaway:nullaway", version.ref = "nullaway" }
 
 # Spring Boot BOMの管理外
 kuromoji-ipadic = { module = "com.atilika.kuromoji:kuromoji-ipadic", version.ref = "kuromoji" }

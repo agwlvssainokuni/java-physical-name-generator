@@ -40,7 +40,7 @@ public class TranslationResolver {
         for (Segment segment : segments) {
             switch (segment) {
                 case Segment.Matched matched -> {
-                    for (String word : matched.entry().targetTerm().split(" ")) {
+                    for (String word : matched.entry().targetTerm().split(" ", -1)) {
                         if (!word.isEmpty()) {
                             words.add(word);
                         }

@@ -35,6 +35,10 @@ Gradleマルチモジュール構成(Kotlin DSL)、Java 25対応です。
 
 全モジュールのコンパイル・テスト実行・成果物(core: ライブラリjar、cli/web: 実行可能jar)の生成を行います。
 
+コンパイル時には[Error Prone](https://errorprone.info/)と[NullAway](https://github.com/uber/NullAway)による静的解析を行います。
+mainのコードは全パッケージが[JSpecify](https://jspecify.dev/)の`@NullMarked`(既定で非null)であり、
+null許容箇所には`@Nullable`を明示します。null安全性の違反はコンパイルエラーになります(テストコードは対象外)。
+
 ## クイックスタート
 
 ### 辞書ファイルの用意

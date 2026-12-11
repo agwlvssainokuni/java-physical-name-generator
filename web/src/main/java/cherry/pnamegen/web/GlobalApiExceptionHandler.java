@@ -27,6 +27,8 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
+import java.util.Objects;
+
 /**
  * JSON API(RestController群)のエラーレスポンスを統一する(NFR-web-6, BR-web-9)。
  * WEB UI(Thymeleaf、{@code @Controller}のみ)には適用されない({@code annotations}指定による範囲限定)。
@@ -55,7 +57,8 @@ public class GlobalApiExceptionHandler {
     @ExceptionHandler(IllegalArgumentException.class)
     public ResponseEntity<ErrorResponse> handleIllegalArgument(IllegalArgumentException e) {
         log.error("引数エラー", e);
-        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new ErrorResponse(e.getMessage()));
+        String message = Objects.requireNonNullElse(e.getMessage(), "不正なリクエストです");
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new ErrorResponse(message));
     }
 
     /**

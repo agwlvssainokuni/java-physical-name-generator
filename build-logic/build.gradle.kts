@@ -4,4 +4,5 @@ plugins {
 
 dependencies {
     implementation(libs.spring.boot.gradle.plugin)
+    implementation(libs.errorprone.gradle.plugin)
 }

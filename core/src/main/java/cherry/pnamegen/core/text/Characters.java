@@ -16,6 +16,8 @@
 
 package cherry.pnamegen.core.text;
 
+import java.util.Set;
+
 /**
  * 文字種の判定と文字表記の変換を行うユーティリティ。
  */
@@ -27,6 +29,12 @@ public class Characters {
     /** ひらがな(U+3041〜U+3096)とカタカナ(U+30A1〜U+30F6)とのコードポイント差。 */
     private static final int KATAKANA_OFFSET = 0x60;
 
+    /** 日本語の文字とみなすUnicodeブロック。 */
+    private static final Set<Character.UnicodeBlock> JAPANESE_BLOCKS = Set.of(
+            Character.UnicodeBlock.HIRAGANA,
+            Character.UnicodeBlock.KATAKANA,
+            Character.UnicodeBlock.CJK_UNIFIED_IDEOGRAPHS);
+
     private Characters() {
     }
 
@@ -35,9 +43,7 @@ public class Characters {
      */
     public static boolean isJapanese(char c) {
         Character.UnicodeBlock block = Character.UnicodeBlock.of(c);
-        return block == Character.UnicodeBlock.HIRAGANA
-                || block == Character.UnicodeBlock.KATAKANA
-                || block == Character.UnicodeBlock.CJK_UNIFIED_IDEOGRAPHS;
+        return block != null && JAPANESE_BLOCKS.contains(block);
     }
 
     /**
