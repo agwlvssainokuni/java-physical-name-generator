@@ -25,8 +25,6 @@ import cherry.pnamegen.core.dictionary.FileDictionarySource;
 import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Value;
-import org.springframework.stereotype.Component;
 import picocli.CommandLine.Command;
 import picocli.CommandLine.Option;
 import picocli.CommandLine.Parameters;
@@ -45,12 +43,17 @@ import java.util.concurrent.Callable;
  * cliの唯一のエントリポイント。オプション/位置引数の定義、{@link CliArguments}の組み立て(検証を含む)、
  * {@link PhysicalNameConverter}の生成、{@link LineConverter}への委譲、および例外発生時のエラーハンドリングを担う。
  */
-@Component
 @Command(name = "pnamegen", mixinStandardHelpOptions = true,
         description = "日本語論理名を物理名(DB物理名/プログラム識別子)に変換します。")
 public class ConvertCommand implements Callable<Integer> {
 
     private static final Logger log = LoggerFactory.getLogger(ConvertCommand.class);
+
+    /** {@code --case}省略時の既定値を指定するシステムプロパティ名。 */
+    static final String DEFAULT_CASE_PROPERTY = "pnamegen.cli.default-case-style";
+
+    /** {@code --case}省略時の既定値を指定する環境変数名。 */
+    static final String DEFAULT_CASE_ENV = "PNAMEGEN_CLI_DEFAULT_CASE_STYLE";
 
     @Parameters(description = "入力ファイル(省略時は標準入力から読み込む)")
     private List<Path> inputFiles = new ArrayList<>();
@@ -61,15 +64,17 @@ public class ConvertCommand implements Callable<Integer> {
     @Option(names = "--output", description = "出力先ファイル(省略時は標準出力)")
     private @Nullable Path outputFile;
 
+    /**
+     * 省略時の既定値は、システムプロパティ{@value #DEFAULT_CASE_PROPERTY}、環境変数{@value #DEFAULT_CASE_ENV}、
+     * {@code camelCase}の順に解決する。
+     */
     @Option(names = "--case", completionCandidates = CaseTokens.class,
-            description = "出力ケーススタイル: ${COMPLETION-CANDIDATES}(省略時は既定値を使用)")
-    private @Nullable String caseToken;
+            defaultValue = "${sys:" + DEFAULT_CASE_PROPERTY + ":-${env:" + DEFAULT_CASE_ENV + ":-camelCase}}",
+            description = "出力ケーススタイル: ${COMPLETION-CANDIDATES}(既定値: ${DEFAULT-VALUE})")
+    private String caseToken = CaseStyle.LOWER_CAMEL_CASE.token();
 
     @Option(names = "--delimiter", description = "入出力の区切り文字(省略時はタブ文字)")
     private String delimiter = "\t";
-
-    @Value("${pnamegen.cli.default-case-style:camelCase}")
-    private String defaultCaseToken = CaseStyle.LOWER_CAMEL_CASE.token();
 
     private final LineConverter lineConverter = new LineConverter();
 
@@ -119,11 +124,10 @@ public class ConvertCommand implements Callable<Integer> {
             }
         }
 
-        String token = (caseToken != null) ? caseToken : defaultCaseToken;
-        CaseStyle style = CaseStyle.fromToken(token)
+        CaseStyle style = CaseStyle.fromToken(caseToken)
                 .orElseThrow(() -> new IllegalArgumentException(
                         "不正な--case値です(" + String.join("/", new CaseTokens()) + "のいずれかを指定してください): "
-                                + token));
+                                + caseToken));
 
         return new CliArguments(inputFiles, dictionaryFiles, Optional.ofNullable(outputFile), style, delimiter);
     }

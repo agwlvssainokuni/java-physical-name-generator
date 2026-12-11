@@ -34,8 +34,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * picocliの{@link CommandLine}経由で{@link ConvertCommand}を統合的に検証する。
- * Springコンテキストは使わず、{@code ConvertCommand}を直接インスタンス化する
- * (defaultCaseTokenフィールドにはフィールド初期化子で既定値を設定済みのため、Spring注入なしでも安全)。
  */
 class ConvertCommandTest {
 
@@ -70,6 +68,49 @@ class ConvertCommandTest {
 
         assertEquals(0, exitCode);
         assertEquals("顧客\tcustomer" + System.lineSeparator(), Files.readString(output, StandardCharsets.UTF_8));
+    }
+
+    @Test
+    void defaultCaseStyleIsCamelCase(@TempDir Path tempDir) throws IOException {
+        Path input = tempDir.resolve("in.txt");
+        Files.writeString(input, "検索機能\n", StandardCharsets.UTF_8);
+        Path output = tempDir.resolve("out.txt");
+
+        int exitCode = execute("--output", output.toString(), input.toString());
+
+        assertEquals(0, exitCode);
+        assertEquals("検索機能\tkensakuKinou" + System.lineSeparator(), Files.readString(output, StandardCharsets.UTF_8));
+    }
+
+    @Test
+    void defaultCaseStyleCanBeChangedBySystemProperty(@TempDir Path tempDir) throws IOException {
+        Path input = tempDir.resolve("in.txt");
+        Files.writeString(input, "検索機能\n", StandardCharsets.UTF_8);
+        Path output = tempDir.resolve("out.txt");
+
+        String original = System.getProperty(ConvertCommand.DEFAULT_CASE_PROPERTY);
+        System.setProperty(ConvertCommand.DEFAULT_CASE_PROPERTY, "SNAKE_CASE");
+        try {
+            int exitCode = execute("--output", output.toString(), input.toString());
+
+            assertEquals(0, exitCode);
+            assertEquals("検索機能\tKENSAKU_KINOU" + System.lineSeparator(),
+                    Files.readString(output, StandardCharsets.UTF_8));
+        } finally {
+            if (original == null) {
+                System.clearProperty(ConvertCommand.DEFAULT_CASE_PROPERTY);
+            } else {
+                System.setProperty(ConvertCommand.DEFAULT_CASE_PROPERTY, original);
+            }
+        }
+    }
+
+    @Test
+    void helpShowsResolvedDefaultCaseStyle() {
+        String usage = new CommandLine(new ConvertCommand()).getUsageMessage();
+
+        // ヘルプは端末幅で折り返されるため、空白を除去してから検証する
+        assertTrue(usage.replaceAll("\\s+", "").contains("既定値:camelCase"), usage);
     }
 
     @Test

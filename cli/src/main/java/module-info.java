@@ -16,11 +16,10 @@
 
 module cherry.pnamegen.cli {
     requires cherry.pnamegen.core;
-    requires spring.boot;
-    requires spring.boot.autoconfigure;
-    requires spring.beans;
-    requires spring.context;
     requires info.picocli;
     requires org.slf4j;
     requires static org.jspecify;
+
+    // picocliがオプション/位置引数のフィールドへリフレクションで値を設定するため
+    opens cherry.pnamegen.cli to info.picocli;
 }

@@ -1,4 +1,5 @@
-// 実行可能jar(bootJar)を生成するSpring Bootアプリケーションモジュール(cli/web)の共通設定。
+// 実行可能jar(bootJar)を生成するアプリケーションモジュール(cli/web)の共通設定。
+// Spring Bootプラグインのjar形式(依存jarを入れ子で同梱)を用いる。cliはSpring自体には依存しない。
 
 plugins {
     id("pnamegen.java-conventions")

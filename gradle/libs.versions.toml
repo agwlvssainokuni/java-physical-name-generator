@@ -22,11 +22,12 @@ nullaway = { module = "com.uber.nullaway:nullaway", version.ref = "nullaway" }
 
 # Spring Boot BOMの管理外
 kuromoji-ipadic = { module = "com.atilika.kuromoji:kuromoji-ipadic", version.ref = "kuromoji" }
-picocli-spring-boot-starter = { module = "info.picocli:picocli-spring-boot-starter", version.ref = "picocli" }
+picocli = { module = "info.picocli:picocli", version.ref = "picocli" }
 jqwik = { module = "net.jqwik:jqwik", version.ref = "jqwik" }
 
 # Spring Boot BOMの管理下(バージョン指定なし)
 slf4j-api = { module = "org.slf4j:slf4j-api" }
+slf4j-simple = { module = "org.slf4j:slf4j-simple" }
 jspecify = { module = "org.jspecify:jspecify" }
 spring-boot-starter = { module = "org.springframework.boot:spring-boot-starter" }
 spring-boot-starter-web = { module = "org.springframework.boot:spring-boot-starter-web" }

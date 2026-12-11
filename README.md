@@ -23,7 +23,7 @@ Gradleマルチモジュール構成(Kotlin DSL)、Java 25対応です。
 | モジュール | 内容 | 詳細 |
 |---|---|---|
 | [`core`](core/README.md) | 変換ロジック本体のJavaライブラリ | 辞書読込・単語分割・ローマ字変換・ケース整形 |
-| [`cli`](cli/README.md) | コマンドラインツール(Spring Boot) | ファイル/標準入出力による一括変換 |
+| [`cli`](cli/README.md) | コマンドラインツール(picocli) | ファイル/標準入出力による一括変換 |
 | [`web`](web/README.md) | WEB UI + JSON API(Spring Boot + Thymeleaf) | ブラウザからの変換、JSON APIとしての利用 |
 
 `cli`と`web`はいずれも`core`にのみ依存し、相互に依存しません。

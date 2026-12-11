@@ -18,8 +18,8 @@ Usage: pnamegen [-hV] [--case=<caseToken>] [--delimiter=<delimiter>]
 日本語論理名を物理名(DB物理名/プログラム識別子)に変換します。
       [<inputFiles>...]    入力ファイル(省略時は標準入力から読み込む)
       --case=<caseToken>   出力ケーススタイル: camelCase, CamelCase,
-                              snake_case, SNAKE_CASE, kebab-case, KEBAB-CASE
-                              (省略時は既定値を使用)
+                             snake_case, SNAKE_CASE, kebab-case, KEBAB-CASE(既定
+                             値: camelCase)
       --delimiter=<delimiter>
                             入出力の区切り文字(省略時はタブ文字)
       --dictionary=<dictionaryFiles>
@@ -43,9 +43,19 @@ java -jar cli.jar --dictionary basic.properties --dictionary extra.csv \
 
 ## 既定のケーススタイルの変更
 
-`--case`を省略した場合の既定値は、`application.yml`の`pnamegen.cli.default-case-style`で変更できます(初期値: `camelCase`)。
+`--case`を省略した場合の既定値は、次の順に解決されます。
+
+1. システムプロパティ`pnamegen.cli.default-case-style`
+2. 環境変数`PNAMEGEN_CLI_DEFAULT_CASE_STYLE`
+3. `camelCase`
+
+```sh
+java -Dpnamegen.cli.default-case-style=snake_case -jar cli.jar input.txt
+PNAMEGEN_CLI_DEFAULT_CASE_STYLE=snake_case java -jar cli.jar input.txt
+```
 
 ## 注意事項
 
 - 辞書ファイルを1つも指定しない場合、すべての日本語はローマ字フォールバックで変換され、辞書による英訳は行われません。
-- Spring Bootの起動ログはすべて標準エラー出力に出るため、標準出力にはパイプ/リダイレクト可能な変換結果のみが出力されます。
+- エラーメッセージやログはすべて標準エラー出力に出るため、標準出力にはパイプ/リダイレクト可能な変換結果のみが出力されます。
+- Springには依存せず、picocliのみで動作します(実行可能jarの形式にのみSpring Bootのビルドプラグインを用いています)。
