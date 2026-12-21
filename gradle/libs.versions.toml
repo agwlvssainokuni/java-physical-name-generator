@@ -7,7 +7,7 @@ icu4j = "79.1"
 picocli = "4.7.7"
 jqwik = "1.10.2"
 archunit = "1.5.1"
-errorprone = "2.53.0"
+errorprone = "2.54.0"
 errorprone-plugin = "5.2.0"
 nullaway = "0.14.4"
 
