@@ -30,3 +30,7 @@ build/
 
 # jqwik property-based testing run database
 .jqwik-database
+
+# IntelliJ IDEA(IDEの設定はGradleのビルド定義から生成されるため、リポジトリでは管理しない)
+.idea/
+*.iml
