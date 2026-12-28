@@ -32,8 +32,8 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 import java.util.Objects;
 
 /**
- * JSON API(RestController群)のエラーレスポンスを{@link ErrorResponse}({@code {"error": "..."}})に統一する
- * (NFR-web-6, BR-web-9)。WEB UI(Thymeleaf、{@code @Controller}のみ)には適用されない
+ * JSON API(RestController群)のエラーレスポンスを{@link ErrorResponse}({@code {"error": "..."}})に統一する。
+ * WEB UI(Thymeleaf、{@code @Controller}のみ)には適用されない
  * ({@code annotations}指定による範囲限定)。
  * <p>
  * ログ出力は、クライアント側の誤り(4xx)はdebugレベル、サーバ側の障害(5xx)はerrorレベル(スタックトレース付き)とする。

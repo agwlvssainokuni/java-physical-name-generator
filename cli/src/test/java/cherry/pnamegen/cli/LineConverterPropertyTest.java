@@ -36,7 +36,7 @@ import java.util.Optional;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
- * 出力行が「元の行 + 区切り文字 + 物理名」の形式になるという不変条件を検証する(BR-cli-3)。
+ * 出力行が「元の行 + 区切り文字 + 物理名」の形式になるという不変条件を検証する。
  */
 class LineConverterPropertyTest {
 

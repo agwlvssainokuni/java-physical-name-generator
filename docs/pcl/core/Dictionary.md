@@ -68,7 +68,7 @@
 
 ## 3. 変換メモ・抜け漏れ/要確認事項
 - `matchingIsCaseAndWidthInsensitive`は入力の異なる3つのassertを3列(C02〜C04)に分割した。
-- C08はjqwikの`@Property`によるプロパティベーステスト(入力はランダム生成、既定1000回試行)。オラクル比較(PBT-05)であり、期待値は固定値ではなくテスト内の素朴実装`naiveLongestMatch`で算出される。
+- C08はjqwikの`@Property`によるプロパティベーステスト(入力はランダム生成、既定1000回試行)。オラクル比較であり、期待値は固定値ではなくテスト内の素朴実装`naiveLongestMatch`で算出される。
 - `fromIndex`が負・`length`以上の場合(`length`以上は空、負は`charAt`で例外となる実装)を確認するテストがなかった点 → 解消(仕様決定とコード修正): `Dictionary#longestMatch`は`0 <= fromIndex <= text.length()`を要求し(`Objects.checkFromToIndex`)、範囲外は`IndexOutOfBoundsException`を送出、`text.length()`の場合は空を返す仕様とし、Javadocに明記した。追加テストで確認(C14: 末尾 → 空、C15: `-1`・C16: `3` → 例外)。空のソースリストは今回追加したテスト(C09)で解消。エントリ0件のソースは未検証。
 - 今回追加したテストで解消: 辞書側の見出し語が全角の場合(見出し語`ＩＤ`を`id`で検索、C10)、全角スペース(U+3000)の正規化(C11)。
 - 今回追加したテストで解消: Trie上で経路は存在するがエントリがない途中ノードで検索文字列が終わる/途切れるケース(C12・C13)。

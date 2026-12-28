@@ -17,7 +17,7 @@
 package cherry.pnamegen.web;
 
 /**
- * JSON APIのレスポンスボディ(失敗時、BR-web-9)。
+ * JSON APIのレスポンスボディ(失敗時)。
  *
  * @param error エラーメッセージ
  */

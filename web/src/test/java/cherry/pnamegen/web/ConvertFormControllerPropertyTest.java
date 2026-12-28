@@ -31,7 +31,7 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
- * 出力行が「元の行+区切り文字+物理名」の形式になるという不変条件を検証する(BR-web-6、NFR設計での限定PBT適用)。
+ * 出力行が「元の行+区切り文字+物理名」の形式になるという不変条件を検証する。
  */
 class ConvertFormControllerPropertyTest {
 

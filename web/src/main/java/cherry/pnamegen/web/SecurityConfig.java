@@ -24,7 +24,7 @@ import org.springframework.security.web.header.writers.ReferrerPolicyHeaderWrite
 
 /**
  * 認証は行わず({@code permitAll}、要件定義書NFR3.1)、HTTPセキュリティヘッダの付与のみを目的とした
- * Spring Security設定(SECURITY-04、NFR設計セキュリティパターン参照)。
+ * Spring Security設定。
  */
 @Configuration
 public class SecurityConfig {

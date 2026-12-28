@@ -32,7 +32,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
  * {@link Dictionary#longestMatch}(Trieベース)を、全エントリを線形走査する素朴な実装(オラクル)と比較する
- * プロパティベーステスト(PBT-05: Oracle and Model-Based Testing)。
+ * プロパティベーステスト(素朴な実装をオラクルとして結果を比較する)。
  */
 class DictionaryPropertyTest {
 

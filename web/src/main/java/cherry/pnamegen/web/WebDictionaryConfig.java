@@ -28,8 +28,8 @@ import java.util.List;
 
 /**
  * 起動時に{@code pnamegen.dictionary}の辞書ファイルを読み込み、
- * {@link PhysicalNameConverter}をSingleton Beanとして公開する(BR-web-1, BR-web-3)。
- * 辞書ファイルの形式が不正な場合、Bean生成に失敗しアプリケーションは起動しない(BR-web-2)。
+ * {@link PhysicalNameConverter}をSingleton Beanとして公開する。
+ * 辞書ファイルの形式が不正な場合、Bean生成に失敗しアプリケーションは起動しない。
  */
 @Configuration
 @EnableConfigurationProperties(PnamegenProperties.class)

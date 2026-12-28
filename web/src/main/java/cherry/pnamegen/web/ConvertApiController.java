@@ -23,7 +23,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
- * JSON API({@code POST /api/convert})を提供する(BR-web-8, BR-web-9)。
+ * JSON API({@code POST /api/convert})を提供する。
  */
 @RestController
 public class ConvertApiController {

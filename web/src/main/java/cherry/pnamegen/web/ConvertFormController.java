@@ -38,7 +38,7 @@ import java.util.stream.Collectors;
 
 /**
  * WEB UIフォーム画面({@code /convert})を提供する。GET/POSTと、ステートレスな
- * ダウンロード専用エンドポイント({@code POST /convert/download})を担う(BR-web-5〜BR-web-7)。
+ * ダウンロード専用エンドポイント({@code POST /convert/download})を担う。
  */
 @Controller
 public class ConvertFormController {
