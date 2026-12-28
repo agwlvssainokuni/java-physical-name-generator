@@ -33,6 +33,8 @@ class StrictUtf8 {
     }
 
     /**
+     * バイト列をUTF-8として厳密に復号する。
+     *
      * @param bytes       入力のバイト列
      * @param sourceLabel エラーメッセージに用いる入力元(例: {@code 入力ファイル(in.txt)}、{@code 標準入力})
      * @return 復号した文字列(先頭のBOMは除去済み)
