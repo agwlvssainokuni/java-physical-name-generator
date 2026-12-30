@@ -1,6 +1,9 @@
 # pnamegen
 
 [![CI](https://github.com/agwlvssainokuni/java-physical-name-generator/actions/workflows/ci.yml/badge.svg)](https://github.com/agwlvssainokuni/java-physical-name-generator/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/agwlvssainokuni/java-physical-name-generator)](https://github.com/agwlvssainokuni/java-physical-name-generator/releases/latest)
+[![License](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
+[![Java](https://img.shields.io/badge/Java-25%2B-orange)](https://openjdk.org/projects/jdk/25/)
 
 日本語の論理名(例: 「顧客名」)を、DB物理名やJavaのクラス名・メソッド名・変数名として使える物理名に変換するツールです。辞書ベースの単語分割と、未知語のローマ字変換フォールバックにより、以下の6種類のケーススタイルで出力できます。
 
