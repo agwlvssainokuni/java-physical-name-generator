@@ -124,7 +124,7 @@ class ArchitectureTest {
     /**
      * サブパッケージ間に循環依存がない。ルートパッケージ({@code cherry.pnamegen.core})は対象外とする:
      * ルートは公開APIとして、変換処理の入口({@code PhysicalNameConverter})と、内部実装が共通に用いる型
-     * ({@code CaseStyle}、{@code PhysicalNameConversionException})を併せ持つ。そのため、入口→内部実装と
+     * ({@code CaseStyle}、{@code ConversionResult}、{@code PhysicalNameConversionException})を併せ持つ。そのため、入口→内部実装と
      * 内部実装→共通の型の相互依存は設計上許容する(各パッケージの依存先は個別のルールで制限している)。
      */
     @Test

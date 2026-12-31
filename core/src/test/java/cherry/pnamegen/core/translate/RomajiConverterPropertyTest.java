@@ -31,6 +31,14 @@ class RomajiConverterPropertyTest {
 
     private final RomajiConverter converter = new RomajiConverter();
 
+    /** 単語に分けたローマ字(読みを推定できない単語は除く)。 */
+    private List<String> romajiWords(String text) {
+        return converter.toWords(text).stream()
+                .map(RomajiConverter.Word::romaji)
+                .filter(romaji -> !romaji.isEmpty())
+                .toList();
+    }
+
     @Provide
     Arbitrary<String> japaneseText() {
         return Arbitraries.strings()
@@ -40,7 +48,7 @@ class RomajiConverterPropertyTest {
 
     @Property
     void everyWordIsNonEmptyLowercaseAsciiLetters(@ForAll("japaneseText") String text) {
-        for (String word : converter.toRomajiWords(text)) {
+        for (String word : romajiWords(text)) {
             assertTrue(word.matches("[a-z]+"), () -> text + " -> " + word);
         }
     }
@@ -57,7 +65,7 @@ class RomajiConverterPropertyTest {
      */
     @Property
     void hiraganaOnlyTextBecomesItsFullRomanizationOrNothing(@ForAll("hiraganaText") String text) {
-        List<String> words = converter.toRomajiWords(text);
+        List<String> words = romajiWords(text);
         String fullRomanization = KanaRomajiTable.toHepburn(Characters.toKatakana(text));
         assertTrue(words.isEmpty() || words.equals(List.of(fullRomanization)), () -> text + " -> " + words);
     }

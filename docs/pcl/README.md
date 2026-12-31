@@ -33,13 +33,13 @@
 | core | [DictionaryFormat](core/DictionaryFormat.md) | DictionaryFormatTest | 30 | 32 | 15 | 0 |
 | core | [DictionaryHolder](core/DictionaryHolder.md) | DictionaryHolderTest | 5 | 9 | 8 | 0 |
 | core | [FileDictionarySource](core/FileDictionarySource.md) | FileDictionarySourceTest | 17 | 19 | 18 | 0 |
-| core | [PhysicalNameConverter](core/PhysicalNameConverter.md) | PhysicalNameConverterTest、PhysicalNameConverterPropertyTest | 40 | 42 | 30 | 0 |
-| core | [RomajiConverter](core/RomajiConverter.md) | RomajiConverterTest、RomajiConverterPropertyTest | 66 | 39 | 29 | 0 |
-| core | [TranslationResolver](core/TranslationResolver.md) | TranslationResolverTest、TranslationResolverPropertyTest | 8 | 16 | 12 | 0 |
+| core | [PhysicalNameConverter](core/PhysicalNameConverter.md) | PhysicalNameConverterTest、PhysicalNameConverterPropertyTest | 47 | 47 | 39 | 0 |
+| core | [RomajiConverter](core/RomajiConverter.md) | RomajiConverterTest、RomajiConverterPropertyTest | 71 | 39 | 33 | 0 |
+| core | [TranslationResolver](core/TranslationResolver.md) | TranslationResolverTest、TranslationResolverPropertyTest | 10 | 18 | 16 | 0 |
 | core | [WordSegmenter](core/WordSegmenter.md) | WordSegmenterTest、WordSegmenterPropertyTest | 28 | 39 | 19 | 0 |
 | cli | [Architecture](cli/Architecture.md) | ArchitectureTest | 3 | 14 | 6 | 0 |
-| cli | [ConvertCommand](cli/ConvertCommand.md) | ConvertCommandTest、CliProcessTest | 47 | 65 | 48 | 0 |
-| cli | [LineConverter](cli/LineConverter.md) | LineConverterTest、LineConverterPropertyTest | 11 | 23 | 22 | 0 |
+| cli | [ConvertCommand](cli/ConvertCommand.md) | ConvertCommandTest、CliProcessTest | 48 | 67 | 49 | 0 |
+| cli | [LineConverter](cli/LineConverter.md) | LineConverterTest、LineConverterPropertyTest | 12 | 25 | 24 | 0 |
 | web | [Architecture](web/Architecture.md) | ArchitectureTest | 2 | 10 | 4 | 0 |
 | web | [CaseStyleTokenValidator](web/CaseStyleTokenValidator.md) | CaseStyleTokenValidatorTest | 14 | 20 | 6 | 0 |
 | web | [ConvertApiController](web/ConvertApiController.md) | ConvertApiControllerTest | 12 | 20 | 13 | 0 |
@@ -49,7 +49,7 @@
 | web | [ReloadActuatorEndpoint](web/ReloadActuatorEndpoint.md) | ReloadActuatorEndpointTest、ReloadActuatorEndpointDictionaryTest | 7 | 11 | 14 | 0 |
 | web | [RequestBodySizeLimitFilter](web/RequestBodySizeLimitFilter.md) | RequestBodySizeLimitTest、ConvertFormControllerTest、GlobalApiExceptionHandlerTest | 10 | 10 | 7 | 0 |
 | web | [SecurityConfig](web/SecurityConfig.md) | SecurityConfigTest(ほかに間接的な検証を含む) | 17 | 14 | 18 | 0 |
-| **合計** | **25ファイル** | **テストメソッド319件(すべて対応表に記載)** | **526** | **592** | **421** | **0** |
+| **合計** | **25ファイル** | **テストメソッド328件(すべて対応表に記載)** | **542** | **603** | **441** | **0** |
 
 ## 横断的な所見
 
@@ -77,6 +77,7 @@
 - **テストの追加(1回目)**: セキュリティヘッダ・HSTS・CSRF(`SecurityConfigTest`を新設)、上限の境界値、cliの標準入出力・環境変数による既定値(別プロセスで起動する`CliProcessTest`を新設)、辞書の各形式・複数指定、`DictionaryHolder`のリロード。
 - **テストの追加(2回目)**: PCLの「テストなし」の項目のうち、仕様が明確で決定的に検証できるものを網羅(テストメソッド185件→261件、チェック項目325件→449件)。主なもの: 辞書のリロードが実際に反映されることとリロード失敗時に旧辞書が保持されること(`ReloadActuatorEndpointDictionaryTest`を新設、実サーバで検証)、cliの`--help`・変換エラー・debugログのスタックトレース・引数エラーの優先順位、チャンク転送のボディ上限の境界値、各クラスの境界値・分岐(BOMのみのファイル、辞書側の全角の見出し語、最長一致、拗音・促音、`convertLines`の遅延評価等)。
 - **辞書ファイルの指定をcli・webで共通化**: cliの`--dictionary`がカンマ区切りの指定と、省略時の既定値(システムプロパティ`pnamegen.dictionary`、環境変数`PNAMEGEN_DICTIONARY`の順)に対応。webの設定プロパティ名を`pnamegen.web.dictionary-files`から`pnamegen.dictionary`に変更し、コマンドライン引数`--dictionary`を読み替えて受け付けるようにした(テストメソッド300件→319件、チェック項目507件→526件)。→ [ConvertCommand](cli/ConvertCommand.md)、[DictionaryConfiguration](web/DictionaryConfiguration.md)
+- **辞書に登録されていない語の検出を追加**: coreに変換結果の内訳を返す`PhysicalNameConverter#convertWithDetails`、cliに未登録語を3列目に出力する`--show-unregistered`を追加(テストメソッド319件→328件、チェック項目526件→542件)。従来は黙って出力から消えていた、読みを推定できない語(`𠮷`等)も検出できる。→ [PhysicalNameConverter](core/PhysicalNameConverter.md)、[LineConverter](cli/LineConverter.md)
 
 ## 更新方法
 

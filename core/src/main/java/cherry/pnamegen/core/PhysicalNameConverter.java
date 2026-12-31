@@ -19,7 +19,6 @@ package cherry.pnamegen.core;
 import cherry.pnamegen.core.dictionary.DictionarySource;
 import cherry.pnamegen.core.format.CaseFormatter;
 import cherry.pnamegen.core.lookup.DictionaryHolder;
-import cherry.pnamegen.core.segment.Segment;
 import cherry.pnamegen.core.segment.WordSegmenter;
 import cherry.pnamegen.core.translate.AsciiTransliterator;
 import cherry.pnamegen.core.translate.RomajiConverter;
@@ -60,12 +59,22 @@ public class PhysicalNameConverter {
      * @return 変換後の物理名
      */
     public String convert(String input, CaseStyle style) {
-        if (input.isEmpty()) {
-            return "";
-        }
-        List<Segment> segments = wordSegmenter.segment(input);
-        List<String> words = translationResolver.resolve(segments);
-        return caseFormatter.format(words, style);
+        return convertWithDetails(input, style).output();
+    }
+
+    /**
+     * {@link #convert}と同じ変換を行い、物理名とあわせてその内訳(論理名のどの部分が、辞書・ローマ字等のどれに
+     * 由来するか)を返す。辞書に登録されていない語を調べる用途に用いる
+     * ({@link ConversionResult#unregisteredTerms()})。
+     *
+     * @param input 変換対象の論理名。空文字列の場合、物理名は空文字列、内訳は空になる
+     * @param style 出力する物理名のケーススタイル
+     * @return 変換結果とその内訳
+     */
+    public ConversionResult convertWithDetails(String input, CaseStyle style) {
+        List<ConversionResult.Part> parts = translationResolver.resolve(wordSegmenter.segment(input));
+        List<String> words = parts.stream().flatMap(part -> part.words().stream()).toList();
+        return new ConversionResult(input, caseFormatter.format(words, style), parts);
     }
 
     /**

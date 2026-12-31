@@ -90,6 +90,10 @@ public class ConvertCommand implements Callable<Integer> {
     @Option(names = "--delimiter", description = "入出力の区切り文字(省略時はタブ文字)")
     private String delimiter = "\t";
 
+    @Option(names = "--show-unregistered",
+            description = "辞書に登録されていない語(ローマ字で変換した日本語)を3列目に出力する(複数ある場合は空白区切り)")
+    private boolean showUnregistered;
+
     private final LineConverter lineConverter = new LineConverter();
 
     @Override
@@ -185,7 +189,8 @@ public class ConvertCommand implements Callable<Integer> {
                         "不正な--case値です(" + String.join("/", new CaseTokens()) + "のいずれかを指定してください): "
                                 + caseToken));
 
-        return new CliArguments(inputFiles, dictionaryPaths, Optional.ofNullable(outputFile), style, delimiter);
+        return new CliArguments(inputFiles, dictionaryPaths, Optional.ofNullable(outputFile), style, delimiter,
+                showUnregistered);
     }
 
     /**

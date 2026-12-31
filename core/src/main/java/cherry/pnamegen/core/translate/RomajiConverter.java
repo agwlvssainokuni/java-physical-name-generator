@@ -66,12 +66,21 @@ public class RomajiConverter {
     }
 
     /**
+     * 日本語文字列を分けた1つの単語。
+     *
+     * @param text   単語の表記(NFKC正規化後。例: 半角カタカナは全角カタカナになる)
+     * @param romaji ローマ字(小文字)。読みを推定できない文字のみからなる単語(例: {@code 𠮷})では空文字列
+     */
+    public record Word(String text, String romaji) {
+    }
+
+    /**
      * 日本語文字列を単語に分け、各単語をヘボン式ローマ字に変換する。
      *
      * @param japaneseText 日本語文字列(ひらがな・カタカナ・漢字等)
-     * @return ローマ字(小文字)の単語列。読みを推定できない文字のみからなる単語は含めない
+     * @return 単語列。助詞・助動詞は含めない
      */
-    public List<String> toRomajiWords(String japaneseText) {
+    public List<Word> toWords(String japaneseText) {
         // 半角カタカナ→全角カタカナ、互換漢字→統合漢字等の表記揺れを正規化してから形態素解析する
         String normalized = Normalizer.normalize(japaneseText, Normalizer.Form.NFKC);
         List<Token> tokens = tokenizer.tokenize(normalized);
@@ -82,10 +91,7 @@ public class RomajiConverter {
         for (Token token : tokens) {
             builder.accept(token);
         }
-        return builder.finish().stream()
-                .map(KanaRomajiTable::toHepburn)
-                .filter(romaji -> !romaji.isEmpty())
-                .toList();
+        return builder.finish();
     }
 
     /**
@@ -94,12 +100,11 @@ public class RomajiConverter {
      * 形態素では分けず、表記どおりにローマ字にして1語とする。ただし、全体が助詞・助動詞のみからなる場合
      * (例: 辞書にヒットした語に挟まれた{@code の})は、従来どおり単語に含めない。
      */
-    private static List<String> hiraganaWords(String hiragana, List<Token> tokens) {
+    private static List<Word> hiraganaWords(String hiragana, List<Token> tokens) {
         if (tokens.stream().allMatch(RomajiConverter::isFunctionWord)) {
             return List.of();
         }
-        String romaji = KanaRomajiTable.toHepburn(Characters.toKatakana(hiragana));
-        return romaji.isEmpty() ? List.of() : List.of(romaji);
+        return List.of(new Word(hiragana, KanaRomajiTable.toHepburn(Characters.toKatakana(hiragana))));
     }
 
     /** ひらがな(長音記号を含む)のみからなるか。 */
@@ -115,15 +120,15 @@ public class RomajiConverter {
     }
 
     /**
-     * 形態素の列から、単語ごとのカタカナ読みの列を組み立てる。
+     * 形態素の列から、単語の列を組み立てる。
      */
     private static class WordBuilder {
 
-        private final List<String> words = new ArrayList<>();
-        /** 組み立て中の単語の読み(組み立て中の単語がない場合は空)。 */
-        private final StringBuilder current = new StringBuilder();
-        /** 後続の語につなげる接頭詞の読み。 */
-        private final StringBuilder prefix = new StringBuilder();
+        private final List<Word> words = new ArrayList<>();
+        /** 組み立て中の単語(組み立て中の単語がない場合は空)。 */
+        private final Fragment current = new Fragment();
+        /** 後続の語につなげる接頭詞。 */
+        private final Fragment prefix = new Fragment();
         private boolean currentEndsWithNumber = false;
 
         void accept(Token token) {
@@ -133,10 +138,9 @@ public class RomajiConverter {
                 flush();
                 return;
             }
-            String reading = readingOf(token);
             if (pos1.equals("接頭詞")) {
                 flush();
-                prefix.append(reading);
+                prefix.append(token);
                 return;
             }
             boolean number = pos1.equals("名詞") && pos2.equals("数");
@@ -144,29 +148,60 @@ public class RomajiConverter {
                     && (pos2.equals("接尾") || (number && currentEndsWithNumber));
             if (!attachToCurrent) {
                 flush();
-                current.append(prefix);
-                prefix.setLength(0);
+                prefix.moveTo(current);
             }
-            current.append(reading);
+            current.append(token);
             currentEndsWithNumber = number;
         }
 
-        List<String> finish() {
+        List<Word> finish() {
             flush();
-            if (!prefix.isEmpty()) {
-                // 後続の語がない接頭詞は、それ自体を1語とする
-                words.add(prefix.toString());
-                prefix.setLength(0);
-            }
+            // 後続の語がない接頭詞は、それ自体を1語とする
+            prefix.moveTo(current);
+            flush();
             return words;
         }
 
         private void flush() {
             if (!current.isEmpty()) {
-                words.add(current.toString());
-                current.setLength(0);
+                words.add(current.toWord());
+                current.clear();
             }
             currentEndsWithNumber = false;
+        }
+    }
+
+    /**
+     * 1つ以上の形態素をつなげた、単語またはその一部。表記とカタカナ読みを対で保持する。
+     */
+    private static class Fragment {
+
+        private final StringBuilder text = new StringBuilder();
+        private final StringBuilder reading = new StringBuilder();
+
+        void append(Token token) {
+            text.append(token.getSurface());
+            reading.append(readingOf(token));
+        }
+
+        /** 内容を{@code destination}の末尾に移し、自身は空にする。 */
+        void moveTo(Fragment destination) {
+            destination.text.append(text);
+            destination.reading.append(reading);
+            clear();
+        }
+
+        boolean isEmpty() {
+            return text.isEmpty();
+        }
+
+        void clear() {
+            text.setLength(0);
+            reading.setLength(0);
+        }
+
+        Word toWord() {
+            return new Word(text.toString(), KanaRomajiTable.toHepburn(reading.toString()));
         }
 
         private static String readingOf(Token token) {

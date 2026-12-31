@@ -23,6 +23,21 @@ String physicalName = converter.convert("顧客名", CaseStyle.LOWER_CAMEL_CASE)
 // => "customerName"
 ```
 
+### 変換結果の内訳
+
+`convertWithDetails`は、`convert`と同じ物理名とあわせて、論理名のどの部分が何に由来するかを返します。辞書に登録されていない語を調べる用途に使えます。
+
+```java
+ConversionResult result = converter.convertWithDetails("顧客の検索ID", CaseStyle.SNAKE_CASE);
+result.output();            // => "customer_kensaku_id"
+result.parts();             // => 顧客[customer] DICTIONARY、検索[kensaku] ROMAJI、ID[ID] ALPHANUMERIC
+result.unregisteredTerms(); // => ["検索"]
+```
+
+- `unregisteredTerms()`は、辞書にない日本語の語(ローマ字に変換した語)を、出現順に重複なく返します。助詞・助動詞と、訳語を必要としない英数字は含みません。読みを推定できず物理名に現れない語(例: `𠮷`)は含みます。
+- 語の分け方は形態素解析による推定のため、辞書に登録する単位として適切とは限りません(例: 辞書に`時間`のみがある場合、`時間帯`では`帯`が未登録語になります)。論理名全体を見て登録する見出し語を決めてください。
+- 語の表記はNFKC正規化後のものです(例: 半角カタカナは全角カタカナになります)。
+
 ## 変換の規則
 
 1. 論理名を、辞書に対する最長一致で単語に分けます。辞書との照合は大文字小文字・全角半角を区別しません。

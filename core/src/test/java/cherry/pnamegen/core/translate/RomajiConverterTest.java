@@ -28,9 +28,17 @@ class RomajiConverterTest {
 
     private final RomajiConverter converter = new RomajiConverter();
 
+    /** 単語に分けたローマ字(読みを推定できない単語は除く)。 */
+    private List<String> romajiWords(String text) {
+        return converter.toWords(text).stream()
+                .map(RomajiConverter.Word::romaji)
+                .filter(romaji -> !romaji.isEmpty())
+                .toList();
+    }
+
     /** 単語に分けずに連結したローマ字(単語分割を検証対象としないテスト用)。 */
     private String romaji(String text) {
-        return String.join("", converter.toRomajiWords(text));
+        return String.join("", romajiWords(text));
     }
 
     @ParameterizedTest
@@ -53,14 +61,14 @@ class RomajiConverterTest {
             "商品の価格 | shouhin kakaku",
     })
     void splitsIntoWordsByMorpheme(String text, String expectedWords) {
-        assertEquals(List.of(expectedWords.split(" ")), converter.toRomajiWords(text));
+        assertEquals(List.of(expectedWords.split(" ")), romajiWords(text));
     }
 
     @Test
     void particleOnlyTextProducesNoWords() {
-        assertEquals(List.of(), converter.toRomajiWords("の"));
-        assertEquals(List.of(), converter.toRomajiWords("からの"));
-        assertEquals(List.of(), converter.toRomajiWords("での"));
+        assertEquals(List.of(), romajiWords("の"));
+        assertEquals(List.of(), romajiWords("からの"));
+        assertEquals(List.of(), romajiWords("での"));
     }
 
     @ParameterizedTest
@@ -75,18 +83,36 @@ class RomajiConverterTest {
             "さとう, satou",
     })
     void hiraganaOnlyTextBecomesASingleWordAsWritten(String hiragana, String expected) {
-        assertEquals(List.of(expected), converter.toRomajiWords(hiragana));
+        assertEquals(List.of(expected), romajiWords(hiragana));
     }
 
     @Test
     void hiraganaOnlyTextIsNotSplitEvenIfItContainsParticles() {
         // ひらがなのみの文字列は形態素で分けない(助詞を判別して分けることはしない)
-        assertEquals(List.of("shouhinnokakaku"), converter.toRomajiWords("しょうひんのかかく"));
+        assertEquals(List.of("shouhinnokakaku"), romajiWords("しょうひんのかかく"));
     }
 
     @Test
     void unreadableCharacterIsDroppedWithoutBreakingOtherWords() {
-        assertEquals(List.of("noya"), converter.toRomajiWords("𠮷野家"));
+        assertEquals(List.of("noya"), romajiWords("𠮷野家"));
+    }
+
+    @Test
+    void eachWordKeepsItsOriginalText() {
+        // 助詞は含まず、接頭詞・接尾辞は結合した語の表記になる
+        assertEquals(List.of(
+                new RomajiConverter.Word("未処理", "mishori"),
+                new RomajiConverter.Word("取引先", "torihikisaki")), converter.toWords("未処理の取引先"));
+        assertEquals(List.of(new RomajiConverter.Word("てがみ", "tegami")), converter.toWords("てがみ"));
+        // 後続の語がない接頭詞
+        assertEquals(List.of(new RomajiConverter.Word("未", "mi")), converter.toWords("未"));
+        // 表記はNFKC正規化後のもの(半角カタカナは全角になる)
+        assertEquals(List.of(new RomajiConverter.Word("カナ", "kana")), converter.toWords("ｶﾅ"));
+    }
+
+    @Test
+    void unreadableWordIsKeptWithEmptyRomaji() {
+        assertEquals(List.of(new RomajiConverter.Word("𠮷", "")), converter.toWords("𠮷"));
     }
 
     @Test
@@ -148,19 +174,19 @@ class RomajiConverterTest {
 
     @Test
     void prefixWithoutFollowingWordBecomesAWordByItself() {
-        assertEquals(List.of("mi"), converter.toRomajiWords("未"));
+        assertEquals(List.of("mi"), romajiWords("未"));
     }
 
     @Test
     void auxiliaryVerbIsRemovedAndSeparatesWords() {
         // 「です」「な」は助動詞
-        assertEquals(List.of("sakujozumi"), converter.toRomajiWords("削除済みです"));
-        assertEquals(List.of("hitsuyou", "koumoku"), converter.toRomajiWords("必要な項目"));
+        assertEquals(List.of("sakujozumi"), romajiWords("削除済みです"));
+        assertEquals(List.of("hitsuyou", "koumoku"), romajiWords("必要な項目"));
     }
 
     @Test
     void joinsPrefixAndConsecutiveNumeralsIntoOneWord() {
-        assertEquals(List.of("daijuuni"), converter.toRomajiWords("第十二"));
+        assertEquals(List.of("daijuuni"), romajiWords("第十二"));
     }
 
     @ParameterizedTest

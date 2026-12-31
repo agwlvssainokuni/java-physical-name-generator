@@ -94,6 +94,22 @@ class ConvertCommandTest {
     }
 
     @Test
+    void showUnregisteredOptionAddsUnregisteredTermsColumn(@TempDir Path tempDir) throws IOException {
+        Path dictionary = tempDir.resolve("dict.properties");
+        Files.writeString(dictionary, "顧客=customer\n", StandardCharsets.UTF_8);
+        Path input = tempDir.resolve("in.txt");
+        Files.writeString(input, "顧客検索\n顧客\n", StandardCharsets.UTF_8);
+        Path output = tempDir.resolve("out.txt");
+
+        int exitCode = execute("--dictionary", dictionary.toString(), "--show-unregistered",
+                "--output", output.toString(), input.toString());
+
+        assertEquals(0, exitCode);
+        assertEquals("顧客検索\tcustomerKensaku\t検索\n顧客\tcustomer\t\n",
+                Files.readString(output, StandardCharsets.UTF_8));
+    }
+
+    @Test
     void acceptsCsvAndTsvDictionaries(@TempDir Path tempDir) throws IOException {
         Path csv = tempDir.resolve("dict.csv");
         Files.writeString(csv, "顧客,customer\n", StandardCharsets.UTF_8);

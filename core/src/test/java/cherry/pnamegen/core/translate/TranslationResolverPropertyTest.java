@@ -32,6 +32,10 @@ class TranslationResolverPropertyTest {
 
     private final TranslationResolver resolver = new TranslationResolver(new RomajiConverter(), new AsciiTransliterator());
 
+    private List<String> resolveToWords(List<Segment> segments) {
+        return resolver.resolve(segments).stream().flatMap(part -> part.words().stream()).toList();
+    }
+
     @Provide
     Arbitrary<List<Segment>> segment() {
         Arbitrary<Segment> matchedSingleWord = Arbitraries.of("customer", "name", "order")
@@ -55,7 +59,7 @@ class TranslationResolverPropertyTest {
     @Property
     void everyWordIsAsciiAndMatchedOrAlphanumericSegmentsAlwaysProduceWords(
             @ForAll("segment") List<Segment> segments) {
-        List<String> words = resolver.resolve(segments);
+        List<String> words = resolveToWords(segments);
 
         words.forEach(word -> assertTrue(word.matches("[A-Za-z0-9]+"), word));
         long wordProducingSegments = segments.stream()

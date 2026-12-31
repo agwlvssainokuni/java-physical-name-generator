@@ -12,23 +12,26 @@ java -jar cli/build/libs/cli.jar [オプション] [入力ファイル...]
 ## 使い方
 
 ```
-Usage: pnamegen [-hV] [--case=<caseToken>] [--delimiter=<delimiter>]
-                [--output=<outputFile>] [--dictionary=<dictionaryFile>[,
-                <dictionaryFile>...]]... [<inputFiles>...]
+Usage: pnamegen [-hV] [--show-unregistered] [--case=<caseToken>]
+                [--delimiter=<delimiter>] [--output=<outputFile>]
+                [--dictionary=<dictionaryFile>[,<dictionaryFile>...]]...
+                [<inputFiles>...]
 日本語論理名を物理名(DB物理名/プログラム識別子)に変換します。
-      [<inputFiles>...]    入力ファイル(省略時は標準入力から読み込む)
-      --case=<caseToken>   出力ケーススタイル: camelCase, CamelCase,
-                             snake_case, SNAKE_CASE, kebab-case, KEBAB-CASE(既定
-                             値: camelCase)
+      [<inputFiles>...]     入力ファイル(省略時は標準入力から読み込む)
+      --case=<caseToken>    出力ケーススタイル: camelCase, CamelCase,
+                              snake_case, SNAKE_CASE, kebab-case, KEBAB-CASE(既
+                              定値: camelCase)
       --delimiter=<delimiter>
-                           入出力の区切り文字(省略時はタブ文字)
+                            入出力の区切り文字(省略時はタブ文字)
       --dictionary=<dictionaryFile>[,<dictionaryFile>...]
-                           辞書ファイル(.properties/.csv/.tsv)。複数回指定または
-                             カンマ区切りで複数指定可(先に指定したものほど優先)
-  -h, --help               Show this help message and exit.
-      --output=<outputFile>
-                           出力先ファイル(省略時は標準出力)
-  -V, --version            Print version information and exit.
+                            辞書ファイル(.properties/.csv/.tsv)。複数回指定また
+                              はカンマ区切りで複数指定可(先に指定したものほど優
+                              先)
+  -h, --help                Show this help message and exit.
+      --output=<outputFile> 出力先ファイル(省略時は標準出力)
+      --show-unregistered   辞書に登録されていない語(ローマ字で変換した日本語)を
+                              3列目に出力する(複数ある場合は空白区切り)
+  -V, --version             Print version information and exit.
 ```
 
 ## 実行例
@@ -44,6 +47,26 @@ java -jar cli.jar --dictionary basic.properties --dictionary extra.csv \
 # 複数の辞書ファイルはカンマ区切りでも指定できる
 java -jar cli.jar --dictionary=basic.properties,extra.csv input.txt
 ```
+
+## 辞書に登録されていない語の確認
+
+`--show-unregistered`を指定すると、辞書に登録されていない語(ローマ字で変換した日本語)を3列目に出力します。複数ある場合は空白で区切ります。
+
+```sh
+printf '顧客名\n解約予定日\n配送希望時間帯\n' | java -jar cli.jar --case snake_case --show-unregistered \
+    --dictionary dictionary/sales.properties,dictionary/common.properties
+```
+
+```
+顧客名	customer_name	
+解約予定日	kaiyaku_scheduled_date	解約
+配送希望時間帯	delivery_requested_time_obi	帯
+```
+
+- 3列目が空でない行について訳語を決めて辞書に追加し、再度変換する、という手順で辞書を整備できます(AIエージェントに訳語の候補を挙げさせる場合も同様です)。
+- 未登録語がない行・空行も、3列目を空として出力します(列数は常に3)。
+- 語の分け方は推定のため、3列目の語をそのまま見出し語にするとは限りません。上の例の`帯`は、`時間帯`として登録するのが適切です。
+- 3列目が空でも、訳が適切とは限りません(辞書の語に分かれた結果、不自然な連結になる場合は検出できません)。
 
 ## 辞書ファイルの指定
 

@@ -16,14 +16,19 @@
 
 package cherry.pnamegen.core.translate;
 
+import cherry.pnamegen.core.ConversionResult.Origin;
+import cherry.pnamegen.core.ConversionResult.Part;
+import cherry.pnamegen.core.dictionary.DictionaryEntry;
 import cherry.pnamegen.core.segment.Segment;
 
-import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
+import java.util.stream.Stream;
 
 /**
- * {@link Segment}列を英単語列に変換する。辞書ヒットしたSegmentはその英訳を、辞書にない日本語の
- * Segmentは{@link RomajiConverter}によって形態素に基づき分けたローマ字の単語列を、辞書にない英数字のSegmentは{@link AsciiTransliterator}によるASCII英数字の単語列を、それぞれ単語として採用する。
+ * {@link Segment}列を、英単語列とその由来を持つ{@link Part}の列に変換する。辞書ヒットしたSegmentはその英訳を、
+ * 辞書にない日本語のSegmentは{@link RomajiConverter}によって形態素に基づき分けたローマ字の単語列を、辞書にない英数字の
+ * Segmentは{@link AsciiTransliterator}によるASCII英数字の単語列を、それぞれ単語として採用する。
  */
 public class TranslationResolver {
 
@@ -35,21 +40,35 @@ public class TranslationResolver {
         this.asciiTransliterator = asciiTransliterator;
     }
 
-    public List<String> resolve(List<Segment> segments) {
-        List<String> words = new ArrayList<>();
-        for (Segment segment : segments) {
-            switch (segment) {
-                case Segment.Matched matched -> {
-                    for (String word : matched.entry().targetTerm().split(" ", -1)) {
-                        if (!word.isEmpty()) {
-                            words.add(word);
-                        }
-                    }
-                }
-                case Segment.Japanese japanese -> words.addAll(romajiConverter.toRomajiWords(japanese.text()));
-                case Segment.Other other -> words.addAll(asciiTransliterator.toAsciiWords(other.text()));
-            }
-        }
-        return words;
+    /**
+     * {@link Segment}列を変換する。
+     *
+     * @param segments 論理名を分割した{@link Segment}の列
+     * @return {@link Part}の列(論理名での出現順)。辞書にない日本語の{@link Segment}は、単語ごとに分ける
+     */
+    public List<Part> resolve(List<Segment> segments) {
+        return segments.stream().flatMap(this::toParts).toList();
+    }
+
+    private Stream<Part> toParts(Segment segment) {
+        return switch (segment) {
+            case Segment.Matched(String text, DictionaryEntry entry) ->
+                    Stream.of(new Part(text, wordsOf(entry), Origin.DICTIONARY));
+            case Segment.Japanese(String text) -> romajiConverter.toWords(text).stream()
+                    .map(TranslationResolver::romajiPart);
+            case Segment.Other(String text) ->
+                    Stream.of(new Part(text, asciiTransliterator.toAsciiWords(text), Origin.ALPHANUMERIC));
+        };
+    }
+
+    private static List<String> wordsOf(DictionaryEntry entry) {
+        return Arrays.stream(entry.targetTerm().split(" ", -1))
+                .filter(word -> !word.isEmpty())
+                .toList();
+    }
+
+    private static Part romajiPart(RomajiConverter.Word word) {
+        // 読みを推定できない単語は物理名には現れないが、未登録語として検出できるよう内訳には残す
+        return new Part(word.text(), word.romaji().isEmpty() ? List.of() : List.of(word.romaji()), Origin.ROMAJI);
     }
 }

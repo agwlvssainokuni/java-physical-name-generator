@@ -122,6 +122,46 @@ class PhysicalNameConverterTest {
     }
 
     @Test
+    void convertWithDetailsReportsOriginOfEachPart() {
+        PhysicalNameConverter converter = converterWithSampleDictionary();
+
+        ConversionResult result = converter.convertWithDetails("顧客の検索(ＸＹ)日時", CaseStyle.SNAKE_CASE);
+
+        assertEquals(new ConversionResult("顧客の検索(ＸＹ)日時", "customer_kensaku_xy_date_time", List.of(
+                new ConversionResult.Part("顧客", List.of("customer"), ConversionResult.Origin.DICTIONARY),
+                new ConversionResult.Part("検索", List.of("kensaku"), ConversionResult.Origin.ROMAJI),
+                new ConversionResult.Part("ＸＹ", List.of("XY"), ConversionResult.Origin.ALPHANUMERIC),
+                new ConversionResult.Part("日時", List.of("date", "time"), ConversionResult.Origin.DICTIONARY))), result);
+    }
+
+    @Test
+    void convertWithDetailsOfEmptyInputHasNoParts() {
+        PhysicalNameConverter converter = converterWithSampleDictionary();
+
+        assertEquals(new ConversionResult("", "", List.of()),
+                converter.convertWithDetails("", CaseStyle.SNAKE_CASE));
+    }
+
+    private static List<String> unregisteredTerms(String logicalName) {
+        return converterWithSampleDictionary().convertWithDetails(logicalName, CaseStyle.SNAKE_CASE)
+                .unregisteredTerms();
+    }
+
+    @Test
+    void unregisteredTermsAreJapaneseWordsMissingFromDictionary() {
+        // すべて辞書にある
+        assertEquals(List.of(), unregisteredTerms("顧客名"));
+        // 辞書にない語は、出現順に語の単位で得られる(助詞は含まない)
+        assertEquals(List.of("検索", "機能"), unregisteredTerms("顧客の検索機能"));
+        // 同じ語は1度だけ
+        assertEquals(List.of("検索"), unregisteredTerms("検索・顧客・検索"));
+        // 辞書にない英数字は含まない
+        assertEquals(List.of("係数"), unregisteredTerms("α係数XY"));
+        // 読みを推定できず物理名に現れない語も含む
+        assertEquals(List.of("𠮷"), unregisteredTerms("𠮷顧客"));
+    }
+
+    @Test
     void convertLineAppendsPhysicalNameAfterDelimiter() {
         PhysicalNameConverter converter = converterWithSampleDictionary();
 

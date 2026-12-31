@@ -57,7 +57,7 @@ class LineConverterTest {
         Path output = tempDir.resolve("out.txt");
 
         CliArguments arguments = new CliArguments(
-                List.of(input), List.of(), Optional.of(output), CaseStyle.LOWER_CAMEL_CASE, ",");
+                List.of(input), List.of(), Optional.of(output), CaseStyle.LOWER_CAMEL_CASE, ",", false);
 
         lineConverter.convert(arguments, sampleConverter());
 
@@ -73,7 +73,7 @@ class LineConverterTest {
         Path output = tempDir.resolve("out.txt");
 
         CliArguments arguments = new CliArguments(
-                List.of(input1, input2), List.of(), Optional.of(output), CaseStyle.LOWER_CAMEL_CASE, "\t");
+                List.of(input1, input2), List.of(), Optional.of(output), CaseStyle.LOWER_CAMEL_CASE, "\t", false);
 
         lineConverter.convert(arguments, sampleConverter());
 
@@ -88,7 +88,7 @@ class LineConverterTest {
         Path output = tempDir.resolve("out.txt");
 
         CliArguments arguments = new CliArguments(
-                List.of(input), List.of(), Optional.of(output), CaseStyle.SNAKE_CASE, "\t");
+                List.of(input), List.of(), Optional.of(output), CaseStyle.SNAKE_CASE, "\t", false);
 
         lineConverter.convert(arguments, sampleConverter());
 
@@ -105,7 +105,7 @@ class LineConverterTest {
         Files.writeString(output, "古い内容\n古い内容\n", StandardCharsets.UTF_8);
 
         CliArguments arguments = new CliArguments(
-                List.of(input), List.of(), Optional.of(output), CaseStyle.LOWER_CAMEL_CASE, ",");
+                List.of(input), List.of(), Optional.of(output), CaseStyle.LOWER_CAMEL_CASE, ",", false);
 
         lineConverter.convert(arguments, sampleConverter());
 
@@ -119,7 +119,7 @@ class LineConverterTest {
         Path output = tempDir.resolve("out.txt");
 
         CliArguments arguments = new CliArguments(
-                List.of(input), List.of(), Optional.of(output), CaseStyle.LOWER_CAMEL_CASE, ",");
+                List.of(input), List.of(), Optional.of(output), CaseStyle.LOWER_CAMEL_CASE, ",", false);
 
         lineConverter.convert(arguments, sampleConverter());
 
@@ -133,11 +133,27 @@ class LineConverterTest {
         Path output = tempDir.resolve("out.txt");
 
         CliArguments arguments = new CliArguments(
-                List.of(input), List.of(), Optional.of(output), CaseStyle.LOWER_CAMEL_CASE, " => ");
+                List.of(input), List.of(), Optional.of(output), CaseStyle.LOWER_CAMEL_CASE, " => ", false);
 
         lineConverter.convert(arguments, sampleConverter());
 
         assertEquals("顧客 => customer" + "\n", Files.readString(output, StandardCharsets.UTF_8));
+    }
+
+    @Test
+    void appendsUnregisteredTermsAsThirdColumn(@TempDir Path tempDir) throws IOException {
+        Path input = tempDir.resolve("in.txt");
+        Files.writeString(input, "顧客の検索機能\n顧客\n\n", StandardCharsets.UTF_8);
+        Path output = tempDir.resolve("out.txt");
+
+        CliArguments arguments = new CliArguments(
+                List.of(input), List.of(), Optional.of(output), CaseStyle.SNAKE_CASE, ",", true);
+
+        lineConverter.convert(arguments, sampleConverter());
+
+        // 未登録語がない行・空行も、列数を揃えるため3列目を空として出力する
+        assertEquals("顧客の検索機能,customer_kensaku_kinou,検索 機能\n顧客,customer,\n,,\n",
+                Files.readString(output, StandardCharsets.UTF_8));
     }
 
     @Test
@@ -162,8 +178,8 @@ class LineConverterTest {
             });
             System.setOut(new PrintStream(outContent, false, StandardCharsets.UTF_8));
 
-            lineConverter.convert(new CliArguments(List.of(), List.of(), Optional.empty(), CaseStyle.LOWER_CAMEL_CASE, ","),
-                    sampleConverter());
+            lineConverter.convert(new CliArguments(List.of(), List.of(), Optional.empty(),
+                    CaseStyle.LOWER_CAMEL_CASE, ",", false), sampleConverter());
             System.out.flush();
         } finally {
             System.setIn(originalIn);
@@ -182,7 +198,7 @@ class LineConverterTest {
         Path output = tempDir.resolve("out.txt");
 
         lineConverter.convert(new CliArguments(List.of(input), List.of(), Optional.of(output),
-                CaseStyle.LOWER_CAMEL_CASE, ","), sampleConverter());
+                CaseStyle.LOWER_CAMEL_CASE, ",", false), sampleConverter());
 
         assertEquals("顧客,customer\n顧客,customer\n", Files.readString(output, StandardCharsets.UTF_8));
     }
@@ -194,7 +210,7 @@ class LineConverterTest {
         Path output = tempDir.resolve("out.txt");
 
         lineConverter.convert(new CliArguments(List.of(input), List.of(), Optional.of(output),
-                CaseStyle.LOWER_CAMEL_CASE, ","), sampleConverter());
+                CaseStyle.LOWER_CAMEL_CASE, ",", false), sampleConverter());
 
         // BOMは論理名の一部として扱わない(出力に残らない)
         assertEquals("顧客,customer\n", Files.readString(output, StandardCharsets.UTF_8));
@@ -212,7 +228,7 @@ class LineConverterTest {
         Path output = tempDir.resolve("out.txt");
 
         InvalidInputException e = assertThrows(InvalidInputException.class, () -> lineConverter.convert(
-                new CliArguments(List.of(input), List.of(), Optional.of(output), CaseStyle.LOWER_CAMEL_CASE, ","),
+                new CliArguments(List.of(input), List.of(), Optional.of(output), CaseStyle.LOWER_CAMEL_CASE, ",", false),
                 sampleConverter()));
 
         assertEquals("入力ファイル(" + input + ")にUTF-8として解釈できないバイト列があります(2行目)。文字コードをUTF-8にしてください",

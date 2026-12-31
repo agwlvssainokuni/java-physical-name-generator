@@ -69,7 +69,7 @@ class LineConverterPropertyTest {
 
             PhysicalNameConverter converter = converter();
             CliArguments arguments = new CliArguments(
-                    List.of(input), List.of(), Optional.of(output), CaseStyle.LOWER_CAMEL_CASE, delimiter);
+                    List.of(input), List.of(), Optional.of(output), CaseStyle.LOWER_CAMEL_CASE, delimiter, false);
             lineConverter.convert(arguments, converter);
 
             String expectedPhysicalName = converter.convert(logicalName, CaseStyle.LOWER_CAMEL_CASE);
