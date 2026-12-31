@@ -39,8 +39,8 @@ java -jar cli.jar --case snake_case \
     input.txt
 ```
 
-WEBアプリケーションでも、同じ`--dictionary`で同じ順序に指定します。カンマ区切りや、環境変数`PNAMEGEN_DICTIONARY`
-(cli・web共通)でも指定できます。
+WEBアプリケーションとMCPサーバでも、同じ`--dictionary`で同じ順序に指定します。カンマ区切りや、環境変数`PNAMEGEN_DICTIONARY`
+(cli・web・mcp共通)でも指定できます。
 
 ```sh
 java -jar web.jar \

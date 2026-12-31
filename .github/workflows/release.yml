@@ -47,14 +47,18 @@ jobs:
       - name: Check PCL consistency
         run: python3 scripts/check_pcl.py
 
-      - name: Verify version of the CLI
+      - name: Verify versions of the CLI and the MCP server
         run: |
-          actual="$(java -jar cli/build/libs/cli.jar -V)"
-          expected="pnamegen ${{ steps.version.outputs.version }}"
-          if [[ "$actual" != "$expected" ]]; then
-            echo "cliのバージョン表示が不一致: '$actual'(期待値: '$expected')" >&2
-            exit 1
-          fi
+          verify() {
+            local actual
+            actual="$(java -jar "$1" -V)"
+            if [[ "$actual" != "$2" ]]; then
+              echo "$1 のバージョン表示が不一致: '$actual'(期待値: '$2')" >&2
+              exit 1
+            fi
+          }
+          verify cli/build/libs/cli.jar "pnamegen ${{ steps.version.outputs.version }}"
+          verify mcp/build/libs/mcp.jar "pnamegen-mcp ${{ steps.version.outputs.version }}"
 
       - name: Prepare release assets
         run: |
@@ -62,6 +66,7 @@ jobs:
           mkdir -p dist
           cp cli/build/libs/cli.jar "dist/pnamegen-cli-${version}.jar"
           cp web/build/libs/web.jar "dist/pnamegen-web-${version}.jar"
+          cp mcp/build/libs/mcp.jar "dist/pnamegen-mcp-${version}.jar"
           cp core/build/libs/core.jar "dist/pnamegen-core-${version}.jar"
           (cd dist && sha256sum *.jar > SHA256SUMS)
 

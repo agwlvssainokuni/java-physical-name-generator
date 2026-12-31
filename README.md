@@ -30,8 +30,9 @@ Gradleマルチモジュール構成(Kotlin DSL)、Java 25対応です。
 | [`core`](core/README.md) | 変換ロジック本体のJavaライブラリ | 辞書読込・単語分割・ローマ字変換・ケース整形 |
 | [`cli`](cli/README.md) | コマンドラインツール(picocli) | ファイル/標準入出力による一括変換 |
 | [`web`](web/README.md) | WEB UI + JSON API(Spring Boot + Thymeleaf) | ブラウザからの変換、JSON APIとしての利用 |
+| [`mcp`](mcp/README.md) | MCPサーバ(MCP Java SDK) | AIエージェントからの変換・辞書の検索 |
 
-`cli`と`web`はいずれも`core`にのみ依存し、相互に依存しません。
+`cli`・`web`・`mcp`はいずれも`core`にのみ依存し、相互に依存しません。
 
 ## ビルド
 
@@ -39,14 +40,14 @@ Gradleマルチモジュール構成(Kotlin DSL)、Java 25対応です。
 ./gradlew build
 ```
 
-全モジュールのコンパイル・テスト実行・成果物(core: ライブラリjar、cli/web: 実行可能jar)の生成を行います。
+全モジュールのコンパイル・テスト実行・成果物(core: ライブラリjar、cli/web/mcp: 実行可能jar)の生成を行います。
 
 コンパイル時には[Error Prone](https://errorprone.info/)と[NullAway](https://github.com/uber/NullAway)による静的解析を行います。
 mainのコードは全パッケージが[JSpecify](https://jspecify.dev/)の`@NullMarked`(既定で非null)であり、
 null許容箇所には`@Nullable`を明示します。null安全性の違反はコンパイルエラーになります(テストコードは対象外)。
 コンパイラの警告(Error Proneの警告を含む)もエラーとして扱います(`-Werror`)。
 
-また、[ArchUnit](https://www.archunit.org/)によるテスト(各モジュールの`ArchitectureTest`)で、パッケージ間の依存の向き・循環依存の有無・coreの公開APIに内部実装の型が現れないこと・cli/webがcoreの公開APIのみを利用することを検証します。
+また、[ArchUnit](https://www.archunit.org/)によるテスト(各モジュールの`ArchitectureTest`)で、パッケージ間の依存の向き・循環依存の有無・coreの公開APIに内部実装の型が現れないこと・cli/web/mcpがcoreの公開APIのみを利用することを検証します。
 
 テストの実行後、[JaCoCo](https://www.jacoco.org/jacoco/)によるテストカバレッジのレポートを`<モジュール>/build/reports/jacoco/test/`に出力します。モジュールごとの集計は次のコマンドで表示できます(CIではジョブのサマリーに表示します)。
 
@@ -62,7 +63,7 @@ python3 scripts/coverage_summary.py
 
 バージョンのタグ(例: `v1.2.3`)をpushすると、GitHub Actionsがビルド・全テストを行い、GitHub Releaseを作成して次のファイルを添付します。
 
-- `pnamegen-cli-<バージョン>.jar`、`pnamegen-web-<バージョン>.jar`(実行可能jar)、`pnamegen-core-<バージョン>.jar`(ライブラリ)
+- `pnamegen-cli-<バージョン>.jar`、`pnamegen-web-<バージョン>.jar`、`pnamegen-mcp-<バージョン>.jar`(実行可能jar)、`pnamegen-core-<バージョン>.jar`(ライブラリ)
 - `SHA256SUMS`(各jarのSHA-256)
 
 ```sh
@@ -70,7 +71,7 @@ git tag v1.2.3
 git push origin v1.2.3
 ```
 
-バージョンはタグから取り、jarのマニフェストとcliの`-V`の表示に用います。`gradle.properties`の`version`(`0.0.0`)は、タグを付けずにビルドした場合(開発中)のバージョンです。
+バージョンはタグから取り、jarのマニフェストとcli・mcpの`-V`の表示に用います。`gradle.properties`の`version`(`0.0.0`)は、タグを付けずにビルドした場合(開発中)のバージョンです。
 
 ## クイックスタート
 
@@ -108,6 +109,18 @@ curl -X POST http://localhost:8080/api/convert \
     -H "Content-Type: application/json" \
     -d '{"input":"顧客名","case":"camelCase"}'
 ```
+
+### AIエージェントから利用する
+
+MCPサーバとして、Claude Code等のAIエージェントに変換と辞書の検索をツールとして提供します。
+
+```sh
+./gradlew :mcp:bootJar
+claude mcp add pnamegen -- java -jar "$PWD/mcp/build/libs/mcp.jar" \
+    --dictionary "$PWD/dictionary/basic.properties"
+```
+
+詳細は[mcp/README.md](mcp/README.md)を参照してください。
 
 ### ライブラリとして利用する
 

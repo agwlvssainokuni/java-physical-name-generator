@@ -88,7 +88,7 @@ def check_file(path):
 
 def main():
     pcl_files = sorted(p for p in PCL_DIR.rglob('*.md') if p.name != 'README.md')
-    # モジュール(core/cli/web)ごとに照合する(ArchitectureTest等、同名のテストクラスが複数のモジュールにあるため)
+    # モジュール(core/cli/web/mcp)ごとに照合する(ArchitectureTest等、同名のテストクラスが複数のモジュールにあるため)
     test_methods = {}
     for test in ROOT.glob('*/src/test/java/**/*Test.java'):
         module = test.relative_to(ROOT).parts[0]

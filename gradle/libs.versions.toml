@@ -5,6 +5,7 @@ spring-boot = "4.2.1"
 kuromoji = "0.9.0"
 icu4j = "79.1"
 picocli = "4.7.7"
+mcp-sdk = "2.2.1"
 jqwik = "1.10.2"
 archunit = "1.5.1"
 errorprone = "2.54.0"
@@ -27,6 +28,8 @@ nullaway = { module = "com.uber.nullaway:nullaway", version.ref = "nullaway" }
 kuromoji-ipadic = { module = "com.atilika.kuromoji:kuromoji-ipadic", version.ref = "kuromoji" }
 icu4j = { module = "com.ibm.icu:icu4j", version.ref = "icu4j" }
 picocli = { module = "info.picocli:picocli", version.ref = "picocli" }
+mcp-core = { module = "io.modelcontextprotocol.sdk:mcp-core", version.ref = "mcp-sdk" }
+mcp-json-jackson3 = { module = "io.modelcontextprotocol.sdk:mcp-json-jackson3", version.ref = "mcp-sdk" }
 jqwik = { module = "net.jqwik:jqwik", version.ref = "jqwik" }
 archunit = { module = "com.tngtech.archunit:archunit", version.ref = "archunit" }
 

@@ -49,7 +49,13 @@
 | web | [ReloadActuatorEndpoint](web/ReloadActuatorEndpoint.md) | ReloadActuatorEndpointTest、ReloadActuatorEndpointDictionaryTest | 7 | 11 | 14 | 0 |
 | web | [RequestBodySizeLimitFilter](web/RequestBodySizeLimitFilter.md) | RequestBodySizeLimitTest、ConvertFormControllerTest、GlobalApiExceptionHandlerTest | 10 | 10 | 7 | 0 |
 | web | [SecurityConfig](web/SecurityConfig.md) | SecurityConfigTest(ほかに間接的な検証を含む) | 17 | 14 | 18 | 0 |
-| **合計** | **25ファイル** | **テストメソッド328件(すべて対応表に記載)** | **542** | **603** | **441** | **0** |
+| mcp | [Architecture](mcp/Architecture.md) | ArchitectureTest | 3 | 11 | 6 | 0 |
+| mcp | [ConvertNamesTool](mcp/ConvertNamesTool.md) | ConvertNamesToolTest | 14 | 16 | 18 | 0 |
+| mcp | [LookupTermsTool](mcp/LookupTermsTool.md) | LookupTermsToolTest | 16 | 21 | 12 | 0 |
+| mcp | [McpServerCommand](mcp/McpServerCommand.md) | McpServerCommandTest、McpProcessTest | 11 | 17 | 18 | 0 |
+| mcp | [PnamegenMcpServer](mcp/PnamegenMcpServer.md) | PnamegenMcpServerTest | 28 | 31 | 15 | 0 |
+| mcp | [ReloadDictionaryTool](mcp/ReloadDictionaryTool.md) | ReloadDictionaryToolTest | 5 | 7 | 9 | 0 |
+| **合計** | **31ファイル** | **テストメソッド373件(すべて対応表に記載)** | **619** | **706** | **519** | **0** |
 
 ## 横断的な所見
 
@@ -78,6 +84,7 @@
 - **テストの追加(2回目)**: PCLの「テストなし」の項目のうち、仕様が明確で決定的に検証できるものを網羅(テストメソッド185件→261件、チェック項目325件→449件)。主なもの: 辞書のリロードが実際に反映されることとリロード失敗時に旧辞書が保持されること(`ReloadActuatorEndpointDictionaryTest`を新設、実サーバで検証)、cliの`--help`・変換エラー・debugログのスタックトレース・引数エラーの優先順位、チャンク転送のボディ上限の境界値、各クラスの境界値・分岐(BOMのみのファイル、辞書側の全角の見出し語、最長一致、拗音・促音、`convertLines`の遅延評価等)。
 - **辞書ファイルの指定をcli・webで共通化**: cliの`--dictionary`がカンマ区切りの指定と、省略時の既定値(システムプロパティ`pnamegen.dictionary`、環境変数`PNAMEGEN_DICTIONARY`の順)に対応。webの設定プロパティ名を`pnamegen.web.dictionary-files`から`pnamegen.dictionary`に変更し、コマンドライン引数`--dictionary`を読み替えて受け付けるようにした(テストメソッド300件→319件、チェック項目507件→526件)。→ [ConvertCommand](cli/ConvertCommand.md)、[DictionaryConfiguration](web/DictionaryConfiguration.md)
 - **辞書に登録されていない語の検出を追加**: coreに変換結果の内訳を返す`PhysicalNameConverter#convertWithDetails`、cliに未登録語を3列目に出力する`--show-unregistered`を追加(テストメソッド319件→328件、チェック項目526件→542件)。従来は黙って出力から消えていた、読みを推定できない語(`𠮷`等)も検出できる。→ [PhysicalNameConverter](core/PhysicalNameConverter.md)、[LineConverter](cli/LineConverter.md)
+- **MCPサーバ(mcpモジュール)を追加**: AIエージェントに変換・辞書の検索・辞書の再読み込みをツールとして提供する`mcp`モジュールを追加し、PCL 6ファイルを新規に作成(テストメソッド328件→373件、チェック項目542件→619件)。→ [PnamegenMcpServer](mcp/PnamegenMcpServer.md)
 
 ## 更新方法
 
