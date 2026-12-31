@@ -13,7 +13,7 @@
 | [`finance.properties`](finance.properties) | 金融・銀行・証券(口座・預金・融資・為替・約定) | 218 |
 | [`hr.properties`](hr.properties) | 人事・組織(社員・所属・勤怠・休暇・給与・評価) | 215 |
 | [`medical.properties`](medical.properties) | 医療・介護(患者・診療・処方・レセプト・介護保険) | 241 |
-| [`realestate.properties`](realestate.properties) | 不動産(物件・間取り・賃料・契約・入居者) | 213 |
+| [`realestate.properties`](realestate.properties) | 不動産(物件・間取り・賃料・契約・入居者) | 238 |
 | [`reservation.properties`](reservation.properties) | 予約・宿泊・飲食(予約・客室・プラン・席・来店) | 179 |
 | [`tech.properties`](tech.properties) | システム・技術(ジョブ・キュー・連携・ログ・認証) | 216 |
 
